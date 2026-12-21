@@ -20,6 +20,10 @@ const head = (t, p, extra = '') => `<div class="hero"><div class="wrap"><h2>${t}
 const menuDrinks = () => { const ids = X.menuIds?.() || []; const ds = ids.map(id => SC.byId[id]).filter(Boolean); return ds.length ? ds : SC.D.filter(d => d.src === 'house' || d.src === 'venue'); };
 const toast = msg => { const t = $('#toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3500); };
 
+// Team data (shift sheet, clips, house calls): on a shared team only managers may write it;
+// saved on this phone only, anyone can.
+const teamEdit = () => !window.SpecSync?.joined || mode() === 'manager';
+
 /* ---------- views and routing ---------- */
 const VR = {};
 const BAR_ONLY = new Set(['drill', 'rush', 'pours']);
@@ -115,7 +119,8 @@ const slotHTML = (slot, label) => {
   const c = videos()[slot];
   if (c) return `<div class="cx-vslot" data-slot="${esc(slot)}" data-label="${esc(label)}">${player(slot, c)}
     <p class="cx-vcap"><span>${esc(c.title || label)}${c.local ? ' <small class="muted">(on this phone only)</small>' : ''}</span>
-    <button type="button" class="cx-link" data-cxv="edit">Change</button><button type="button" class="cx-link" data-cxv="remove">Remove</button></p></div>`;
+    ${teamEdit() ? '<button type="button" class="cx-link" data-cxv="edit">Change</button><button type="button" class="cx-link" data-cxv="remove">Remove</button>' : ''}</p></div>`;
+  if (!teamEdit()) return `<div class="cx-vslot empty" data-slot="${esc(slot)}" data-label="${esc(label)}"><p class="muted">No clip yet. Your manager can add one.</p></div>`;
   return `<div class="cx-vslot empty" data-slot="${esc(slot)}" data-label="${esc(label)}"><button type="button" class="cx-addv" data-cxv="edit"><b>+ Add a clip</b><span>Film it on your phone, or paste a YouTube, Vimeo or Google Drive link.</span></button></div>`;
 };
 const formHTML = (slot, label) => { const c = videos()[slot] || {}; return `<form class="cx-vform" data-slot="${esc(slot)}" data-label="${esc(label)}">
@@ -446,7 +451,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pdel
    ================================================================= */
 const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: s.out || [], prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
 const saveShift = fn => CS.update('shift', shift(), s => { fn(s); s.updated = Date.now(); return s; });
-const canEdit = () => true; // Device-only for now, so every phone can edit. Make this mode() === 'manager' once the sheet is shared.
+const canEdit = teamEdit;
 VR.shift = () => {
   const s = shift(), ed = canEdit(), prepDone = s.prep.filter(p => p.done).length;
   const opts = SC.D.slice().sort((a, b) => a.name.localeCompare(b.name)).map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
@@ -458,12 +463,12 @@ VR.shift = () => {
     ${s.out.length ? `<ul class="cx-list">${s.out.map(x => `<li><span><b>${esc(x.item)}</b>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</span>${ed ? `<button type="button" class="cx-x" data-sdel="out:${esc(x.id)}" aria-label="Back in stock">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">Nothing 86\'d. Everything is on.</p>'}
     ${ed ? `<form class="cx-add" data-sadd="out"><input name="item" list="cx-items" placeholder="Drink or ingredient, e.g. Passoa" aria-label="Item" required><input name="note" placeholder="Swap or note, e.g. offer the Pornstar instead" aria-label="Note"><button class="btn" type="submit">86 it</button></form><datalist id="cx-items">${SC.D.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist>` : ''}</section>
    <section class="panel"><h3>Prep and batch list <small class="muted">${prepDone}/${s.prep.length} done</small></h3>
-    ${s.prep.length ? `<ul class="cx-list cx-prep">${s.prep.map(x => `<li><label><input type="checkbox" data-sprep="${esc(x.id)}" ${x.done ? 'checked' : ''}> <span>${esc(x.task)}</span></label>${ed ? `<button type="button" class="cx-x" data-sdel="prep:${esc(x.id)}" aria-label="Remove">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No prep listed.</p>'}
+    ${s.prep.length ? `<ul class="cx-list cx-prep">${s.prep.map(x => `<li><label><input type="checkbox" data-sprep="${esc(x.id)}" ${x.done ? "checked" : ""} ${ed ? "" : "disabled"}> <span>${esc(x.task)}</span></label>${ed ? `<button type="button" class="cx-x" data-sdel="prep:${esc(x.id)}" aria-label="Remove">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No prep listed.</p>'}
     ${ed ? `<form class="cx-add" data-sadd="prep"><input name="task" placeholder="e.g. Batch 2L sugar syrup, juice 30 limes" aria-label="Prep task" required><button class="btn" type="submit">Add</button></form>` : ''}</section>
    <section class="panel"><h3>Notes for the team</h3>
     ${ed ? `<textarea id="cx-snotes" rows="5" placeholder="Bookings, events, VIPs, a new spec to learn…">${esc(s.notes)}</textarea><p class="muted">Saves as you type.</p>` : s.notes ? `<p class="cx-notes">${esc(s.notes)}</p>` : '<p class="muted">No notes.</p>'}</section>
   </div>
-  ${ed ? `<div class="actions"><button class="btn alt" type="button" data-snew>Start a new shift</button></div><p class="muted">Starting a new shift unticks the prep list and clears the 86 list. Specials and notes stay. For now this sheet is saved on this phone only.</p>` : ''}</div>`;
+  ${ed ? `<div class="actions"><button class="btn alt" type="button" data-snew>Start a new shift</button></div><p class="muted">Starting a new shift unticks the prep list and clears the 86 list. Specials and notes stay.${window.SpecSync?.joined ? '' : ' Not on a team yet, so this sheet is saved on this phone only.'}</p>` : ''}</div>`;
 };
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-sadd]'); if (!f) return; e.preventDefault();
@@ -537,7 +542,7 @@ VR.calls = () => {
    <p class="cx-jump">${CALLS.map((g, i) => `<a href="#calls" data-cjump="${i}">${esc(g.g)}</a>`).join('')}${house.length || mgr ? '<a href="#calls" data-cjump="house">Our calls</a>' : ''}</p>
    ${CALLS.map((g, i) => `<h3 id="cx-cg-${i}">${esc(g.g)}</h3><div class="cx-calls">${g.items.map(x => card(x)).join('')}</div>`).join('')}
    ${house.length || mgr ? `<h3 id="cx-cg-house">Our calls</h3>${house.length ? `<div class="cx-calls">${house.map(x => card(x, mgr)).join('')}</div>` : '<p class="muted">No house calls yet.</p>'}` : ''}
-   ${mgr ? `<form class="panel cx-callform" id="cx-calladd"><h3>Add a house call</h3><label>Call<input name="c" required placeholder="e.g. 200"></label><label>What it means<input name="m" required placeholder="e.g. A guest has been waiting more than 5 minutes"></label><label>When it's called<input name="w" placeholder="Optional"></label><div class="actions"><button class="btn" type="submit">Add</button></div><p class="muted">Saved on this phone for now.</p></form>` : ''}
+   ${mgr ? `<form class="panel cx-callform" id="cx-calladd"><h3>Add a house call</h3><label>Call<input name="c" required placeholder="e.g. 200"></label><label>What it means<input name="m" required placeholder="e.g. A guest has been waiting more than 5 minutes"></label><label>When it's called<input name="w" placeholder="Optional"></label><div class="actions"><button class="btn" type="submit">Add</button></div></form>` : ''}
   </div>`;
 };
 document.addEventListener('click', e => {
