@@ -267,9 +267,22 @@
     if (e) fail(/anonymous/i.test(e.message) ? {message: 'Anonymous sign-ins are switched off in Supabase (Authentication > Sign In / Providers).'} : e);
     return data.session;
   };
-  const join = async (code, name) => {
+  // Signs in with email, or makes the account if it is new. Managers always use email.
+  const ensureEmail = async (email, password) => {
+    const c = await client();
+    const {data: {session}} = await c.auth.getSession();
+    if (session && !session.user.is_anonymous && (!email || session.user.email === email)) return session;
+    if (!email || !password) fail({message: 'Manager codes need your email and a password, so only you can sign in as a manager.'});
+    const r = await c.auth.signInWithPassword({email, password});
+    if (!r.error) return r.data.session;
+    const s = await c.auth.signUp({email, password});
+    if (s.error) fail(s.error);
+    if (!s.data.session) fail({message: 'Check your email and tap the link to confirm it, then come back and try again.'});
+    return s.data.session;
+  };
+  const join = async (code, name, email, password) => {
     if (!navigator.onLine) fail({message: 'Joining needs a signal. Try again when you are online.'});
-    await ensureAnon();
+    if (email || MGR_APP) await ensureEmail(email, password); else await ensureAnon();
     const c = await client();
     const {data, error: e} = await c.rpc('join_venue', {code, member_name: name});
     if (e) fail(e);
@@ -291,15 +304,7 @@
   };
   const createVenue = async (venueName, name, email, password) => {
     const c = await client();
-    let {data: {session}} = await c.auth.getSession();
-    if (!session || session.user.is_anonymous) {
-      const r = await c.auth.signInWithPassword({email, password});
-      if (r.error) {
-        const s = await c.auth.signUp({email, password});
-        if (s.error) fail(s.error);
-        if (!s.data.session) fail({message: 'Check your email and tap the link to confirm it, then come back and press Create again.'});
-      }
-    }
+    await ensureEmail(email, password);
     const {data: id, error: e} = await c.rpc('create_venue', {venue_name: venueName, member_name: name});
     if (e) fail(e);
     // Bring this phone's menu, settings, prices and sign-offs into the new venue.
@@ -406,12 +411,14 @@
   const showErr = (id, e) => { const el = dlg.querySelector('#' + id); if (el) { el.textContent = e.message || String(e); el.hidden = false; } };
   const busy = (form, on) => form.querySelectorAll('button,input').forEach(b => { b.disabled = on; });
 
-  const joinForm = () => `
+  const joinForm = mgr => `
 <form class="box" data-f="join">
- <h3>Join with an invite code</h3>
- <p>Your manager gives you a six-character code. On iPhone, add this app to your Home Screen first, then join from the Home Screen app.</p>
- <label>Invite code<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" value="${esc(prefill)}"></label>
+ <h3>Join with ${mgr ? 'a manager' : 'an invite'} code</h3>
+ <p>${mgr ? 'Another manager gives you a 12-character code. Managers sign in with email, so add yours and choose a password (at least 10 characters).' : 'Your manager gives you an 8-character code.'} On iPhone, add this app to your Home Screen first, then join from the Home Screen app.</p>
+ <label>Invite code<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="${esc(prefill)}"></label>
  <label>Your name<input name="name" required autocomplete="name" maxlength="40"></label>
+ ${mgr ? `<label>Email<input name="email" type="email" required autocomplete="email"></label>
+ <label>Password<input name="pw" type="password" required minlength="10" autocomplete="current-password"></label>` : ''}
  ${msgBox('e-join')}
  <div class="row"><button class="sbtn">Join team</button></div>
 </form>`;
@@ -429,7 +436,8 @@
  <label>Bar name<input name="venue" required maxlength="60"></label>
  <label>Your name<input name="name" required autocomplete="name" maxlength="40"></label>
  <label>Email<input name="email" type="email" required autocomplete="email"></label>
- <label>Password<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label>
+ <label>Password<input name="pw" type="password" required minlength="10" autocomplete="new-password"></label>
+ <p class="muted">Use at least 10 characters, and a password you don't use anywhere else.</p>
  ${msgBox('e-create')}
  <div class="row"><button class="sbtn">Create my bar</button></div>
 </form></details>`;
@@ -443,7 +451,7 @@
     } else if (v === 'join') {
       const msg = LS.get('spec-sync-msg', ''); LS.del('spec-sync-msg');
       h = `<h2>Join your team</h2>${msg ? `<p class="err">${esc(msg)}</p>` : ''}<p>Joining shares your training scores with your manager and keeps the house menu up to date on this phone. It all still works with no signal.</p>`
-        + (MGR_APP ? mgrForms() + `<details><summary>Got a manager invite code?</summary>${joinForm()}</details>` : joinForm() + `<details><summary>I'm a manager</summary>${mgrForms()}</details>`)
+        + (MGR_APP ? mgrForms() + `<details><summary>Got a manager invite code?</summary>${joinForm(true)}</details>` : joinForm(false) + `<details><summary>I'm a manager</summary>${mgrForms()}</details>`)
         + `<div class="row"><button class="sbtn alt" type="button" data-a="close">Not now, use this phone only</button></div>`;
     } else if (v === 'team') {
       const mgr = team.role === 'manager';
@@ -482,7 +490,7 @@ ${msgBox('e-team')}
     const f = e.target, d = Object.fromEntries(new FormData(f)), k = f.dataset.f;
     busy(f, true);
     try {
-      if (k === 'join') await join(d.code, d.name.trim());
+      if (k === 'join') await join(d.code, d.name.trim(), (d.email || '').trim(), d.pw || '');
       if (k === 'signin' && !(await signIn(d.email.trim(), d.pw))) throw new Error('You are signed in, but not on a team yet. Set up your bar below, or join with a manager invite code.');
       if (k === 'create') await createVenue(d.venue.trim(), d.name.trim(), d.email.trim(), d.pw);
     } catch (err) { showErr('e-' + k, err); busy(f, false); }
