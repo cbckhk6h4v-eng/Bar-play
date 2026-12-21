@@ -46,13 +46,13 @@ const MARK = `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" ar
 const SECTIONS = {
   bar: [
     {id: 'specs', label: 'Specs', icon: 'glass', tabs: ['drinks', 'techniques', 'mybook', 'shelf']},
-    {id: 'practice', label: 'Practice', icon: 'target', tabs: ['quiz', 'drill', 'practice', 'rush', 'training']},
+    {id: 'practice', label: 'Practice', icon: 'target', tabs: ['quiz', 'drill', 'courses', 'practice', 'rush', 'training']},
     {id: 'pour', label: 'Pour', icon: 'jigger', tabs: ['freepour', 'pours']},
     {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shift', 'news', 'calls']},
     {id: 'more', label: 'More', icon: 'dots', tabs: ['profile', 'events', '*', 'settings']}
   ],
   manager: [
-    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'reports', 'notices']},
+    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'reports', 'courses-team', 'notices']},
     {id: 'menu', label: 'Menu', icon: 'menu', tabs: ['menu', 'drinks', 'costing', 'gp', 'allergens']},
     {id: 'stock', label: 'Stock', icon: 'box', tabs: ['prep', 'stock']},
     {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shift', 'calls']},
