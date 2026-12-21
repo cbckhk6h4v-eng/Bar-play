@@ -9,6 +9,7 @@
      reads/{personId}       {name, ids: {announcementId: time}}     each person writes their own
      drinksignoffs/{pid}    {drinkId: {at, by}}                     manager writes
      trainees/{id}          {name, start}                           manager writes (people added by hand)
+     prices/{ingredient}    {name, cost, size, src, product, at, est, url}  manager writes (wholesale.js fills)
      settings/main          .stock (covers, mix, pars, on hand)    via team.js settings
 */
 (() => {
@@ -46,6 +47,10 @@
     drinkSignoffs: {
       watch: fn => watchCol('drinksignoffs', fn),
       save: (personId, map) => put('drinksignoffs/' + personId, map)
+    },
+    /* Bottle prices (ex VAT). team.js also writes these when a price is typed in Costing. */
+    prices: {
+      save: (key, p) => put('prices/' + key, p)
     },
     trainees: {
       watch: fn => watchCol('trainees', fn),
