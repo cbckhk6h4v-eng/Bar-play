@@ -32,6 +32,22 @@ Then the manager opens the manager app, taps **Set up your bar**, and shares the
 staff invite code (or link) from the team panel. Staff open the bartender app,
 add it to the Home Screen, and join with the code.
 
+### Keeping it secure
+
+- Only the **publishable (anon)** key goes in `config.js`. Never paste the
+  **secret / service_role** key anywhere in this repo: it skips every rule.
+- **Authentication > Sign In / Providers > Email**: set the minimum password length
+  to 10 or more, and keep **Confirm email** on once you are set up.
+- **Authentication > Rate Limits**: keep the anonymous sign-in limit low (the default
+  30 an hour is fine). Each anonymous account gets 10 wrong invite codes an hour.
+- Staff codes are 8 characters; manager codes are 12 and only work for someone
+  signed in with an email. Tap **Make new codes** when someone leaves, and remove
+  them from the team list.
+- Turn on two-factor sign-in for your GitHub and Supabase accounts.
+- The pages carry a Content-Security-Policy: scripts only load from this site, and
+  data only goes to `*.supabase.co`. Keep new code in `.js` files (no inline
+  `<script>` or `onclick=`), or the policy will block it.
+
 ### For developers: the store API
 
 `sync.js` gives every page the same calls the claude.ai version uses:

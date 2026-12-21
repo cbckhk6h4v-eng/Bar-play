@@ -112,7 +112,8 @@ const player = (slot, c) => {
   if (m) return `<div class="cx-frame"><iframe src="https://www.youtube-nocookie.com/embed/${m}?playsinline=1&rel=0" title="${esc(c.title || 'Video')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
   if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u))) return `<div class="cx-frame"><iframe src="https://player.vimeo.com/video/${m[1]}" title="${esc(c.title || 'Video')}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
   if ((m = /drive\.google\.com\/file\/d\/([\w-]+)/.exec(u))) return `<div class="cx-frame"><iframe src="https://drive.google.com/file/d/${m[1]}/preview" title="${esc(c.title || 'Video')}" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
-  if (/instagram\.com|tiktok\.com|facebook\.com/.test(u)) return `<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">Watch the clip ›</a>`;
+  if (/^https:\/\/([\w-]+\.)*(instagram|tiktok|facebook)\.com\//i.test(u)) return `<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">Watch the clip ›</a>`;
+  if (!safeUrl(u)) return `<p class="muted">This clip link is not a web address the app can play.</p>`;
   return `<video class="cx-video" src="${esc(u)}" controls playsinline preload="metadata"></video>`;
 };
 const slotHTML = (slot, label) => {
