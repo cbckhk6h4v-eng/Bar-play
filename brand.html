@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar Play brand kit</title>
+<link rel="icon" type="image/png" href="icons/bar-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#140a0c);--ink:light-dark(#1b0c10,#f6ecee);--mute:light-dark(#6d5a5f,#bba8ad);--line:light-dark(#efe5e7,#36242a);--soft:light-dark(#faf4f5,#251619);--red:light-dark(#b3122b,#e0455c)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(16px,4vw) 64px}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,8vw,72px);text-transform:uppercase;letter-spacing:.5px}
+h2{font-size:32px;margin:44px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+p{max-width:62ch}.mute{color:var(--mute)}
+.lockups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.lock{border-radius:16px;padding:28px 22px;display:flex;align-items:center;gap:12px;border:1px solid var(--line)}
+.lock.dark{background:#2b0a12;color:#fff;border-color:#2b0a12}.lock.red{background:#b3122b;color:#fff;border-color:#b3122b}
+.lock b{font:800 36px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:.6px}
+.tag{font:700 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:1px;padding:6px 8px;border-radius:6px;background:#ffcf3a;color:#1b0c10}
+.icons{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}.icons figure{margin:0;text-align:center;font-size:14px;color:var(--mute)}
+.icons img{width:120px;height:120px;border-radius:27px;display:block;margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.sw div{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sw i{display:block;height:84px}.sw p{margin:0;padding:10px 12px;font-size:14px}.sw b{display:block;font-size:15px}
+code{font-size:14px}
+.type{display:grid;gap:12px}.type div{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.big{font:800 56px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+ul{padding-left:20px}li{margin:4px 0}
+</style>
+</head>
+<body><div class="wrap">
+<p class="mute"><a href="./" style="color:var(--red)">‹ Back to Bar Play</a></p>
+<h1>Bar Play brand kit</h1>
+<p>One look for both apps and their icons, carried through from the cartoon Boston shaker. Use these when you make menus, posters or slides for the team.</p>
+
+<h2>Logo</h2>
+<p>The shaker mark sits to the left of the wordmark. The manager app adds a zest-yellow Manager tag and uses the dark tile.</p>
+<div class="lockups">
+ <div class="lock"><img src="icons/mark.svg" width="56" height="56" alt=""><b>Bar Play</b></div>
+ <div class="lock dark"><img src="icons/mark-manager.svg" width="56" height="56" alt=""><b>Bar Play</b><span class="tag">Manager</span></div>
+ <div class="lock red"><img src="icons/mark.svg" width="56" height="56" alt="" style="box-shadow:0 0 0 2px #fff;border-radius:12px"><b>Bar Play</b></div>
+</div>
+<p class="mute">Files: <code>icons/mark.svg</code>, <code>icons/mark-manager.svg</code>, <code>icons/bar.svg</code>, <code>icons/manager.svg</code>. Keep clear space of half the mark's width around it, and never stretch or recolour the shaker.</p>
+
+<h2>App icons</h2>
+<div class="icons"><figure><img src="icons/bar-512.png" alt="Bar Play icon">Bar Play</figure><figure><img src="icons/manager-512.png" alt="Bar Play Manager icon">Bar Play Manager</figure></div>
+
+<h2>Colour</h2>
+<div class="sw">
+ <div><i style="background:#b3122b"></i><p><b>Cherry</b><code>#b3122b</code><br>Buttons, active tabs, the bartender icon.</p></div>
+ <div><i style="background:#8f0f23"></i><p><b>Deep cherry</b><code>#8f0f23</code><br>Pressed states and icon shading.</p></div>
+ <div><i style="background:#e0455c"></i><p><b>Cherry glow</b><code>#e0455c</code><br>Cherry text and links in dark mode.</p></div>
+ <div><i style="background:#ffcf3a"></i><p><b>Zest</b><code>#ffcf3a</code><br>Highlights, focus, streaks, the Manager tag.</p></div>
+ <div><i style="background:#1b0c10"></i><p><b>Ink</b><code>#1b0c10</code><br>Text and outlines.</p></div>
+ <div><i style="background:#2b0a12"></i><p><b>Back bar</b><code>#2b0a12</code><br>Manager header and icon.</p></div>
+ <div><i style="background:#140a0c"></i><p><b>Night</b><code>#140a0c</code><br>Dark mode background.</p></div>
+ <div><i style="background:#c9d1d8"></i><p><b>Tin</b><code>#c9d1d8</code><br>The shaker tin: quiet details.</p></div>
+ <div><i style="background:#bfe6f2"></i><p><b>Ice</b><code>#bfe6f2</code><br>The mixing glass: info tints.</p></div>
+</div>
+
+<h2>Type</h2>
+<div class="type">
+ <div><div class="big">Big Shoulders Display</div><p class="mute">Headings, the wordmark, scores and numbers. ExtraBold 800, often in capitals.</p></div>
+ <div><p style="font-size:22px;font-weight:600;margin:0">Inter for everything else</p><p class="mute">Body text, buttons and labels. Regular 400 to Bold 700. At least 16px on phones.</p></div>
+</div>
+
+<h2>In the apps</h2>
+<ul>
+ <li>Five sections on the bottom bar. Bar Play: Specs, Practice, Pour, Shift, More. Manager: Team, Menu, Stock, Shift, More.</li>
+ <li>Light and dark themes. Auto follows the phone's setting; the moon button in the header or More › Settings changes it.</li>
+ <li>Cherry fills only one thing per screen where possible: the main button or the active tab.</li>
+</ul>
+</div></body>
+</html>

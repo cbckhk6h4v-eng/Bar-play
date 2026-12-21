@@ -1,6 +1,6 @@
 {
-  "name": "Spec coach",
-  "short_name": "Spec coach",
+  "name": "Bar Play",
+  "short_name": "Bar Play",
   "start_url": "./#bar",
   "scope": "./",
   "display": "standalone",
