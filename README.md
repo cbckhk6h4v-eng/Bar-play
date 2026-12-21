@@ -1,6 +1,6 @@
 # Bar-play
 
-Spec coach team apps, hosted on GitHub Pages.
+Bar Play and Bar Play Manager, hosted on GitHub Pages.
 
 - Bartender app: `index.html` (opens on `#bar`, red shaker Home Screen icon)
 - Manager app: `manager.html` (opens on `#manager`, dark MGR shaker icon)
