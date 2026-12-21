@@ -335,6 +335,7 @@ const gp = () => {
    </div>` : `<div class="panel"><h3>Nothing to chart yet</h3><p>Enter bottle prices and your sale prices in <a href="#costing">Costing</a> and this page fills in.</p></div>`}
    <h3>Price suggestions</h3>
    <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.slice().sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>
+   ${Object.values(A.prices).some(p => p?.est) ? '<p class="muted"><b class="estt">Some bottle costs are wholesaler estimates.</b> Check them in <a href="#costing">Costing</a> before you change menu prices.</p>' : ''}
    <p class="muted">Suggested prices round up to the next 25p (50p above £10) and include ${S.vat}% VAT. Weekly figures use the covers and sales mix from <a href="#stock">Stock</a>.</p>
   </div>`;
 };

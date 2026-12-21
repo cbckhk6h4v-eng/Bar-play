@@ -19,3 +19,7 @@ phone only. Staff scores do not reach the manager app from here.
 - **Stock**: order sheet with pars, on-hand counts and order cost, plus a daily prep and garnish list, from expected covers and sales mix.
 
 All their reads and writes go through `team-store.js` (`window.TeamStore`), so a shared sync layer only needs to replace that file (or the db it uses).
+
+## Wholesale starting prices (`wholesale.js`)
+
+Costing has a **Starting prices from a wholesaler** panel: pick Inn Express, Booker, Bestway or Costco and fill empty bottle prices (or replace them). Each filled price shows its source and date, and stays editable. Inn Express and some Costco prices are real online listings (December 2026); Booker and Bestway hide prices behind a trade login, so theirs are marked as estimates.
