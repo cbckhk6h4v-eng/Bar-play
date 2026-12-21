@@ -21,6 +21,58 @@
       "src": "icons/bar-180.png",
       "sizes": "180x180",
       "type": "image/png"
+    },
+    {
+      "src": "icons/bar-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./#bar",
+  "description": "Cocktail specs, practice and shift tools for bartenders. Works offline behind the bar.",
+  "orientation": "portrait",
+  "categories": [
+    "education",
+    "food",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Tonight's menu",
+      "short_name": "Tonight",
+      "url": "./#tonight",
+      "icons": [
+        {
+          "src": "icons/bar-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Daily drill",
+      "short_name": "Drill",
+      "url": "./#drill",
+      "icons": [
+        {
+          "src": "icons/bar-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Shift mode",
+      "short_name": "Shift mode",
+      "url": "./#shiftmode",
+      "icons": [
+        {
+          "src": "icons/bar-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
