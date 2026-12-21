@@ -46,7 +46,7 @@ header nav.bp-one{display:none}
 header nav a{min-height:40px;padding:6px 14px;font-size:15px;border:1px solid var(--line);background:var(--bg)}
 header nav a[aria-current=page]{border-color:var(--redbg)}
 :root[data-mode=manager] header nav a{background:transparent;border-color:rgba(255,255,255,.18)}
-:root[data-mode=manager] header nav a[aria-current=page]{border-color:var(--redbg)}
+:root[data-mode=manager] header nav a[aria-current=page]{border-color:var(--redbg);background:var(--redbg);color:#fff}
 .bp-theme{order:2;flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center}
 :root[data-mode=manager] .bp-theme{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
 @media(max-width:900px){header .wrap{padding-bottom:0}header h1{width:auto}nav{width:100%}}
@@ -54,9 +54,11 @@ header nav a[aria-current=page]{border-color:var(--redbg)}
 /* ---------- bottom bar ---------- */
 body{padding-bottom:calc(var(--bp-tabh) + env(safe-area-inset-bottom,0px))}
 .bp-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:var(--bp-bar);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-right,0px))}
+.bp-tabs a,:root[data-mode] .bp-tabs a,.bp-tabs a[aria-current=page]{padding:0;border-radius:0;background:none}
 .bp-tabs a{position:relative;flex:1 1 0;max-width:132px;min-height:var(--bp-tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mute);font:600 12px/1.1 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .bp-ic{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .2s}
-.bp-tabs a[aria-current=page]{color:var(--red)}
+:root[data-mode] .bp-tabs a{color:var(--mute)}
+:root[data-mode] .bp-tabs a[aria-current=page]{color:var(--red)}
 .bp-tabs a[aria-current=page] .bp-ic{background:color-mix(in srgb,var(--red) 14%,transparent)}
 .bp-tabs a:active .bp-ic{transform:scale(.94)}
 .bp-tabs a.bp-dot .bp-ic::after{content:"";position:absolute;top:9px;margin-left:30px;width:9px;height:9px;border-radius:50%;background:var(--bp-zest);box-shadow:0 0 0 2px var(--bg)}
