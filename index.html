@@ -271,7 +271,7 @@ pre,.scroll{overflow-x:auto}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<link rel="stylesheet" href="brand.css"><script>try{const t=localStorage.getItem('bp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="brand.css"><link rel="stylesheet" href="coach.css"><script>try{const t=localStorage.getItem('bp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <header><div class="wrap"><h1><a href="#drinks" id="brand">Bar Play</a></h1>
 <nav aria-label="Sections"></nav></div></header>
 
@@ -342,6 +342,8 @@ pre,.scroll{overflow-x:auto}
 <script src="team-store.js"></script>
 <script src="manager-tools.js"></script>
 <script src="wholesale.js"></script>
+<script src="coach-store.js"></script>
+<script src="coach.js"></script>
 <script src="data.js"></script>
 <script src="photos.js"></script>
 <script src="app.js"></script>
