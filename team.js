@@ -461,11 +461,12 @@ R.costing = () => {
   const priced = keys.filter(k => prices[k]).length;
   host('costing').innerHTML = head('Costing and GP', `Enter what you pay for each bottle and see the cost of every serve on the ${esc(menuLabel()).toLowerCase()}, the GP at your sale price, and a suggested price.`) + `<div class="wrap pad">
    <div class="panel f3"><label>Target GP %<input id="st-gp" type="number" min="0" max="95" value="${S.gp}"></label><label>VAT %<input id="st-vat" type="number" min="0" value="${S.vat}"></label><p class="muted">Suggested price = cost ÷ (1 − GP) plus VAT. Top and fill count as 100 to 120ml.</p></div>
+   ${window.SCX.costingExtra?.() || ''}
    <h3>Drinks</h3>
    <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${money(r.cost)}</td><td>${money(Math.ceil(r.sug * 4) / 4)}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>
    <h3>Bottle prices <small class="muted">${priced} of ${keys.length} priced</small></h3>
    <div class="search"><input id="costq" type="search" placeholder="Find an ingredient" value="${esc(costQ)}" aria-label="Find an ingredient"></div>
-   <table class="stack"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || need[k].toLowerCase().includes(costQ.toLowerCase())).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : ''}</td></tr>`; }).join('')}</tbody></table>
+   <table class="stack"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || need[k].toLowerCase().includes(costQ.toLowerCase())).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : ''}</td></tr>`; }).join('')}</tbody></table>
   </div>`;
 };
 document.addEventListener('change', e => {
@@ -599,12 +600,12 @@ const connect = async () => {
   db.collection('menu').onSnapshot(s => { venueDrinks = s.docs.map(x => ({...x.data(), id: x.id})); refresh(); }, () => {});
   db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, s.data()); refresh(); }, () => { clearTimeout(to); });
   db.collection('signoffs').onSnapshot(s => { signoffs = {}; s.docs.forEach(x => { signoffs[x.id] = x.data(); }); rerender(); }, () => {});
-  if (owner) {
+  if (owner !== false) {
     db.collection('prices').onSnapshot(s => { prices = {}; s.docs.forEach(x => { prices[x.id] = x.data(); }); if (cur !== 'costing' || !document.activeElement?.closest('#v-costing')) rerender(); }, () => {});
     db.collection('scores').onSnapshot(async s => {
       scores = {}; s.docs.forEach(x => { scores[x.id] = x.data(); });
       try { const ps = await user.profiles(Object.keys(scores)); Object.keys(scores).forEach(id => { names[id] = ps?.[id]?.name || ''; }); } catch (e) {}
-      if (cur === 'team') R.team();
+      rerender();
     }, () => {});
   }
   if (me) {
@@ -615,8 +616,25 @@ const connect = async () => {
   }
 };
 
+/* ---------- shared helpers for add-on files (manager-tools.js) ---------- */
+const api = {
+  S, P, get db() { return db; }, get me() { return me; }, get owner() { return owner; }, get scores() { return scores; }, get signoffs() { return signoffs; },
+  get names() { return names; }, get prices() { return prices; }, get status() { return status.shared; }, get cur() { return cur; }, get SC() { return SC; },
+  $, esc, money, uid, today, head, gateMsg, isManager, host, flash, copy, keepFocus, pset, saveSettings, rerender, drinkOpts, menuDrinks, menuLabel,
+  mlOf, abvOf, pkey, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
+};
+/* Add a view to one app's nav. key needs no <section> in the HTML: one is made. */
+const addView = (m, key, label, render, after) => {
+  (m === 'manager' ? MV : BV).push(key);
+  const n = NAV[m], i = after ? n.findIndex(([k]) => k === after) : -1;
+  n.splice(i < 0 ? n.length : i + 1, 0, [key, label]);
+  R[key] = render; window.SCX.views.push(key);
+  if (!document.getElementById('v-' + key)) { const s = document.createElement('section'); s.id = 'v-' + key; s.hidden = true; document.querySelector('main').appendChild(s); }
+};
+
 /* ---------- hooks used by app.js ---------- */
 window.SCX = {
+  api, addView,
   views: [...MV, ...BV, 'freepour'],
   menuIds: () => S.menuIds.filter(id => SC?.byId[id]),
   init() { SC = window.SC; syncDrinks(); connect(); },
