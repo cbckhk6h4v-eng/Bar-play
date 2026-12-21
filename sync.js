@@ -55,6 +55,7 @@
   };
   const fire = l => { try { l.fn(l.kind === 'doc' ? docSnap(l.path) : colSnap(l.path)); } catch (e) { console.warn(e); } };
   const notify = paths => {
+    coachNotify(paths);
     for (const l of listeners) {
       if (paths === '*' || paths.some(p => (l.kind === 'doc' ? l.path === p : l.path === parentOf(p)))) fire(l);
     }
@@ -520,6 +521,32 @@ ${msgBox('e-team')}
     open
   };
 
+  /* ---------- coach features (coach-store.js): share them through the team store ---------- */
+  // Team keys (shift sheet, videos, bar calls) live at coach/<key>; personal keys
+  // (drill, pours, rush) at data/users/<id>/coach-<key>, private to that person.
+  let coach = null;
+  const coachPath = (key, scope) => (scope === 'team' ? 'coach/' + key : `data/users/${team.uid}/coach-${key}`);
+  function coachNotify(paths) {
+    if (!coach) return;
+    if (paths === '*') return coach.receive('*', null);
+    for (const p of paths) {
+      const m = p.match(/^coach\/(.+)$/) || (p.startsWith(`data/users/${team.uid}/coach-`) && [p, p.split('/coach-').pop()]);
+      if (m) coach.receive(m[1], clone(store[p]));
+    }
+  }
+  const plugCoach = () => {
+    const cs = window.CoachStore;
+    if (!synced || !cs?.use || coach) return;
+    coach = cs;
+    const local = cs.localBackend;
+    cs.use({
+      name: 'team-sync',
+      read: (key, scope) => { const p = coachPath(key, scope); return has(p) ? clone(store[p]) : local?.read(key, scope); },
+      write: (key, value, scope) => { local?.write(key, value, scope); write(coachPath(key, scope), value); }
+    });
+    start();
+  };
+
   /* ---------- start up ---------- */
   const boot = () => {
     ui();
@@ -531,6 +558,7 @@ ${msgBox('e-team')}
     }
     if (ON && !synced && (prefill || LS.get('spec-sync-msg', '') || !LS.get('spec-sync-dismissed', 0))) open('join');
     if (synced) start();
+    plugCoach();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   addEventListener('online', paint);
