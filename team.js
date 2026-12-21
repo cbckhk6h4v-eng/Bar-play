@@ -599,12 +599,12 @@ const connect = async () => {
   db.collection('menu').onSnapshot(s => { venueDrinks = s.docs.map(x => ({...x.data(), id: x.id})); refresh(); }, () => {});
   db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, s.data()); refresh(); }, () => { clearTimeout(to); });
   db.collection('signoffs').onSnapshot(s => { signoffs = {}; s.docs.forEach(x => { signoffs[x.id] = x.data(); }); rerender(); }, () => {});
-  if (owner) {
+  if (owner !== false) {
     db.collection('prices').onSnapshot(s => { prices = {}; s.docs.forEach(x => { prices[x.id] = x.data(); }); if (cur !== 'costing' || !document.activeElement?.closest('#v-costing')) rerender(); }, () => {});
     db.collection('scores').onSnapshot(async s => {
       scores = {}; s.docs.forEach(x => { scores[x.id] = x.data(); });
       try { const ps = await user.profiles(Object.keys(scores)); Object.keys(scores).forEach(id => { names[id] = ps?.[id]?.name || ''; }); } catch (e) {}
-      if (cur === 'team') R.team();
+      rerender();
     }, () => {});
   }
   if (me) {
@@ -615,8 +615,25 @@ const connect = async () => {
   }
 };
 
+/* ---------- shared helpers for add-on files (manager-tools.js) ---------- */
+const api = {
+  S, P, get db() { return db; }, get me() { return me; }, get owner() { return owner; }, get scores() { return scores; }, get signoffs() { return signoffs; },
+  get names() { return names; }, get prices() { return prices; }, get status() { return status.shared; }, get cur() { return cur; }, get SC() { return SC; },
+  $, esc, money, uid, today, head, gateMsg, isManager, host, flash, copy, keepFocus, pset, saveSettings, rerender, drinkOpts, menuDrinks, menuLabel,
+  mlOf, abvOf, pkey, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
+};
+/* Add a view to one app's nav. key needs no <section> in the HTML: one is made. */
+const addView = (m, key, label, render, after) => {
+  (m === 'manager' ? MV : BV).push(key);
+  const n = NAV[m], i = after ? n.findIndex(([k]) => k === after) : -1;
+  n.splice(i < 0 ? n.length : i + 1, 0, [key, label]);
+  R[key] = render; window.SCX.views.push(key);
+  if (!document.getElementById('v-' + key)) { const s = document.createElement('section'); s.id = 'v-' + key; s.hidden = true; document.querySelector('main').appendChild(s); }
+};
+
 /* ---------- hooks used by app.js ---------- */
 window.SCX = {
+  api, addView,
   views: [...MV, ...BV, 'freepour'],
   menuIds: () => S.menuIds.filter(id => SC?.byId[id]),
   init() { SC = window.SC; syncDrinks(); connect(); },
