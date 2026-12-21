@@ -7,6 +7,14 @@ Bar Play and Bar Play Manager, hosted on GitHub Pages.
 
 On iPhone, open a link in Safari, tap Share, then **Add to Home Screen**.
 
+## Feature tour
+
+`tour.js` walks a new user through every feature with a spotlight on each one:
+22 steps in Bar Play, 17 in Bar Play Manager. The first visit on a phone offers
+it once. After that anyone can replay it from the **?** button at the top, from
+**More › Settings › Take the tour**, or with a link ending in `#tour`
+(for example `manager.html#tour`). When a tab is added, add a step to `STEPS`.
+
 ## Offline mode
 
 `sw.js` saves the apps, specs and photos on the phone on the first visit, so they
