@@ -45,18 +45,18 @@ const MARK = `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" ar
 // '*' marks where tabs nobody listed go.
 const SECTIONS = {
   bar: [
-    {id: 'specs', label: 'Specs', icon: 'glass', tabs: ['drinks', 'techniques', 'mybook', 'shelf']},
+    {id: 'specs', label: 'Specs', icon: 'glass', tabs: ['tonight', 'drinks', 'techniques', 'guides', 'mybook', 'shelf']},
     {id: 'practice', label: 'Practice', icon: 'target', tabs: ['quiz', 'drill', 'courses', 'practice', 'rush', 'training']},
     {id: 'pour', label: 'Pour', icon: 'jigger', tabs: ['freepour', 'pours']},
-    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shift', 'news', 'calls']},
-    {id: 'more', label: 'More', icon: 'dots', tabs: ['profile', 'events', '*', 'settings']}
+    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'news', 'calls']},
+    {id: 'more', label: 'More', icon: 'dots', tabs: ['profile', 'events', '*', 'report', 'settings']}
   ],
   manager: [
-    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'reports', 'courses-team', 'notices']},
-    {id: 'menu', label: 'Menu', icon: 'menu', tabs: ['menu', 'drinks', 'costing', 'gp', 'allergens']},
+    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'reports', 'courses-team', 'notices', 'feedback']},
+    {id: 'menu', label: 'Menu', icon: 'menu', tabs: ['menu', 'tonight', 'drinks', 'costing', 'gp', 'allergens']},
     {id: 'stock', label: 'Stock', icon: 'box', tabs: ['prep', 'stock']},
-    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shift', 'calls']},
-    {id: 'more', label: 'More', icon: 'dots', tabs: ['freepour', '*', 'settings']}
+    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'calls']},
+    {id: 'more', label: 'More', icon: 'dots', tabs: ['freepour', 'guides', '*', 'report', 'settings']}
   ]
 };
 // Views reached from inside another tab, given a tab of their own here when they exist.
@@ -119,6 +119,7 @@ function settings() {
   sec.innerHTML = `<div class="hero"><div class="wrap"><h2>Settings</h2><p>How Bar Play looks on this phone.</p></div></div>
   <div class="wrap pad"><div class="panel"><h3>Appearance</h3><p class="muted">Dark is easier on the eyes in a dim bar and saves battery on most iPhones. Auto follows your phone's setting.</p>
   <div class="bp-seg" role="radiogroup" aria-label="Theme">${THEMES.map(k => `<button type="button" role="radio" aria-checked="${k === t}" data-bptheme="${k}">${icon(k === 'auto' ? 'auto' : k === 'dark' ? 'moon' : 'sun', 20)}<span>${{auto: 'Auto', light: 'Light', dark: 'Dark'}[k]}</span></button>`).join('')}</div></div>
+  ${(window.BP_SETTINGS || []).map(f => { try { return f(mode()); } catch (e) { console.warn(e); return ''; } }).join('')}
   <div class="panel"><h3>About</h3><p>${mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play'}. Specs, practice and shift tools for the bar team.</p><p><a href="brand.html">See the Bar Play brand kit</a></p></div></div>`;
 }
 sec.addEventListener('click', e => { const b = e.target.closest('[data-bptheme]'); if (b) setTheme(b.dataset.bptheme); });

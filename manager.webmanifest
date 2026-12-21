@@ -21,6 +21,58 @@
       "src": "icons/manager-180.png",
       "sizes": "180x180",
       "type": "image/png"
+    },
+    {
+      "src": "icons/manager-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./manager.html#manager",
+  "description": "Train your bar team, run the menu, costing, stock and the shift sheet.",
+  "orientation": "portrait",
+  "categories": [
+    "education",
+    "food",
+    "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Team",
+      "short_name": "Team",
+      "url": "./manager.html#team",
+      "icons": [
+        {
+          "src": "icons/manager-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Tonight's menu",
+      "short_name": "Tonight",
+      "url": "./manager.html#tonight",
+      "icons": [
+        {
+          "src": "icons/manager-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Shift sheet",
+      "short_name": "Shift",
+      "url": "./manager.html#shift",
+      "icons": [
+        {
+          "src": "icons/manager-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
