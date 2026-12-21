@@ -440,6 +440,83 @@ window.PHOTOS={
 "lic": "CC BY-SA 3.0",
 "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
 "src": "https://commons.wikimedia.org/wiki/File:Spritz.JPG"
+},
+"Strawberry Daiquiri": {
+"f": "img/strawberry-daiquiri.jpg",
+"by": "TheCulinaryGeek from Chicago, USA",
+"lic": "CC BY 2.0",
+"licurl": "https://creativecommons.org/licenses/by/2.0",
+"src": "https://commons.wikimedia.org/wiki/File:Strawberry_Daiquiri_416_(5076312891).jpg"
+},
+"Tequila Sunrise": {
+"f": "img/tequila-sunrise.jpg",
+"by": "Benutzer:Olli-A",
+"lic": "CC BY-SA 3.0",
+"licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+"src": "https://commons.wikimedia.org/wiki/File:TequilaSunrise.jpg"
+},
+"Tom Collins": {
+"f": "img/tom-collins.jpg",
+"by": "Will Shenton",
+"lic": "CC BY-SA 3.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Tom_Collins.jpg"
+},
+"Vesper": {
+"f": "img/vesper.jpg",
+"by": "Matthias Friedlein (www.augustine-bar.de)",
+"lic": "CC BY-SA 4.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+"src": "https://commons.wikimedia.org/wiki/File:The_Vesper.png"
+},
+"Vieux Carre": {
+"f": "img/vieux-carre.jpg",
+"by": "CocktailStevee",
+"lic": "CC BY-SA 4.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+"src": "https://commons.wikimedia.org/wiki/File:Vieux_Carr%C3%A9_in_Coupe.jpg"
+},
+"Whisky Sour": {
+"f": "img/whisky-sour.jpg",
+"by": "Jgilgamesh",
+"lic": "CC BY-SA 3.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Whiskey_Sour.jpg"
+},
+"White Lady": {
+"f": "img/white-lady.jpg",
+"by": "Cocktailmarler",
+"lic": "CC BY-SA 4.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+"src": "https://commons.wikimedia.org/wiki/File:White_Lady_Cocktail.jpg"
+},
+"White Russian": {
+"f": "img/white-russian.jpg",
+"by": "Dtarazona",
+"lic": "Public domain",
+"licurl": "",
+"src": "https://commons.wikimedia.org/wiki/File:RusoBlanco.JPG"
+},
+"Zombie": {
+"f": "img/zombie.jpg",
+"by": "Magnetic Rag",
+"lic": "CC BY-SA 3.0",
+"licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+"src": "https://commons.wikimedia.org/wiki/File:Zombiecocktail.jpg"
+},
+"Mojito": {
+"f": "img/mojito.jpg",
+"by": "Personal Creations",
+"lic": "CC BY 2.0",
+"licurl": "https://creativecommons.org/licenses/by/2.0",
+"src": "https://commons.wikimedia.org/wiki/File:Green_Tea_Mojito_(15072446911).jpg"
+},
+"Frozen Margarita": {
+"f": "img/frozen-margarita.jpg",
+"by": "Jon Sullivan",
+"lic": "Public domain",
+"licurl": "",
+"src": "https://commons.wikimedia.org/wiki/File:Blended_Margarita.jpg"
 }
 };
-window.PHOTO_FOR={"b-gin-tonic": "Gin and Tonic", "b-screwdriver": "Screwdriver", "b-cuba-libre": "Cuba Libre", "b-rusty-nail": "Rusty Nail", "b-black-russian": "Black Russian", "b-cosmopolitan": "Cosmopolitan", "b-french-martini": "French Martini", "b-moscow-mule": "Moscow Mule", "b-godfather": "Godfather", "b-lynchburg-lemonade": "Lynchburg Lemonade", "b-long-island-iced-tea": "Long Island Iced Tea", "b-pi-a-colada-fast-version": "Pina Colada", "b-bloody-mary": "Bloody Mary", "b-lemon-drop": "Lemon Drop", "b-pi-a-colada-frozen": "Pina Colada", "b-irish-coffee": "Irish Coffee", "b-planters-punch-iba-recipe-1": "Planters Punch", "b-last-word": "Last Word", "b-planters-punch-2": "Planters Punch", "b-ramos-gin-fizz": "Ramos Gin Fizz", "b-pisco-sour": "Pisco Sour", "b-corpse-reviver-2": "Corpse Reviver", "b-egg-nogg": "Eggnog", "b-arnold-palmer": "Arnold Palmer", "b-virgin-mary": "Bloody Mary", "b-daiquiri": "Daiquiri", "b-hemingway-daiquiri": "Daiquiri", "b-midori-sour": "Midori Sour", "b-amaretto-sour": "Amaretto Sour", "b-mint-julep": "Mint Julep", "b-b52": "B-52", "b-espresso-martini": "Espresso Martini", "b-aperol-spritz": "Aperol Spritz", "b-manhattan-sweet": "Manhattan", "b-french-75": "French 75", "b-bellini": "Bellini", "b-old-fashioned-quick": "Old Fashioned", "b-old-fashioned": "Old Fashioned", "b-kamikaze": "Kamikaze", "b-martinez": "Martinez", "b-singapore-sling": "Singapore Sling", "b-aviation": "Aviation", "b-margarita": "Margarita", "b-mai-tai": "Mai Tai", "b-side-car": "Sidecar", "b-between-the-sheets": "Between the Sheets", "b-blood-sand": "Blood and Sand", "b-kir-royal": "Kir Royale", "b-caipirinha": "Caipirinha", "b-caipiroska": "Caipiroska", "b-brandy-crusta": "Brandy Crusta", "b-mimosa": "Mimosa", "b-clover-club": "Clover Club", "b-bramble": "Bramble", "b-dry-martini": "Martini", "b-sex-on-the-beach-eu": "Sex on the Beach", "b-sex-on-the-beach-usa": "Sex on the Beach", "b-classic-champagne-cocktail": "Champagne Cocktail", "b-apple-martini": "Appletini", "b-brandy-alexander": "Brandy Alexander", "b-grasshopper": "Grasshopper", "b-gimlet": "Gimlet", "b-negroni": "Negroni", "b-boulevardier": "Boulevardier", "b-rob-roy": "Rob Roy", "h-bloody-mary": "Bloody Mary", "h-bellini": "Bellini", "h-kir-royale": "Kir Royale", "h-classic-champagne-cocktail": "Champagne Cocktail", "h-bramble": "Bramble", "h-cosmopolitan": "Cosmopolitan", "h-singapore-sling": "Singapore Sling", "h-daiquiri": "Daiquiri", "h-margarita": "Margarita", "h-french-martini": "French Martini", "h-long-island-iced-tea": "Long Island Iced Tea", "h-black-russian": "Black Russian", "h-lynchburg-lemonade": "Lynchburg Lemonade", "h-moscow-mule": "Moscow Mule", "h-brandy-alexander": "Brandy Alexander", "h-sidecar": "Sidecar", "h-caipirinha": "Caipirinha", "h-french-75": "French 75", "h-sex-on-the-beach": "Sex on the Beach", "h-mai-tai": "Mai Tai", "h-espresso-martini": "Espresso Martini", "h-godfather": "Godfather", "h-el-presidente": "El Presidente", "h-manhattan-sweet": "Manhattan", "h-manhattan-dry": "Manhattan", "h-manhattan-perfect": "Manhattan", "h-negroni": "Negroni", "h-boulevardier": "Boulevardier", "h-old-fashioned": "Old Fashioned", "h-pi-a-colada": "Pina Colada", "h-pisco-sour": "Pisco Sour", "h-sazerac-new-orleans": "Sazerac", "h-sazerac": "Sazerac", "h-amaretto-sour": "Amaretto Sour", "h-gin-vodka-martini": "Martini", "h-corpse-reviver": "Corpse Reviver", "h-aviation": "Aviation", "h-blood-and-sand": "Blood and Sand", "h-mint-julep": "Mint Julep", "h-last-word": "Last Word", "h-paper-plane": "Paper Plane", "h-martinez": "Martinez", "h-ramos-gin-fizz": "Ramos Gin Fizz", "h-gimlet": "Gimlet", "h-clover-club": "Clover Club", "h-aperol-spritz": "Aperol Spritz", "h-campari-spritz": "Spritz", "h-brandy-crusta": "Brandy Crusta", "h-virgin-mary": "Bloody Mary"};
+window.PHOTO_FOR={"b-gin-tonic": "Gin and Tonic", "b-screwdriver": "Screwdriver", "b-cuba-libre": "Cuba Libre", "b-rusty-nail": "Rusty Nail", "b-tequila-sunrise": "Tequila Sunrise", "b-black-russian": "Black Russian", "b-white-russian": "White Russian", "b-cosmopolitan": "Cosmopolitan", "b-french-martini": "French Martini", "b-moscow-mule": "Moscow Mule", "b-godfather": "Godfather", "b-lynchburg-lemonade": "Lynchburg Lemonade", "b-long-island-iced-tea": "Long Island Iced Tea", "b-pi-a-colada-fast-version": "Pina Colada", "b-bloody-mary": "Bloody Mary", "b-lemon-drop": "Lemon Drop", "b-pi-a-colada-frozen": "Pina Colada", "b-frozen-margarita": "Frozen Margarita", "b-strawberry-daiquiri": "Strawberry Daiquiri", "b-irish-coffee": "Irish Coffee", "b-planters-punch-iba-recipe-1": "Planters Punch", "b-last-word": "Last Word", "b-planters-punch-2": "Planters Punch", "b-ramos-gin-fizz": "Ramos Gin Fizz", "b-pisco-sour": "Pisco Sour", "b-corpse-reviver-2": "Corpse Reviver", "b-egg-nogg": "Eggnog", "b-arnold-palmer": "Arnold Palmer", "b-virgin-mojito-nojito": "Mojito", "b-virgin-mary": "Bloody Mary", "b-daiquiri": "Daiquiri", "b-hemingway-daiquiri": "Daiquiri", "b-tom-collins": "Tom Collins", "b-john-collins": "Tom Collins", "b-midori-sour": "Midori Sour", "b-amaretto-sour": "Amaretto Sour", "b-whiskey-sour": "Whisky Sour", "b-mint-julep": "Mint Julep", "b-b52": "B-52", "b-espresso-martini": "Espresso Martini", "b-aperol-spritz": "Aperol Spritz", "b-manhattan-sweet": "Manhattan", "b-french-75": "French 75", "b-bellini": "Bellini", "b-old-fashioned-quick": "Old Fashioned", "b-old-fashioned": "Old Fashioned", "b-kamikaze": "Kamikaze", "b-martinez": "Martinez", "b-singapore-sling": "Singapore Sling", "b-aviation": "Aviation", "b-margarita": "Margarita", "b-mai-tai": "Mai Tai", "b-white-lady": "White Lady", "b-side-car": "Sidecar", "b-between-the-sheets": "Between the Sheets", "b-blood-sand": "Blood and Sand", "b-kir-royal": "Kir Royale", "b-mojito": "Mojito", "b-caipirinha": "Caipirinha", "b-caipiroska": "Caipiroska", "b-brandy-crusta": "Brandy Crusta", "b-mimosa": "Mimosa", "b-clover-club": "Clover Club", "b-bramble": "Bramble", "b-dry-martini": "Martini", "b-sex-on-the-beach-eu": "Sex on the Beach", "b-sex-on-the-beach-usa": "Sex on the Beach", "b-classic-champagne-cocktail": "Champagne Cocktail", "b-apple-martini": "Appletini", "b-brandy-alexander": "Brandy Alexander", "b-grasshopper": "Grasshopper", "b-gimlet": "Gimlet", "b-negroni": "Negroni", "b-boulevardier": "Boulevardier", "b-rob-roy": "Rob Roy", "h-bloody-mary": "Bloody Mary", "h-bellini": "Bellini", "h-kir-royale": "Kir Royale", "h-classic-champagne-cocktail": "Champagne Cocktail", "h-mojito": "Mojito", "h-bramble": "Bramble", "h-cosmopolitan": "Cosmopolitan", "h-singapore-sling": "Singapore Sling", "h-daiquiri": "Daiquiri", "h-strawberry-daiquiri": "Strawberry Daiquiri", "h-margarita": "Margarita", "h-french-martini": "French Martini", "h-long-island-iced-tea": "Long Island Iced Tea", "h-tom-collins": "Tom Collins", "h-black-russian": "Black Russian", "h-white-russian": "White Russian", "h-lynchburg-lemonade": "Lynchburg Lemonade", "h-moscow-mule": "Moscow Mule", "h-tequila-sunrise": "Tequila Sunrise", "h-brandy-alexander": "Brandy Alexander", "h-sidecar": "Sidecar", "h-caipirinha": "Caipirinha", "h-french-75": "French 75", "h-zombie": "Zombie", "h-sex-on-the-beach": "Sex on the Beach", "h-white-lady": "White Lady", "h-mai-tai": "Mai Tai", "h-espresso-martini": "Espresso Martini", "h-godfather": "Godfather", "h-el-presidente": "El Presidente", "h-manhattan-sweet": "Manhattan", "h-manhattan-dry": "Manhattan", "h-manhattan-perfect": "Manhattan", "h-negroni": "Negroni", "h-boulevardier": "Boulevardier", "h-old-fashioned": "Old Fashioned", "h-pi-a-colada": "Pina Colada", "h-pisco-sour": "Pisco Sour", "h-sazerac-new-orleans": "Sazerac", "h-sazerac": "Sazerac", "h-amaretto-sour": "Amaretto Sour", "h-whisky-sour": "Whisky Sour", "h-gin-vodka-martini": "Martini", "h-corpse-reviver": "Corpse Reviver", "h-aviation": "Aviation", "h-blood-and-sand": "Blood and Sand", "h-mint-julep": "Mint Julep", "h-last-word": "Last Word", "h-vieux-carr": "Vieux Carre", "h-vesper-martini": "Vesper", "h-paper-plane": "Paper Plane", "h-martinez": "Martinez", "h-ramos-gin-fizz": "Ramos Gin Fizz", "h-gimlet": "Gimlet", "h-clover-club": "Clover Club", "h-aperol-spritz": "Aperol Spritz", "h-campari-spritz": "Spritz", "h-brandy-crusta": "Brandy Crusta", "h-virgin-mary": "Bloody Mary"};
