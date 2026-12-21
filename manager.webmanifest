@@ -1,6 +1,6 @@
 {
-  "name": "Spec coach manager",
-  "short_name": "Spec manager",
+  "name": "Bar Play Manager",
+  "short_name": "Bar Play Manager",
   "start_url": "./manager.html#manager",
   "scope": "./",
   "display": "standalone",
