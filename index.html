@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spec coach team</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bar Play</title>
 <link rel="apple-touch-icon" href="icons/bar-180.png">
 <link rel="icon" type="image/png" href="icons/bar-180.png">
 <link rel="manifest" href="bar.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Spec coach">
+<meta name="apple-mobile-web-app-title" content="Bar Play">
 <meta name="theme-color" content="#b3122b">
 <script>if(!location.hash)history.replaceState(null,'','#bar')</script>
 <meta name="claude:search" content="A bar training app in two versions from one link: a bartender app with the house menu and classic specs, a step-by-step coach, quizzes, timed speed rounds and ticket rushes, a training path with a certificate, a private spec book, a what-can-I-make bottle picker, an event planner with shopping lists and quotes, and a bar CV, and free pour lessons with Spotify practice playlists, a count-along click and a pour calibrator; and a manager app with staff scores and sign-off, a menu builder, costing and GP, prep and batching lists, and an allergen and ABV matrix. White pages with cherry red accents and a photo grid of drinks.">
@@ -271,7 +271,8 @@ pre,.scroll{overflow-x:auto}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><div class="wrap"><h1><a href="#drinks" id="brand">Spec coach</a></h1>
+<link rel="stylesheet" href="brand.css"><script>try{const t=localStorage.getItem('bp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<header><div class="wrap"><h1><a href="#drinks" id="brand">Bar Play</a></h1>
 <nav aria-label="Sections"></nav></div></header>
 
 <main>
@@ -338,8 +339,12 @@ pre,.scroll{overflow-x:auto}
 <script src="config.js"></script>
 <script src="sync.js"></script>
 <script src="team.js"></script>
+<script src="team-store.js"></script>
+<script src="manager-tools.js"></script>
+<script src="wholesale.js"></script>
 <script src="data.js"></script>
 <script src="photos.js"></script>
 <script src="app.js"></script>
+<script src="shell.js"></script>
 </body>
 </html>

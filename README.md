@@ -1,6 +1,6 @@
 # Bar-play
 
-Spec coach team apps, hosted on GitHub Pages.
+Bar Play and Bar Play Manager, hosted on GitHub Pages.
 
 - Bartender app: `index.html` (opens on `#bar`, red shaker Home Screen icon)
 - Manager app: `manager.html` (opens on `#manager`, dark MGR shaker icon)
@@ -61,3 +61,16 @@ When `coach-store.js` is on the page, `sync.js` plugs into `CoachStore.use()`:
 team keys (shift sheet, videos, bar calls) sync at `coach/<key>` (everyone reads,
 managers write) and personal keys (drill, pours, rush) at
 `data/users/<id>/coach-<key>`. Video files kept on the phone are not uploaded.
+
+## Manager tools (`manager-tools.js`)
+
+- **Reports**: who has signed off which drinks, per person or for the whole team, with Export PDF (print sheet, then Save as PDF).
+- **Announcements**: post a spec or menu change; staff see it under **News** in the bartender app, tap Got it, and the manager sees who has read it.
+- **GP**: best and worst margin drinks against the target GP, with one-tap price suggestions. Uses the prices from Costing.
+- **Stock**: order sheet with pars, on-hand counts and order cost, plus a daily prep and garnish list, from expected covers and sales mix.
+
+All their reads and writes go through `team-store.js` (`window.TeamStore`), and that db is the shared team store from `sync.js`, so they sync with everything else. Read receipts (`reads/<person>`) are written by each person; announcements, sign-offs and trainees by managers.
+
+## Wholesale starting prices (`wholesale.js`)
+
+Costing has a **Starting prices from a wholesaler** panel: pick Inn Express, Booker, Bestway or Costco and fill empty bottle prices (or replace them). Each filled price shows its source and date, and stays editable. Inn Express and some Costco prices are real online listings (December 2026); Booker and Bestway hide prices behind a trade login, so theirs are marked as estimates.

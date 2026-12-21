@@ -1,0 +1,78 @@
+/* Bar Play brand kit and app shell: palette, type, logo, bottom-bar navigation and dark mode.
+   Loaded after the page's own styles (and coach.css), so these win. See brand.html. */
+
+/* ---------- palette ---------- */
+:root{
+ /* brand colours, from the shaker icon */
+ --bp-cherry:#b3122b;      /* primary: buttons, active tabs, the bartender icon */
+ --bp-cherry-deep:#8f0f23; /* pressed states, icon gradient */
+ --bp-cherry-glow:#e0455c; /* cherry on dark backgrounds */
+ --bp-zest:#ffcf3a;        /* highlights, focus rings, sparkles, streaks */
+ --bp-ink:#1b0c10;         /* text and outlines on light */
+ --bp-night:#140a0c;       /* dark mode page */
+ --bp-tin:#c9d1d8;         /* shaker tin: quiet borders and icons */
+ --bp-ice:#bfe6f2;         /* mixing glass: info tints */
+
+ --bg:light-dark(#ffffff,var(--bp-night));
+ --ink:light-dark(var(--bp-ink),#f6ecee);
+ --mute:light-dark(#6d5a5f,#bba8ad);
+ --line:light-dark(#efe5e7,#36242a);
+ --card:light-dark(#ffffff,#1e1215);
+ --soft:light-dark(#faf4f5,#251619);
+ --red:light-dark(var(--bp-cherry),var(--bp-cherry-glow));
+ --redbg:var(--bp-cherry);
+ --zest:var(--bp-zest);
+ --bp-bar:light-dark(rgba(255,255,255,.92),rgba(24,14,17,.92));
+ --bp-mark-bg:var(--bp-cherry);
+ --bp-tabh:64px;
+}
+:root[data-mode=manager]{--bp-mark-bg:#2b0a12}
+
+/* ---------- type: Big Shoulders Display for headings and the wordmark, Inter for everything else ---------- */
+body{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* ---------- logo ---------- */
+header h1 a#brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;text-decoration:none}
+.bp-mark{flex:none;border-radius:8px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.bp-word{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.6px;font-size:26px;line-height:1}
+.bp-tag{font:700 11px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:1px;padding:5px 7px;border-radius:6px;background:var(--bp-zest);color:var(--bp-ink);align-self:center}
+:root[data-mode=manager] .bp-mark{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+
+/* ---------- header ---------- */
+header .wrap{flex-wrap:wrap;gap:4px 12px;min-height:56px;padding-top:max(6px,env(safe-area-inset-top,0px))}
+header h1{margin-right:auto;width:auto;font-size:inherit}
+header nav{order:3;width:100%;padding-bottom:8px;gap:6px}
+header nav.bp-one{display:none}
+header nav a{min-height:40px;padding:6px 14px;font-size:15px;border:1px solid var(--line);background:var(--bg)}
+header nav a[aria-current=page]{border-color:var(--redbg)}
+:root[data-mode=manager] header nav a{background:transparent;border-color:rgba(255,255,255,.18)}
+:root[data-mode=manager] header nav a[aria-current=page]{border-color:var(--redbg);background:var(--redbg);color:#fff}
+.bp-theme{order:2;flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);display:grid;place-items:center}
+:root[data-mode=manager] .bp-theme{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff}
+@media(max-width:900px){header .wrap{padding-bottom:0}header h1{width:auto}nav{width:100%}}
+
+/* ---------- bottom bar ---------- */
+body{padding-bottom:calc(var(--bp-tabh) + env(safe-area-inset-bottom,0px))}
+.bp-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:var(--bp-bar);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--line);padding:0 max(6px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-right,0px))}
+.bp-tabs a,:root[data-mode] .bp-tabs a,.bp-tabs a[aria-current=page]{padding:0;border-radius:0;background:none}
+.bp-tabs a{position:relative;flex:1 1 0;max-width:132px;min-height:var(--bp-tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--mute);font:600 12px/1.1 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.bp-ic{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .2s}
+:root[data-mode] .bp-tabs a{color:var(--mute)}
+:root[data-mode] .bp-tabs a[aria-current=page]{color:var(--red)}
+.bp-tabs a[aria-current=page] .bp-ic{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.bp-tabs a:active .bp-ic{transform:scale(.94)}
+.bp-tabs a.bp-dot .bp-ic::after{content:"";position:absolute;top:9px;margin-left:30px;width:9px;height:9px;border-radius:50%;background:var(--bp-zest);box-shadow:0 0 0 2px var(--bg)}
+#toast{bottom:calc(var(--bp-tabh) + 16px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- settings ---------- */
+.bp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line);max-width:420px}
+.bp-seg button{border:0;background:none;border-radius:10px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:14px;color:var(--mute)}
+.bp-seg button[aria-checked=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+/* ---------- dark mode touch-ups for colours set without tokens ---------- */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ph .tag{background:rgba(20,10,12,.85);color:#ffd5dc}}
+:root[data-theme=dark] .ph .tag{background:rgba(20,10,12,.85);color:#ffd5dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ph img{filter:brightness(.92)}}
+:root[data-theme=dark] .ph img{filter:brightness(.92)}
+
+@media print{.bp-tabs,.bp-theme{display:none!important}body{padding-bottom:0}}

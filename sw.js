@@ -14,6 +14,11 @@ const CORE = [
   'photos.js',
   'config.js',
   'sync.js',
+  'brand.css',
+  'shell.js',
+  'team-store.js',
+  'manager-tools.js',
+  'wholesale.js',
   'vendor/supabase.js',
   'bar.webmanifest',
   'manager.webmanifest',
@@ -62,8 +67,8 @@ const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
-    await c.addAll(CORE);
-    await Promise.all(EXTRA.map(u => c.add(u).catch(() => {})));
+    // One missing file must not stop offline mode, so each file is saved on its own.
+    await Promise.all([...CORE, ...EXTRA].map(u => c.add(u).catch(() => {})));
     await self.skipWaiting();
   })());
 });
