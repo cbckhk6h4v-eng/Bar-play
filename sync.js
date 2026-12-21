@@ -480,8 +480,8 @@ ${msgBox('e-team')}
     if (!box || !c) return;
     box.innerHTML = `<h3>Invite codes</h3>
 <p>Staff code. Share it, or send the link, and staff join from the bartender app.</p>
-<div class="row"><span class="code">${esc(c.staff_code)}</span><button class="sbtn alt" type="button" data-copy="${esc(base() + '?join=' + c.staff_code)}">Copy staff link</button></div>
-<details><summary>Manager code (gives full access)</summary><div class="row"><span class="code">${esc(c.manager_code)}</span><button class="sbtn alt" type="button" data-copy="${esc(base() + 'manager.html?join=' + c.manager_code)}">Copy manager link</button></div></details>
+<div class="row"><span class="code">${esc(c.staff_code)}</span><button class="sbtn alt" type="button" data-copy="${esc(base() + '?join=' + c.staff_code + (CFG.share || ''))}">Copy staff link</button></div>
+<details><summary>Manager code (gives full access)</summary><div class="row"><span class="code">${esc(c.manager_code)}</span><button class="sbtn alt" type="button" data-copy="${esc(base() + 'manager.html?join=' + c.manager_code + (CFG.share || ''))}">Copy manager link</button></div></details>
 <div class="row"><button class="sbtn alt" type="button" data-a="newcodes">Make new codes</button><small>Old codes stop working. People already on the team stay.</small></div>`;
   };
 

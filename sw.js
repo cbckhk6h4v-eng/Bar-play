@@ -4,7 +4,7 @@
    signal (falling back to the saved copy after a short wait); photos and fonts come
    from the saved copy first. Bump VERSION when files are removed or renamed,
    or when a photo changes under the same name. */
-const VERSION = 'spec-v5';
+const VERSION = 'spec-v6';
 const CORE = [
   './',
   'index.html',
@@ -28,6 +28,10 @@ const CORE = [
   'courses.css',
   'courses-data.js',
   'courses.js',
+  'tonight.js',
+  'guides.js',
+  'setup.js',
+  'extras.css',
   'vendor/supabase.js',
   'bar.webmanifest',
   'manager.webmanifest',
