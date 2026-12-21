@@ -10,10 +10,35 @@ On iPhone, open a link in Safari, tap Share, then **Add to Home Screen**.
 ## Feature tour
 
 `tour.js` walks a new user through every feature with a spotlight on each one:
-22 steps in Bar Play, 17 in Bar Play Manager. The first visit on a phone offers
+23 steps in Bar Play, 18 in Bar Play Manager. The first visit on a phone offers
 it once. After that anyone can replay it from the **?** button at the top, from
 **More › Settings › Take the tour**, or with a link ending in `#tour`
 (for example `manager.html#tour`). When a tab is added, add a step to `STEPS`.
+
+## Courses (`courses.js`, `courses-data.js`)
+
+**Practice › Courses** in Bar Play prepares bartenders for three qualifications:
+the personal licence (APLH), City & Guilds 7106 Professional Bartending and
+Spirits Level 1. Each course has short lessons, ten-question practice rounds with
+spaced repetition, a timed mock exam in the real format (40 questions, 28 to pass,
+60 minutes for the APLH; 30 questions, 21 to pass, 45 minutes for Spirits), a
+readiness score and a printable certificate. City & Guilds 7106 adds a timed mock
+practical that a manager or colleague ticks off on the bartender's phone, and a
+free-pour check from the pour log. A first visit asks what the person is working
+towards and suggests a plan.
+
+Bar Play Manager has **Team › Courses**: each bartender's readiness, best mock and
+practical result (once team sync is on).
+
+All lessons and questions live in `courses-data.js`, apart from the code. Write
+questions fresh from the public syllabus, never copied from a provider, and review
+each course against the current specification once a year. Bar Play is
+independent prep and is not endorsed by any awarding body.
+
+**Plans:** `window.BarPlan` in `courses.js` decides what the free plan holds (one
+mock per course; Pro gets unlimited mocks and the certificate). `ENFORCE` is
+`false`, so everything is open and nothing is charged. Staff on a venue team always
+count as Pro.
 
 ## Offline mode
 
