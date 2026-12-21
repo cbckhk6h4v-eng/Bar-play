@@ -1,4 +1,4 @@
-/* Spec coach: bartender and manager features.
+/* Bar Play: bartender and manager features.
    Loaded before app.js; app.js calls SCX.init() once its helpers are on window.SC. */
 {
 const MV = ['team', 'menu', 'costing', 'prep', 'allergens'];
@@ -638,7 +638,7 @@ window.SCX = {
   },
   nav(v) {
     const n = NAV[mode];
-    $('#brand').textContent = mode === 'manager' ? 'Spec coach manager' : 'Spec coach';
+    $('#brand').textContent = mode === 'manager' ? 'Bar Play Manager' : 'Bar Play';
     $('#brand').href = mode === 'manager' ? '#team' : '#drinks';
     document.documentElement.dataset.mode = mode;
     $('nav').innerHTML = n.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join('');
