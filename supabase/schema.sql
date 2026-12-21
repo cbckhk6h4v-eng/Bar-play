@@ -59,7 +59,8 @@ insert into public.collection_rules (col, access) values
   ('scores', 'own'),
   ('reads', 'own'),
   ('pours', 'own'),
-  ('drills', 'own')
+  ('drills', 'own'),
+  ('feedback', 'own')
 on conflict (col) do nothing;
 
 -- Size limits, so one account cannot fill the database or the team list with junk.

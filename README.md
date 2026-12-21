@@ -40,6 +40,46 @@ mock per course; Pro gets unlimited mocks and the certificate). `ENFORCE` is
 `false`, so everything is open and nothing is charged. Staff on a venue team always
 count as Pro.
 
+## Tonight, shift mode, guides and roll-out (`tonight.js`, `guides.js`, `setup.js`, `extras.css`)
+
+- **Tonight's menu** (`#tonight`, first tab in Specs; Menu › Tonight for managers): the current
+  menu with prices from Costing, specials first, 86'd drinks crossed out and drinks that use an
+  86'd ingredient flagged. Managers 86 a drink with one tap (it lands in the shift sheet's 86 list).
+- **Shift mode** (`#shiftmode`, first tab in Shift): full screen, dark, big buttons for wet hands,
+  and the screen stays on. Tonight's specs in large type, batch maths (serves, dilution, bottles;
+  citrus, egg and fizz are listed as "add per serve"), syrup and juice maths, and the 86 list.
+- **Technique guides** (`#guides`, `#guide-<id>`): drawn, animated step-by-step guides for shake,
+  double strain, dry shake, stir, build, muddle and churn, layering and garnishes. Linked from each
+  technique card, each drink page ("How to make it") and shift mode. Animations stop when the phone
+  asks for reduced motion.
+- **Spaced repetition from every quiz**: a drink scored under 80% in any quiz goes back into
+  tomorrow's daily drill, and the drill page lists each person's trouble drinks.
+- **Install**: Settings › Install shows the Install button (Android, desktop) or the Safari steps
+  (iPhone), and whether the offline copy is saved. iPhone splash screens are in `icons/splash/`;
+  the manifests have Home Screen shortcuts and a maskable icon.
+- **Team sync from the app**: Bar Play Manager › Settings › Team sync takes the Supabase URL and
+  publishable key, checks the key, anonymous sign-ins and the schema, and switches sync on for that
+  phone. Invite links then carry the project (`?join=CODE&sb=<project>&sk=<key>`), so staff phones
+  switch on and join in one tap. A link never replaces a project a phone already has. Paste the two
+  lines it shows into `config.js` to make it permanent for everyone.
+- **Feedback** (`#report` in both apps, Team › Feedback for managers): staff send problems, wrong
+  specs and ideas with the screen they were on. **Trial mode** adds a Feedback button to every screen
+  of the bartender app for a test shift. See `TESTING.md` for the trial plan. Stored at
+  `feedback/<person>` (`own` rule) and `feedbackstatus/main` (team). If your Supabase project was set
+  up before this, run `supabase/schema.sql` again (it is safe to re-run) to add the feedback rule.
+
+## App Store and Google Play (when you are ready to charge)
+
+The apps already install from the browser with no store. To list them in the stores:
+
+- **Google Play**: wrap the site with PWABuilder (pwabuilder.com, free) as a Trusted Web Activity.
+  Needs a Google Play developer account ($25 one-off) and a Digital Asset Links file in this repo.
+- **App Store**: wrap it with Capacitor or PWABuilder's iOS package and build it on a Mac with Xcode.
+  Needs the Apple Developer Program ($99 a year). Apple expects app-like features beyond a website;
+  offline mode, Home Screen shortcuts and notifications help.
+- Payments inside store apps go through Apple or Google billing, so decide the price plan first
+  (`window.BarPlan` in `courses.js`).
+
 ## Offline mode
 
 `sw.js` saves the apps, specs and photos on the phone on the first visit, so they
