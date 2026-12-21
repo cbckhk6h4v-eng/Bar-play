@@ -62,6 +62,7 @@ const EXTRA = [
   'img/espresso-martini.jpg',
   'img/french-75.jpg',
   'img/french-martini.jpg',
+  'img/frozen-margarita.jpg',
   'img/gimlet.jpg',
   'img/gin-and-tonic.jpg',
   'img/godfather.jpg',
@@ -81,6 +82,7 @@ const EXTRA = [
   'img/midori-sour.jpg',
   'img/mimosa.jpg',
   'img/mint-julep.jpg',
+  'img/mojito.jpg',
   'img/moscow-mule.jpg',
   'img/negroni.jpg',
   'img/old-fashioned.jpg',
@@ -96,7 +98,16 @@ const EXTRA = [
   'img/sex-on-the-beach.jpg',
   'img/sidecar.jpg',
   'img/singapore-sling.jpg',
-  'img/spritz.jpg'
+  'img/spritz.jpg',
+  'img/strawberry-daiquiri.jpg',
+  'img/tequila-sunrise.jpg',
+  'img/tom-collins.jpg',
+  'img/vesper.jpg',
+  'img/vieux-carre.jpg',
+  'img/whisky-sour.jpg',
+  'img/white-lady.jpg',
+  'img/white-russian.jpg',
+  'img/zombie.jpg'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
