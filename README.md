@@ -56,3 +56,8 @@ Who may read and write each top-level collection is set in the
 - `own`: `<collection>/<user id>` is written by that person and read by them and
   managers (`scores`, `reads`, `pours`, `drills`)
 - `data/users/<user id>/...` is always private to that person
+
+When `coach-store.js` is on the page, `sync.js` plugs into `CoachStore.use()`:
+team keys (shift sheet, videos, bar calls) sync at `coach/<key>` (everyone reads,
+managers write) and personal keys (drill, pours, rush) at
+`data/users/<id>/coach-<key>`. Video files kept on the phone are not uploaded.
