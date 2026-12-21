@@ -2,8 +2,9 @@
    The first visit saves the apps, specs and photos on the phone, so they open
    behind the bar with no signal. Pages and code are fetched fresh when there is a
    signal (falling back to the saved copy after a short wait); photos and fonts come
-   from the saved copy first. Bump VERSION when files are removed or renamed. */
-const VERSION = 'spec-v1';
+   from the saved copy first. Bump VERSION when files are removed or renamed,
+   or when a photo changes under the same name. */
+const VERSION = 'spec-v2';
 const CORE = [
   './',
   'index.html',
