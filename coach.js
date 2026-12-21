@@ -57,7 +57,7 @@ const ADD = {
 };
 X.nav = v => {
   orig.nav(v);
-  const nav = $('nav');
+  const nav = $('header nav');
   for (const [after, k, label] of ADD[mode()] || []) {
     if (nav.querySelector(`a[data-v="${k}"]`)) continue;
     const a = document.createElement('a'); a.href = '#' + k; a.dataset.v = k; a.textContent = label;
@@ -65,7 +65,7 @@ X.nav = v => {
     ref ? ref.after(a) : nav.appendChild(a);
   }
   const dl = nav.querySelector('a[data-v="drill"]'); if (dl) dl.classList.toggle('cx-due', !drillDoneToday());
-  const shown = v === 'drink' ? 'drinks' : v === 'rush' ? 'practice' : v === 'pours' ? 'freepour' : v;
+  const shown = v === 'drink' ? 'drinks' : v;
   nav.querySelectorAll('a').forEach(a => a.setAttribute('aria-current', a.dataset.v === shown ? 'page' : 'false'));
   const on = nav.querySelector(`a[data-v="${shown}"]`); if (on) setTimeout(() => on.scrollIntoView({block: 'nearest', inline: 'center'}), 0);
 };
@@ -95,7 +95,7 @@ X.drinkInfo = d => {
 };
 CS.onChange(key => {
   if (key === 'videos' || key === '*') refreshSlots();
-  if (key === 'drill' || key === '*') { const dl = $('nav a[data-v="drill"]'); if (dl) dl.classList.toggle('cx-due', !drillDoneToday()); }
+  if (key === 'drill' || key === '*') { const dl = $('header nav a[data-v="drill"]'); if (dl) dl.classList.toggle('cx-due', !drillDoneToday()); }
   rerender();
 });
 
@@ -280,8 +280,8 @@ VR.drill = () => {
 const ics = () => {
   const st = drill(), [hh, mm] = (st.remind || '17:00').split(':'), now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const start = dayKey().replace(/-/g, '') + `T${hh}${mm}00`, url = location.href.split('#')[0] + '#drill';
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spec coach//Daily drill//EN', 'BEGIN:VEVENT', `UID:spec-drill-${now.getTime()}@spec-coach`, `DTSTAMP:${stamp}`, `DTSTART:${start}`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:Spec coach: 5-minute drill', `DESCRIPTION:Keep your streak going. ${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:Spec coach: 5-minute drill', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type: 'text/calendar'})); a.download = 'spec-coach-daily-drill.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bar Play//Daily drill//EN', 'BEGIN:VEVENT', `UID:spec-drill-${now.getTime()}@bar-play`, `DTSTAMP:${stamp}`, `DTSTART:${start}`, 'DURATION:PT5M', 'RRULE:FREQ=DAILY', 'SUMMARY:Bar Play: 5-minute drill', `DESCRIPTION:Keep your streak going. ${url}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:Bar Play: 5-minute drill', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type: 'text/calendar'})); a.download = 'bar-play-daily-drill.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-dr]');
@@ -367,7 +367,7 @@ const endRush = () => {
 };
 VR.rush = () => {
   const r = rushData();
-  const intro = `<p class="muted"><a href="#practice">‹ Practice</a></p>`;
+  const intro = '';
   if (RH && !RH.end) {
     const now = Date.now() - RH.t0, t = RH.tickets[RH.active];
     const rail = RH.tickets.map((x, i) => x.status === 'waiting' ? '' : `<button type="button" class="cx-tk ${x.status} ${i === RH.active ? 'on' : ''}" data-rt="${i}" ${x.status !== 'open' ? 'disabled' : ''}><small>#${x.no}</small><b>${esc(x.d.name)}</b>${x.status === 'open' ? `<span class="cx-bar"><i class="cx-life" style="width:${Math.max(0, RH.L.life - (now - x.at) / 1000) / RH.L.life * 100}%"></i></span><em></em>` : `<em>${x.status === 'sent' ? 'Sent ✓' : 'Missed'}</em>`}</button>`).join('');
@@ -422,7 +422,7 @@ VR.pours = () => {
   const within = last.length ? Math.round(last.filter(e => Math.abs(e.actual - e.target) <= 2).length / last.length * 100) : 0;
   const bias = last.length ? last.reduce((a, e) => a + (e.actual - e.target), 0) / last.length : 0;
   const by = MEASURES.concat([...new Set(es.map(e => e.target))].filter(t => !MEASURES.includes(t))).map(t => { const g = es.filter(e => e.target === t); return g.length ? {t, n: g.length, avg: g.reduce((a, e) => a + Math.abs(e.actual - e.target), 0) / g.length, bias: g.reduce((a, e) => a + e.actual - e.target, 0) / g.length} : null; }).filter(Boolean);
-  host('pours').innerHTML = head('Pour log', 'Free pour into a jigger or measuring cylinder, then log what you got. Aim to land within 2ml every time.') + `<div class="wrap pad"><p class="muted"><a href="#freepour">‹ Free pour lessons</a></p>
+  host('pours').innerHTML = head('Pour log', 'Free pour into a jigger or measuring cylinder, then log what you got. Aim to land within 2ml every time.') + `<div class="wrap pad">
    <form class="panel cx-pourform" id="cx-pour"><h3>Log a test pour</h3>
     <div class="cx-row"><label>I was aiming for<select name="target">${MEASURES.map(m => `<option value="${m}" ${m === P.target ? 'selected' : ''}>${m}ml</option>`).join('')}</select></label>
     <label>The jigger showed (ml)<input name="actual" type="number" inputmode="decimal" min="0" max="200" step="0.5" required placeholder="${P.target}"></label>
