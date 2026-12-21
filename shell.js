@@ -145,6 +145,8 @@ X.nav = v => {
   if (linkFor(shown)) { last[m + here.id] = shown; try { sessionStorage.setItem('bp-last', JSON.stringify(last)); } catch (e) {} }
   root.dataset.section = here.id;
   brand(); drawBar(here);
+  // app.js marks every 'nav a' after this runs, the bottom bar's too, so mark it again after.
+  queueMicrotask(() => bar.querySelectorAll('a').forEach(a => { if (a.dataset.sec === here.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }));
 };
 new MutationObserver(dots).observe($('header nav'), {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class']});
 
