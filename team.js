@@ -15,9 +15,8 @@ const uid = p => p + '-' + Math.random().toString(36).slice(2, 9);
 let SC = null;
 
 /* ---------- mode ---------- */
-let mode = 'bar';
-try { mode = sessionStorage.getItem('spec-mode') || 'bar'; } catch (e) {}
-const setMode = m => { mode = m; try { sessionStorage.setItem('spec-mode', m); } catch (e) {} };
+let mode = /manager(\.html)?$/i.test(location.pathname) ? 'manager' : 'bar';
+const setMode = m => { mode = m; };
 
 /* ---------- state ---------- */
 const S = {specSwap: 1, menuIds: [], menuName: '', venue: '', gp: 75, vat: 20, sell: {}, allergens: {}};
@@ -160,7 +159,7 @@ let PR = {kind: null};
 const prPool = () => menuDrinks();
 R.practice = () => {
   const best = P.course;
-  host('practice').innerHTML = head('Practice', 'Short timed drills on the ' + esc(menuLabel()).toLowerCase() + '. Good for trial shifts and competitions.') + `<div class="wrap pad">
+  host('practice').innerHTML = head('Speed rounds', 'Short timed drills on the ' + esc(menuLabel()).toLowerCase() + '. Good for trial shifts and competitions.') + `<div class="wrap pad">
    <div class="cards2">
     <article class="panel"><h3>Speed round</h3><p>As many quick questions as you can answer in 60 seconds: glass, ice, method, measures.</p><p class="muted">Best: <b>${best.speed || 0}</b> right</p><button class="btn" type="button" data-pr="speed">Start speed round</button></article>
     <article class="panel"><h3>Ticket rush</h3><p>Three tickets land at once. Call the glass, ice and method for each drink against the clock.</p><p class="muted">Best: <b>${best.rush ? best.rush.acc + '% in ' + best.rush.secs + 's' : 'not tried yet'}</b></p><button class="btn" type="button" data-pr="rush">Start ticket rush</button></article>
@@ -273,7 +272,7 @@ const readForm = who => {
 let editing = null;
 R.mybook = () => {
   const list = P.book.slice().sort((a, b) => a.name.localeCompare(b.name));
-  host('mybook').innerHTML = head('My spec book', 'Your own recipes and your tweaks to house specs. They stay private to you, and show up in Drinks, the quiz and events. Copy one to share it.') + `<div class="wrap pad">${datalists()}
+  host('mybook').innerHTML = head('My specs', 'Your own recipes and your tweaks to house specs. They stay private to you, and show up in Drinks, the quiz and events. Copy one to share it.') + `<div class="wrap pad">${datalists()}
    ${editing ? formHTML(editing, 'mb') : `<div class="actions"><a class="btn" href="#mybook-new">Add a spec</a><span class="muted">Or open any drink and tap “Save my version”.</span></div>`}
    <div class="grid">${list.map(d => { const x = SC.byId[d.id]; return x ? `<div class="card">${`<a href="#${esc(d.id)}" class="cardlink">${SC.pic(x)}<b>${esc(d.name)}</b></a>`}<small>${esc(x.method)} · ${esc(x.glass || 'No glass set')}</small><span class="row"><a href="#mybook-${esc(d.id)}">Edit</a> <button type="button" class="link" data-copy="${esc(d.id)}">Copy</button></span></div>` : ''; }).join('') || '<p class="muted">No specs yet.</p>'}</div>
   </div>`;
@@ -393,7 +392,7 @@ const badges = () => {
 };
 R.profile = () => {
   const p = P.profile, sig = (p.sig || []).map(id => SC.byId[id]).filter(Boolean);
-  host('profile').innerHTML = head('Profile', 'A one-page bar CV with your skills, signature drinks and badges earned in the app. Copy it into a job application or show it on your phone.') + `<div class="wrap pad split">
+  host('profile').innerHTML = head('My profile', 'A one-page bar CV with your skills, signature drinks and badges earned in the app. Copy it into a job application or show it on your phone.') + `<div class="wrap pad split">
    <form class="panel" id="pfform">
     <label>Name<input id="pf-name" value="${esc(p.name || '')}" autocomplete="name"></label>
     <label>Headline<input id="pf-head" value="${esc(p.head || '')}" placeholder="Cocktail bartender, 3 years in high-volume bars"></label>
@@ -432,10 +431,10 @@ R.team = () => {
     return {id, name: names[id] || s.name || 'Team member', mast, avg, weak, steps, at: s.at, signed: signoffs[id]};
   }).sort((a, b) => b.mast - a.mast);
   const teamWeak = md.map(d => { const v = ids.map(id => scores[id].hist?.[d.id]).filter(Boolean); return {d, n: v.length, avg: v.length ? v.reduce((a, x) => a + x.last, 0) / v.length : null}; }).filter(x => x.n).sort((a, b) => a.avg - b.avg).slice(0, 6);
-  host('team').innerHTML = head('Team', `How your staff are doing on the ${esc(menuLabel()).toLowerCase()} (${md.length} drinks). Scores update as they train.`, `<p class="muted">${esc(status.shared)}</p>`) + `<div class="wrap pad">
+  host('team').innerHTML = head('Staff progress', `How your staff are doing on the ${esc(menuLabel()).toLowerCase()} (${md.length} drinks). Scores update as they train.`, `<p class="muted">${esc(status.shared)}</p>`) + `<div class="wrap pad">
    <div class="stats"><div><b>${rows.length}</b><span>staff training</span></div><div><b>${rows.filter(r => r.signed).length}</b><span>signed off</span></div><div><b>${rows.length ? Math.round(rows.reduce((a, r) => a + r.mast, 0) / rows.length) : 0}/${md.length}</b><span>drinks mastered on average</span></div></div>
    ${rows.length ? `<table class="stack"><thead><tr><th>Name</th><th>Mastered</th><th>Last scores</th><th>Training</th><th>Needs work</th><th>Sign-off</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="muted">${r.at ? 'Active ' + new Date(r.at).toLocaleDateString('en-GB') : ''}</small></td><td>${r.mast}/${md.length}</td><td>${r.avg}%</td><td>${r.steps}/6 steps</td><td>${r.weak.map(d => `<a href="#${esc(d.id)}">${esc(d.name)}</a>`).join(', ') || '<span class="muted">Nothing flagged</span>'}</td><td>${r.signed ? `Signed off ${new Date(r.signed.at).toLocaleDateString('en-GB')} <button type="button" class="link" data-unsign="${esc(r.id)}">Undo</button>` : `<button type="button" class="btn sm" data-sign="${esc(r.id)}">Sign off</button>`}</td></tr>`).join('')}</tbody></table>`
-    : `<div class="panel"><h3>No scores yet</h3><p>Share the bartender link with your staff. For their quiz scores to reach this page they must be invited to the app with editing access, and signed in to Claude.</p></div>`}
+    : `<div class="panel"><h3>No scores yet</h3><p>Quiz scores land here as your staff train. Switch on team sync, then send them your invite link so their phones can share scores.</p><a class="btn" href="#settings">Set up team sync</a></div>`}
    ${teamWeak.length ? `<h3>Team's weakest drinks</h3><div class="bars">${teamWeak.map(x => `<div class="barrow"><a href="#${esc(x.d.id)}">${esc(x.d.name)}</a><i style="width:${Math.max(4, x.avg * 100)}%"></i><b>${Math.round(x.avg * 100)}%</b></div>`).join('')}</div><p class="muted">Average of each person's last score. Brief these at the next pre-shift.</p>` : ''}
   </div>`;
 };
@@ -451,10 +450,10 @@ R.menu = () => {
   if (vediting && document.activeElement?.closest?.('#vsform')) return; // a save elsewhere must not wipe a spec being typed
   const on = new Set(S.menuIds), q = menuQ.toLowerCase();
   const pool = SC.D.filter(d => d.src !== 'mine' && (!q || d.text.includes(q))).sort((a, b) => (on.has(b.id) - on.has(a.id)) || (a.src === 'venue' ? -1 : 0) - (b.src === 'venue' ? -1 : 0) || a.name.localeCompare(b.name));
-  host('menu').innerHTML = head('Menu', 'Pick the drinks on your current menu, add your own venue specs, and every bartender sees the change as soon as they open the app.') + `<div class="wrap pad">${datalists()}
+  host('menu').innerHTML = head('Build the menu', 'Tick the drinks you serve, or add your own. Staff see changes straight away.') + `<div class="wrap pad">${datalists()}
    ${vediting ? formHTML(vediting, 'vs') : ''}
    <div class="panel"><div class="f2"><label>Venue name<input id="st-venue" value="${esc(S.venue)}" placeholder="Shown on training certificates"></label><label>Menu name<input id="st-menuName" value="${esc(S.menuName)}" placeholder="Winter menu"></label></div>
-    <p><b>${on.size}</b> drinks on the menu. ${on.size ? '' : 'With none picked, staff train on the whole house menu.'} <button type="button" class="link" id="menuclear">Clear the menu</button></p>
+    <p><b>${on.size}</b> drinks on the menu. ${on.size ? '' : 'With none picked, staff train on the whole house menu.'} ${on.size ? '<button type="button" class="link" id="menuclear">Clear the menu</button>' : ''}</p>
     <div class="actions"><a class="btn" href="#menu-new">Add a venue spec</a></div></div>
    <div class="search"><input id="menuq" type="search" placeholder="Search drinks to add" value="${esc(menuQ)}" aria-label="Search drinks"></div>
    <div class="ticks wide">${pool.slice(0, 250).map(d => `<label class="tick"><input type="checkbox" data-menu="${esc(d.id)}" ${on.has(d.id) ? 'checked' : ''}> <span>${esc(d.name)} <small>${esc(SC.secLabel(d) || '')}</small></span>${d.src === 'venue' ? ` <a href="#menu-${esc(d.id)}">Edit</a>` : ''}</label>`).join('')}</div>
@@ -470,22 +469,20 @@ document.addEventListener('input', e => { if (e.target.id === 'menuq') { menuQ =
 document.addEventListener('click', e => { if (e.target.id === 'menuclear') { if (e.target.dataset.armed !== '1') { e.target.dataset.armed = '1'; e.target.textContent = 'Tap again to clear'; return; } S.menuIds = []; saveSettings(); R.menu(); SC.renderList(); } });
 
 /* ===== Manager: costing ===== */
-let costQ = '';
+let costQ = '', costTab = 'bottles';
 R.costing = () => {
   if (!isManager()) return host('costing').innerHTML = gateMsg();
   const md = menuDrinks(), need = {};
   md.forEach(d => d.ings.forEach(i => { if (mlOf(i)) { const k = pkey(i.n); need[k] = need[k] || i.n; } }));
   const keys = Object.keys(need).sort((a, b) => !!prices[a] - !!prices[b] || need[a].localeCompare(need[b]));
-  const rows = md.map(d => { const c = costOf(d, prices), sell = +S.sell?.[d.id] || 0; return {d, ...c, sug: suggested(c.cost), sell, gp: gpAt(c.cost, sell)}; });
+  const rows = md.map(d => { const c = costOf(d, prices), sell = +S.sell?.[d.id] || 0; return {d, ...c, sug: suggested(c.cost), sell, gp: c.cost ? gpAt(c.cost, sell) : null}; });
   const priced = keys.filter(k => prices[k]).length;
-  host('costing').innerHTML = head('Costing and GP', `Enter what you pay for each bottle and see the cost of every serve on the ${esc(menuLabel()).toLowerCase()}, the GP at your sale price, and a suggested price.`) + `<div class="wrap pad">
+  host('costing').innerHTML = head('Costing', `Enter what you pay for each bottle to see what every drink on the ${esc(menuLabel()).toLowerCase()} costs you.`) + `<div class="wrap pad">
    <div class="panel f3"><label>Target GP %<input id="st-gp" type="number" min="0" max="95" value="${S.gp}"></label><label>VAT %<input id="st-vat" type="number" min="0" value="${S.vat}"></label><p class="muted">Suggested price = cost ÷ (1 − GP) plus VAT. Top and fill count as 100 to 120ml.</p></div>
-   ${window.SCX.costingExtra?.() || ''}
-   <h3>Drinks</h3>
-   <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${money(r.cost)}</td><td>${money(Math.ceil(r.sug * 4) / 4)}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>
-   <h3>Bottle prices <small class="muted">${priced} of ${keys.length} priced</small></h3>
+   <div class="bp-seg two" role="tablist" aria-label="Costing"><button type="button" role="tab" data-costtab="bottles" aria-selected="${costTab === 'bottles'}">Bottle prices<small>${priced} of ${keys.length} priced</small></button><button type="button" role="tab" data-costtab="drinks" aria-selected="${costTab === 'drinks'}">Drink prices<small>${rows.filter(r => r.sell).length} of ${rows.length} set</small></button></div>
+   ${costTab === 'bottles' ? `${window.SCX.costingExtra?.() || ''}
    <div class="search"><input id="costq" type="search" placeholder="Find an ingredient" value="${esc(costQ)}" aria-label="Find an ingredient"></div>
-   <table class="stack"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || need[k].toLowerCase().includes(costQ.toLowerCase())).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : ''}</td></tr>`; }).join('')}</tbody></table>
+   <table class="stack cpt"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || need[k].toLowerCase().includes(costQ.toLowerCase())).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : '–'}</td></tr>`; }).join('')}</tbody></table>` : `<table class="stack cpt"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${r.cost ? money(r.cost) : '–'}</td><td>${r.cost ? money(Math.ceil(r.sug * 4) / 4) : '–'}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '–' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>`}
   </div>`;
 };
 document.addEventListener('change', e => {
@@ -499,6 +496,7 @@ document.addEventListener('change', e => {
     keepFocus(() => R.costing(), `[data-${t.dataset.pcost ? 'pcost' : 'psize'}="${k}"]`);
   }
 });
+document.addEventListener('click', e => { const t = e.target.closest('[data-costtab]'); if (t) { costTab = t.dataset.costtab; keepFocus(() => R.costing(), `[data-costtab="${costTab}"]`); } });
 document.addEventListener('input', e => { if (e.target.id === 'costq') { costQ = e.target.value; keepFocus(() => R.costing(), '#costq'); } });
 
 /* ===== Manager: prep and batching ===== */
@@ -537,9 +535,9 @@ R.allergens = () => {
   if (!isManager()) return host('allergens').innerHTML = gateMsg();
   const md = menuDrinks();
   const rows = md.map(d => ({d, a: allergens(d), x: abv(d)})).filter(r => !algF || r.a.includes(algF));
-  host('allergens').innerHTML = head('Allergens and ABV', `For guest questions and your allergen matrix. Flags are worked out from each spec's ingredients: check bottle labels and tap a drink's chips to correct them.`) + `<div class="wrap pad">
+  host('allergens').innerHTML = head('Allergens and ABV', `Worked out from each spec's ingredients. Check bottle labels, and tap a chip to correct it.`) + `<div class="wrap pad">
    <div class="chips" role="group" aria-label="Filter by allergen"><button type="button" class="chip" data-algf="" aria-pressed="${!algF}">All</button>${ALL.map(([n]) => `<button type="button" class="chip" data-algf="${esc(n)}" aria-pressed="${algF === n}">${esc(n)}</button>`).join('')}</div>
-   <table class="stack"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : ''}</td><td>${r.x ? r.x.units : ''}</td><td><div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(n)}</button>`).join('')}</div>${S.allergens?.[r.d.id] ? ' <button type="button" class="link" data-areset="' + esc(r.d.id) + '">Reset to auto</button>' : ''}</td></tr>`).join('')}</tbody></table>
+   <table class="stack cpt al"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : ''}</td><td>${r.x ? r.x.units : ''}</td><td><div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(n)}</button>`).join('')}</div>${S.allergens?.[r.d.id] ? ' <button type="button" class="link" data-areset="' + esc(r.d.id) + '">Reset to auto</button>' : ''}</td></tr>`).join('')}</tbody></table>
    <p class="muted">ABV allows for dilution from shaking or stirring and assumes typical bottle strengths. UK units = ml × ABV ÷ 1000.</p>
   </div>`;
 };
@@ -609,12 +607,12 @@ const flash = msg => { const t = $('#toast'); if (!t) return; t.textContent = ms
 
 /* ---------- connect to the shared store ---------- */
 const connect = async () => {
-  if (!window.claude?.use) { status.shared = 'Saved on this device only.'; return; }
+  if (!window.claude?.use) { status.shared = 'Saved on this phone only.'; return; }
   try { user = await window.claude.use('user'); } catch (e) {}
   try { db = await window.claude.use('db'); } catch (e) {}
   if (user) { try { owner = !!(await user.isOwner()); me = await user.id(); } catch (e) {} }
-  if (!db) { status.shared = 'Saved on this device only.'; rerender(); return; }
-  status.shared = window.claude.local ? 'Saved on this device only.' : 'Loading team data…';
+  if (!db) { status.shared = 'Saved on this phone only.'; rerender(); return; }
+  status.shared = window.claude.local ? 'Saved on this phone only.' : 'Loading team data…';
   const to = window.claude.local ? 0 : setTimeout(() => { status.shared = 'Team data cannot be reached yet.'; rerender(); }, 10000);
   db.collection('menu').onSnapshot(s => { venueDrinks = s.docs.map(x => ({...x.data(), id: x.id})); refresh(); }, () => {});
   db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, moveSettings(s.data())); refresh(); }, () => { clearTimeout(to); });
@@ -661,8 +659,8 @@ window.SCX = {
   init() { SC = window.SC; syncDrinks(); connect(); },
   onScore() { pushScore(); },
   route(h) {
-    if (h === 'manager') { setMode('manager'); history.replaceState(null, '', '#team'); h = 'team'; }
-    if (h === 'bar') { setMode('bar'); return 'drinks'; }
+    if (h === 'manager') { setMode('manager'); history.replaceState(null, '', '#home'); h = 'home'; }
+    if (h === 'bar') { setMode('bar'); history.replaceState(null, '', '#home'); h = 'home'; }
     if (MV.includes(h) || h.startsWith('menu-')) setMode('manager');
     else if (BV.includes(h) || h.startsWith('mybook-') || h.startsWith('tweak-')) setMode('bar');
     if (h === 'mybook-new') { editing = {}; h = 'mybook'; }
@@ -679,7 +677,7 @@ window.SCX = {
   nav(v) {
     const n = NAV[mode];
     $('#brand').textContent = mode === 'manager' ? 'Bar Play Manager' : 'Bar Play';
-    $('#brand').href = mode === 'manager' ? '#team' : '#drinks';
+    $('#brand').href = '#home';
     document.documentElement.dataset.mode = mode;
     $('nav').innerHTML = n.map(([k, l]) => `<a href="#${k}" data-v="${k}">${l}</a>`).join('');
     const a = $(`nav a[data-v="${v === 'drink' ? 'drinks' : v}"]`); if (a) setTimeout(() => a.scrollIntoView({block: 'nearest', inline: 'center'}), 0);
