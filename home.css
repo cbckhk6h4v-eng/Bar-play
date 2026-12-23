@@ -5,8 +5,8 @@
 :root{
  --bg:light-dark(#faf5f3,var(--bp-night));
  --card:light-dark(#ffffff,#211418);
- --soft:light-dark(#f6eeec,#2b1a1e);
- --line:light-dark(#eaddda,#3a272d);
+ --soft:light-dark(#f3ebe8,#33232a);
+ --line:light-dark(#e6dad7,#3f2c32);
  --mute:light-dark(#6b575c,#bba8ad);
  --bp-lift:light-dark(rgba(70,20,30,.09),rgba(0,0,0,.35));
  --bp-bar:light-dark(rgba(255,255,255,.94),rgba(24,14,17,.94));
@@ -39,7 +39,7 @@
 header .wrap{gap:4px 8px;padding-bottom:6px}
 header nav{order:4}
 :root[data-mode=manager] .bp-find,:root[data-mode=manager] .bp-help{background:rgba(255,255,255,.12);border:0;color:#fff}
-.bp-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:0;padding-right:10px;color:var(--red);font-weight:600;font-size:17px;text-decoration:none;margin-right:auto}
+.bp-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;min-width:0;padding-right:10px;color:var(--ink);font-weight:600;font-size:17px;text-decoration:none;margin-right:auto}
 .bp-back[hidden]{display:none}
 .bp-back>span:first-child{font-size:32px;line-height:1;font-weight:400;margin-top:-5px}
 .bp-bt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -61,7 +61,7 @@ header nav{order:4}
 .hb-tile small,.hm-tile small{font-size:14px;line-height:1.35;color:var(--mute);margin-top:3px}
 .hb-tile.first{background:var(--redbg);color:#fff}
 .hb-tile.first small{color:#ffe1e6}
-.hb-ic,.hm-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--red) 11%,transparent);color:var(--red)}
+.hb-ic,.hm-ic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--ink)}
 .hb-tile.first .hb-ic{background:rgba(255,255,255,.18);color:#fff}
 .hb-tile>.hb-badge{position:absolute;top:14px;right:14px}
 .hb-tile:active,.hm-tile:active,.hm-hero:active{transform:scale(.98)}
@@ -82,7 +82,7 @@ header nav{order:4}
 .hm-top h2{font-size:clamp(38px,7vw,54px);margin:0 0 14px}
 .hm-search{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--mute);padding:0 16px;text-align:left}
 .hm-search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-search svg{flex:none;color:var(--red)}
+.hm-search svg{flex:none;color:var(--ink)}
 .hm>.hb-row{background:var(--card);border-radius:20px;box-shadow:0 1px 2px var(--bp-lift),0 6px 18px -8px var(--bp-lift)}
 .hm-hero{position:relative;display:block;border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;transition:transform .12s}
 .hm-hero .ph{aspect-ratio:16/11;border-radius:0}
@@ -100,8 +100,10 @@ header nav{order:4}
 .hm-tile.due .hm-ic{background:var(--zest);color:#2b0a12}
 .hm-bar{display:block;height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:9px}
 .hm-bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
-.hm-out{display:flex;flex-direction:column;gap:2px;background:var(--redbg);color:#fff;border-radius:18px;padding:12px 16px;text-decoration:none}
-.hm-out span{font-size:15px;color:#ffe1e6}
+.hm-out{position:relative;display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--bad) 11%,var(--card));color:var(--ink);border:1.5px solid var(--bad);border-radius:18px;padding:12px 16px 12px 50px;text-decoration:none}
+.hm-out::before{content:"!";position:absolute;left:14px;top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:var(--bad);color:var(--card);font-weight:800;line-height:24px;text-align:center}
+.hm-out b{color:var(--bad)}
+.hm-out span{font-size:15px}
 .hm-h{margin:10px 4px -4px}
 .hm-strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw)}
 .hm-strip a{flex:none;width:96px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;line-height:1.25;display:flex;flex-direction:column;gap:6px}
@@ -174,6 +176,17 @@ header nav{order:4}
  .stack.cpt .cathead,.stack.cpt tfoot tr{display:block}
 }
 .ach{padding:2px 11px;min-height:36px}
+
+/* ---------- cherry is for the logo, main buttons and the current tab ---------- */
+td.num,ol.steps li::before,.note b{color:var(--ink)}
+
+/* ---------- warnings: burnt orange plus a symbol, so they never read as the brand colour ---------- */
+.tn-flag.out::before,.cx-flag.out::before,.mark.no::before,li.noc::before{content:"✕ "}
+.tn-flag.low::before,.sm-warn::before{content:"! "}
+.mark.ok::before,li.okc::before{content:"✓ "}
+.opt.ok::before,.opt.no::before{display:inline-block;margin-right:8px;font-weight:800}
+.opt.ok::before{content:"✓";color:var(--ok)}
+.opt.no::before{content:"✕";color:var(--bad)}
 
 /* ---------- drink page ---------- */
 .dhead .wrap{padding-top:16px}
