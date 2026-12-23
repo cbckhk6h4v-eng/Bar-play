@@ -48,7 +48,7 @@ const pset = (k, v) => { P[k] = v; lset(k, v); if (me) queue(`data/users/${me}/$
 const clean = (d, src) => ({
   id: d.id, name: String(d.name || 'Untitled'), src, sec: src === 'venue' ? 'Venue' : 'Mine',
   glass: String(d.glass || ''), ice: String(d.ice || ''), method: String(d.method || 'Build'), garnish: String(d.garnish || ''),
-  optional: String(d.optional || ''), ings: (Array.isArray(d.ings) ? d.ings : []).map(i => ({n: String(i.n || ''), a: String(i.a || '')})).filter(i => i.n),
+  zero: !!d.zero, optional: String(d.optional || ''), ings: (Array.isArray(d.ings) ? d.ings : []).map(i => ({n: String(i.n || ''), a: String(i.a || '')})).filter(i => i.n),
   steps: [], notes: (Array.isArray(d.notes) ? d.notes : []).map(String).filter(Boolean), prep: [], twin: [], base: d.base || ''
 });
 const syncDrinks = () => {
@@ -238,6 +238,7 @@ const formHTML = (d, who) => `<form class="panel specform" id="${who}form">
   <label>Garnish<input id="${who}-garnish" value="${esc(d.garnish || '')}"></label></div>
   <label>Ingredients, one per line with the measure first<textarea id="${who}-ings" rows="6" placeholder="50ml Gin&#10;25ml Lemon juice&#10;12.5ml Sugar syrup&#10;Top Soda">${esc((d.ings || []).map(i => (i.a + ' ' + i.n).trim()).join('\n'))}</textarea></label>
   <label>Notes<textarea id="${who}-notes" rows="2">${esc((d.notes || []).join('\n'))}</textarea></label>
+  ${who === 'vs' ? `<label class="tick"><input type="checkbox" id="vs-zero" ${d.zero ? 'checked' : ''}> Alcohol-free: every ingredient is 0.05% ABV or less</label>` : ''}
   <div class="actions"><button class="btn" type="submit">Save spec</button><a class="btn alt" href="#${who === 'mb' ? 'mybook' : 'menu'}">Cancel</a>${d.id && !d.base ? `<button class="btn alt danger" type="button" data-del="${who}" data-id="${esc(d.id)}">Delete</button>` : ''}</div>
 </form>`;
 const datalists = () => {
@@ -281,7 +282,7 @@ document.addEventListener('submit', e => {
   if (e.target.id === 'vsform') {
     e.preventDefault(); const f = readForm('vs'); if (!f.name) return;
     const id = vediting.id && !vediting.base ? vediting.id : uid('venue');
-    const rec = {...f, id};
+    const rec = {...f, id, zero: !!document.getElementById('vs-zero')?.checked};
     venueDrinks = [...venueDrinks.filter(d => d.id !== id), rec];
     db?.doc('menu/' + id).set({...rec, at: Date.now()}).catch(err => { console.warn(err); flash('Could not save to the shared menu.'); });
     if (!S.menuIds.includes(id)) { S.menuIds = [...S.menuIds, id]; saveSettings(); }
@@ -430,6 +431,7 @@ document.addEventListener('click', e => {
 let vediting = null, menuQ = '';
 R.menu = () => {
   if (!isManager()) return host('menu').innerHTML = gateMsg();
+  if (vediting && document.activeElement?.closest?.('#vsform')) return; // a save elsewhere must not wipe a spec being typed
   const on = new Set(S.menuIds), q = menuQ.toLowerCase();
   const pool = SC.D.filter(d => d.src !== 'mine' && (!q || d.text.includes(q))).sort((a, b) => (on.has(b.id) - on.has(a.id)) || (a.src === 'venue' ? -1 : 0) - (b.src === 'venue' ? -1 : 0) || a.name.localeCompare(b.name));
   host('menu').innerHTML = head('Menu', 'Pick the drinks on your current menu, add your own venue specs, and every bartender sees the change as soon as they open the app.') + `<div class="wrap pad">${datalists()}
@@ -623,11 +625,13 @@ const api = {
   $, esc, money, uid, today, head, gateMsg, isManager, host, flash, copy, keepFocus, pset, saveSettings, rerender, drinkOpts, menuDrinks, menuLabel,
   mlOf, abvOf, pkey, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
 };
-/* Add a view to one app's nav. key needs no <section> in the HTML: one is made. */
+/* Add a view to one app's nav, or to both (m = 'both'). key needs no <section> in the HTML: one is made. */
 const addView = (m, key, label, render, after) => {
-  (m === 'manager' ? MV : BV).push(key);
-  const n = NAV[m], i = after ? n.findIndex(([k]) => k === after) : -1;
-  n.splice(i < 0 ? n.length : i + 1, 0, [key, label]);
+  if (m !== 'both') (m === 'manager' ? MV : BV).push(key);
+  for (const n of m === 'both' ? [NAV.bar, NAV.manager] : [NAV[m]]) {
+    const i = after ? n.findIndex(([k]) => k === after) : -1;
+    n.splice(i < 0 ? n.length : i + 1, 0, [key, label]);
+  }
   R[key] = render; window.SCX.views.push(key);
   if (!document.getElementById('v-' + key)) { const s = document.createElement('section'); s.id = 'v-' + key; s.hidden = true; document.querySelector('main').appendChild(s); }
 };
@@ -649,6 +653,7 @@ window.SCX = {
     else if (h.startsWith('tweak-')) { const d = SC.byId[h.slice(6)]; editing = d ? {...d, ings: d.ings.map(i => ({n: i.n, a: SC.amt(i, 'ml')})), base: d.id, name: d.name + ' (my way)'} : {}; h = 'mybook'; }
     else if (h === 'mybook') editing = null;
     if (h === 'menu-new') { vediting = {}; h = 'menu'; }
+    else if (h.startsWith('menu-copy-')) { const d = SC.byId[h.slice(10)]; vediting = d ? {...d, ings: d.ings.map(i => ({n: i.n, a: SC.amt(i, 'ml')})), base: d.id, zero: SC.isZero(d)} : {}; h = 'menu'; }
     else if (h.startsWith('menu-')) { vediting = venueDrinks.find(d => d.id === h.slice(5)) || null; h = 'menu'; }
     else if (h === 'menu') vediting = null;
     if (R[h]) { cur = h; R[h](); return h; }

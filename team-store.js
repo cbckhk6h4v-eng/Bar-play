@@ -10,6 +10,9 @@
      drinksignoffs/{pid}    {drinkId: {at, by}}                     manager writes
      trainees/{id}          {name, start}                           manager writes (people added by hand)
      prices/{ingredient}    {name, cost, size, src, product, at, est, url}  manager writes (wholesale.js fills)
+     starters/{personId}    {name, start, checks, done}             manager writes (starter.js)
+     checklists/main        {open: [{id, t, g}], close: [...]}       manager writes (checklists.js)
+     checks/{personId}      {days: {day: {open, close}}}            each person writes their own, everyone reads
      settings/main          .stock (covers, mix, pars, on hand)    via team.js settings
 */
 (() => {
@@ -56,6 +59,19 @@
       watch: fn => watchCol('trainees', fn),
       save: (id, t) => put('trainees/' + id, t),
       remove: id => del('trainees/' + id)
+    },
+    starters: {
+      watch: fn => watchCol('starters', fn),
+      save: (personId, r) => put('starters/' + personId, r),
+      remove: personId => del('starters/' + personId)
+    },
+    checklists: {
+      watch: fn => watchCol('checklists', m => fn(m.main || null)),
+      save: v => put('checklists/main', v)
+    },
+    checks: {
+      watch: fn => watchCol('checks', fn),
+      save: (personId, c) => put('checks/' + personId, c)
     },
     /* Stock settings live in the venue settings doc, which team.js already syncs. */
     stock: {
