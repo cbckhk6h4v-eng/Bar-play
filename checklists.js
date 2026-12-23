@@ -77,6 +77,8 @@ const render = force => {
    ${canEdit() ? `<button type="button" class="btn alt sm" data-cledit>${editing ? 'Finish editing' : 'Change this list'}</button>` : ''}</div>
    ${editing ? editHTML() : listHTML()}${mgr() && !editing ? historyHTML() : ''}</div>`;
 };
+// For Home: how far along the list due now is.
+window.BPChecks = () => { const l = items(tab), t = ticks(dayOf(), tab); return {name: NAMES[tab], done: l.filter(i => t[i.id]).length, total: l.length}; };
 X.addView('both', 'checklists', 'Checklists', () => render(), '');
 
 /* ---------- saving ---------- */
@@ -84,8 +86,8 @@ const fail = e => { console.warn(e); A.flash('That did not save. Try again.'); }
 const redraw = sel => { if (A.cur !== 'checklists') return; sel ? A.keepFocus(() => render(true), sel) : render(true); };
 // Our own saves come straight back here. Redrawing for those would swallow the tap that ended the typing.
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-TS.checklists.watch(v => { const skip = same(v, lists); lists = v; if (!skip && A.cur === 'checklists') render(); });
-TS.checks.watch(m => { const skip = same(m, checks); checks = m; if (!skip && A.cur === 'checklists') render(); });
+TS.checklists.watch(v => { const skip = same(v, lists); lists = v; if (!skip && (A.cur === 'checklists' || A.cur === 'home')) A.cur === 'home' ? A.rerender() : render(); });
+TS.checks.watch(m => { const skip = same(m, checks); checks = m; if (!skip && (A.cur === 'checklists' || A.cur === 'home')) A.cur === 'home' ? A.rerender() : render(); });
 const saveList = fn => { const next = {open: [...items('open')], close: [...items('close')]}; next[tab] = fn(next[tab].map(i => ({...i}))); lists = next; TS.checklists.save(next).catch(fail); };
 const writeTicks = (pid, fn) => {
   const c = JSON.parse(JSON.stringify(checks[pid] || {})); c.days ||= {};

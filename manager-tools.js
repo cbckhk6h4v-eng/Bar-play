@@ -185,6 +185,7 @@ document.addEventListener('click', e => {
   reads = {...reads, [id]: v}; TS.reads.save(id, v).catch(fail('Read receipt')); news(); badge();
 });
 /* unread count on the News tab, and one nudge per visit */
+window.BPUnread = () => unread().length;
 const badge = () => { const a = $('nav a[data-v="news"]'); if (a) { const n = unread().length; a.textContent = n ? `News (${n})` : 'News'; } };
 let greeted = false;
 const greet = () => {
@@ -245,7 +246,7 @@ const stock = () => {
   const W = weekly(), st = W.st, rows = orderRows(W), total = rows.reduce((a, r) => a + (r.cost || 0), 0), unpriced = rows.filter(r => r.order && r.cost == null && r.unit !== 'fruit').length;
   const perDay = 1 / Math.max(1, st.days);
   const servesWk = Math.round(st.covers * st.dpc);
-  h.innerHTML = A.head('Stock and pars', `Order sheets and a daily prep list for the ${esc(A.menuLabel()).toLowerCase()}, built from the covers you expect. Pars and counts save for next time.`) + `<div class="wrap pad">
+  h.innerHTML = A.head('Order stock', `Order sheets and a daily prep list for the ${esc(A.menuLabel()).toLowerCase()}, built from the covers you expect. Pars and counts save for next time.`) + `<div class="wrap pad">
    <div class="panel f3 noprint">
     <label>Covers a week<input id="sk-covers" type="number" min="0" value="${st.covers}"></label>
     <label>Cocktails per cover<input id="sk-dpc" type="number" min="0" step="0.1" value="${st.dpc}"></label>
@@ -261,7 +262,7 @@ const stock = () => {
    <div class="prtop"><h3 id="sk-order-h">Order sheet</h3><div class="actions noprint"><button type="button" class="btn alt sm" id="sk-copy" data-label="Copy order">Copy order</button>${pdfBtn('sk-pdf', 'Export PDF')}<button type="button" class="link" id="sk-clear">Clear counts</button></div></div>
    ${printHead('Order sheet and prep list')}
    <p class="muted">Par = what you want on the shelf at the start of the week. Count what you have, and Order fills the gap. Pars start at one week's use plus safety stock until you set your own.</p>
-   <table class="stack order"><thead><tr><th>Item</th><th>Use a week</th><th>Par</th><th>On hand</th><th>Order</th><th>Cost</th></tr></thead><tbody>${CATS.map(c => { const rs = rows.filter(r => r.cat === c); return rs.length ? `<tr class="cathead"><th colspan="6">${esc(c)}</th></tr>` + rs.map(r => `<tr><td>${esc(r.name)}</td><td>${unitTxt(r, r.use)}</td><td><input class="pin" type="number" min="0" step="1" data-skpar="${esc(r.k)}" value="${r.parSet ? r.par : ''}" placeholder="${r.par}" aria-label="Par for ${esc(r.name)}"></td><td><input class="pin" type="number" min="0" step="0.5" data-skon="${esc(r.k)}" value="${r.on ?? ''}" placeholder="0" aria-label="On hand ${esc(r.name)}"></td><td><b>${r.order}</b> ${r.unit === 'fruit' ? '' : '<small class="muted">bottles</small>'}</td><td>${r.cost == null ? '' : money(r.cost)}</td></tr>`).join('') : ''; }).join('')}</tbody>
+   <table class="stack cpt order"><thead><tr><th>Item</th><th>Use a week</th><th>Par</th><th>On hand</th><th>Order</th><th>Cost</th></tr></thead><tbody>${CATS.map(c => { const rs = rows.filter(r => r.cat === c); return rs.length ? `<tr class="cathead"><th colspan="6">${esc(c)}</th></tr>` + rs.map(r => `<tr><td>${esc(r.name)}</td><td>${unitTxt(r, r.use)}</td><td><input class="pin" type="number" min="0" step="1" data-skpar="${esc(r.k)}" value="${r.parSet ? r.par : ''}" placeholder="${r.par}" aria-label="Par for ${esc(r.name)}"></td><td><input class="pin" type="number" min="0" step="0.5" data-skon="${esc(r.k)}" value="${r.on ?? ''}" placeholder="0" aria-label="On hand ${esc(r.name)}"></td><td><b>${r.order}</b> ${r.unit === 'fruit' ? '' : '<small class="muted">bottles</small>'}</td><td>${r.cost == null ? '' : money(r.cost)}</td></tr>`).join('') : ''; }).join('')}</tbody>
     <tfoot><tr><th colspan="5">Order total ex VAT${unpriced ? ` <small class="muted">(${unpriced} item${unpriced > 1 ? 's' : ''} not priced)</small>` : ''}</th><th>${money(total)}</th></tr></tfoot></table>
 
    <h3>Daily prep list</h3>
@@ -333,8 +334,9 @@ const gp = () => {
     <div class="panel"><h3>Best margins</h3><ol class="rank">${byCash.slice(0, 5).map(r => `<li><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a> <span>${money(r.cash)} a drink · ${Math.round(r.gp)}%</span></li>`).join('')}</ol></div>
     <div class="panel"><h3>Worst margins</h3><ol class="rank">${byCash.slice(-5).reverse().map(r => `<li><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a> <span>${money(r.cash)} a drink · ${Math.round(r.gp)}%</span></li>`).join('')}</ol></div>
    </div>` : `<div class="panel"><h3>Nothing to chart yet</h3><p>Enter bottle prices and your sale prices in <a href="#costing">Costing</a> and this page fills in.</p></div>`}
-   <h3>Price suggestions</h3>
-   <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.slice().sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>
+   ${rows.some(r => r.cost) ? `<h3>Price suggestions</h3>
+   ${rows.some(r => !r.cost) ? `<p class="muted">${rows.filter(r => !r.cost).length} drinks are left out until their bottles are priced.</p>` : ''}
+   <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.filter(r => r.cost).sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
    ${Object.values(A.prices).some(p => p?.est) ? '<p class="muted"><b class="estt">Some bottle costs are wholesaler estimates.</b> Check them in <a href="#costing">Costing</a> before you change menu prices.</p>' : ''}
    <p class="muted">Suggested prices round up to the next 25p (50p above £10) and include ${S.vat}% VAT. Weekly figures use the covers and sales mix from <a href="#stock">Stock</a>.</p>
   </div>`;

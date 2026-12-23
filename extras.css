@@ -167,8 +167,8 @@
 .su-check .no{color:var(--red)}
 .su-pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap;word-break:break-all;font-size:13px}
 .su-kinds{display:flex;flex-wrap:wrap;gap:6px}
-.su-kinds label{display:block}
-.su-kinds input{position:absolute;opacity:0}
+.su-kinds label{display:block;position:relative;margin:0}
+.su-kinds input{position:absolute;inset:0;width:1px;height:1px;min-height:0;padding:0;opacity:0}
 .su-kinds span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:600;cursor:pointer}
 .su-kinds input:checked+span{background:var(--redbg);border-color:var(--redbg);color:#fff}
 .su-kinds input:focus-visible+span{outline:3px solid var(--zest)}

@@ -116,7 +116,7 @@ let P = {g: null, i: 0, play: true, t: null};
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STEP_MS = 4500;
 const drawList = () => {
-  host.innerHTML = head('Technique guides', 'Drawn, step-by-step guides for each technique behind the bar. Tap one to play it. Real video clips sit on each technique card once they are filmed.') + `<div class="wrap pad"><div class="gd-grid">${GUIDES.map(g => `<a class="gd-card" href="#guide-${g.id}"><span class="gd-thumb">${scene(g.steps[Math.min(g.steps.length - 1, 3)].k, g.t, ...g.steps[Math.min(g.steps.length - 1, 3)].a)}</span><b>${esc(g.t)}</b><small>${esc(g.blurb)}</small><i>${g.steps.length} step${g.steps.length > 1 ? 's' : ''} ›</i></a>`).join('')}</div></div>`;
+  host.innerHTML = head('Animated guides', 'Drawn, step-by-step guides for each technique behind the bar. Tap one to play it.') + `<div class="wrap pad"><div class="gd-grid">${GUIDES.map(g => `<a class="gd-card" href="#guide-${g.id}"><span class="gd-thumb">${scene(g.steps[Math.min(g.steps.length - 1, 3)].k, g.t, ...g.steps[Math.min(g.steps.length - 1, 3)].a)}</span><b>${esc(g.t)}</b><small>${esc(g.blurb)}</small><i>${g.steps.length} step${g.steps.length > 1 ? 's' : ''} ›</i></a>`).join('')}</div></div>`;
 };
 const drawGuide = () => {
   const g = P.g, s = g.steps[P.i], n = g.steps.length;

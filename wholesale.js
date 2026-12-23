@@ -92,11 +92,11 @@ window.SCX.costingExtra = () => {
   const need = needed(), matched = Object.values(need).filter(match).length, s = SUPPLIERS[sup];
   return `<div class="panel ws">
    <h3>Starting prices from a wholesaler</h3>
-   <div class="f3"><label>Wholesaler<select id="ws-sup">${Object.entries(SUPPLIERS).map(([k, x]) => `<option value="${k}" ${k === sup ? 'selected' : ''}>${esc(x.name)}${x.factor && k !== 'costco' ? ' (estimates)' : ''}</option>`).join('')}</select></label>
+   <div><label>Wholesaler<select id="ws-sup">${Object.entries(SUPPLIERS).map(([k, x]) => `<option value="${k}" ${k === sup ? 'selected' : ''}>${esc(x.name)}${x.factor && k !== 'costco' ? ' (estimates)' : ''}</option>`).join('')}</select></label>
     <div class="actions"><button type="button" class="btn" id="ws-fill">Fill empty prices</button><button type="button" class="link" id="ws-all">Replace all matched prices</button></div></div>
    <p class="muted">${esc(s.note)} <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} website</a>. We have a price for ${matched} of the ${Object.keys(need).length} ingredients on this menu. The rest stay for you to fill in.</p>
    <details><summary>See the ${esc(s.name)} price list</summary>
-    <table class="stack"><thead><tr><th>Product</th><th>Size</th><th>£ ex VAT</th><th>Source</th></tr></thead><tbody>${LIST.map(row => { const q = quote(row, sup); return `<tr><td>${esc(q.product)}</td><td>${q.size >= 1000 ? q.size / 1000 + 'L' : q.size / 10 + 'cl'}</td><td>${money(q.cost)}</td><td>${q.est ? '<b class="estt">Estimate</b> ' : ''}<a href="${esc(q.url)}" target="_blank" rel="noopener">${q.est ? 'based on Inn Express, ' : 'seen '}${esc(fmtDate(q.at))}</a></td></tr>`; }).join('')}</tbody></table>
+    <table class="stack cpt"><thead><tr><th>Product</th><th>Size</th><th>£ ex VAT</th><th>Source</th></tr></thead><tbody>${LIST.map(row => { const q = quote(row, sup); return `<tr><td>${esc(q.product)}</td><td>${q.size >= 1000 ? q.size / 1000 + 'L' : q.size / 10 + 'cl'}</td><td>${money(q.cost)}</td><td>${q.est ? '<b class="estt">Estimate</b> ' : ''}<a href="${esc(q.url)}" target="_blank" rel="noopener">${q.est ? 'based on Inn Express, ' : 'seen '}${esc(fmtDate(q.at))}</a></td></tr>`; }).join('')}</tbody></table>
    </details>
   </div>`;
 };

@@ -284,17 +284,17 @@ pre,.scroll{overflow-x:auto}
 </style>
 </head>
 <body>
-<link rel="stylesheet" href="brand.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="courses.css"><link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="floor.css">
-<header><div class="wrap"><h1><a href="#drinks" id="brand">Bar Play</a></h1>
+<link rel="stylesheet" href="brand.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="courses.css"><link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="floor.css"><link rel="stylesheet" href="home.css">
+<header><div class="wrap"><h1><a href="#home" id="brand">Bar Play</a></h1>
 <nav aria-label="Sections"></nav></div></header>
 
 <main>
 <section id="v-drinks">
  <div class="hero"><div class="wrap">
-  <h2>Drinks</h2>
-  <p>The house menu and the classic spec book in one place. Pick a drink to see its spec, or let the coach walk you through it.</p>
+  <h2>All drinks</h2>
+  <p>The house menu and the classics. Tap one for its spec.</p>
   <div class="search">
-   <input id="q" type="search" placeholder="Search drinks or ingredients, e.g. passoa, coupe, egg white" aria-label="Search drinks">
+   <input id="q" type="search" placeholder="Name, ingredient or glass" aria-label="Search drinks">
    <select id="fspirit" aria-label="Base spirit"><option value="">Any spirit</option></select>
    <select id="fmethod" aria-label="Method"><option value="">Any method</option><option value="shake">Shaken</option><option value="stir">Stirred</option><option value="build">Built</option><option value="muddle">Muddled</option><option value="blend">Blended</option><option value="layer">Layered or floated</option><option value="egg">Egg white or foam</option></select>
   </div>
@@ -307,14 +307,14 @@ pre,.scroll{overflow-x:auto}
 <section id="v-drink" hidden></section>
 
 <section id="v-techniques" hidden>
- <div class="hero"><div class="wrap"><h2>Techniques</h2><p>How each method on the spec works, what good looks like, and the mistakes that cost you a drink. Every card links to video demos.</p></div></div>
+ <div class="hero"><div class="wrap"><h2>Techniques</h2><p>What good looks like, the mistakes to avoid, and video demos.</p></div></div>
  <div class="wrap"><div class="tgrid" id="tlist"></div></div>
 </section>
 
 <section id="v-quiz" hidden>
  <div class="hero"><div class="wrap">
   <h2>Spec quiz</h2>
-  <p>Get tested on the ingredients and measures, glass, method and ice for every drink. Drinks you miss come back more often.</p>
+  <p>Ingredients, measures, glass, method and ice. Drinks you miss come back more often.</p>
   <div class="qset">
    <select id="qdeck" aria-label="Which drinks"></select>
    <select id="qmode" aria-label="Quiz type"><option value="full">Full spec test</option><option value="flash">Flashcards</option><option value="quick">Quick fire</option></select>
@@ -367,6 +367,7 @@ pre,.scroll{overflow-x:auto}
 <script src="service.js"></script>
 <script src="starter.js"></script>
 <script src="checklists.js"></script>
+<script src="home.js"></script>
 <script src="data.js"></script>
 <script src="zero-data.js"></script>
 <script src="photos.js"></script>
