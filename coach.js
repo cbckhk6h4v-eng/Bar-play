@@ -200,6 +200,8 @@ const streakOf = days => {
   let n = 0; while (days[k]?.done) { n++; k = addDays(k, -1); }
   return n;
 };
+// For Home: is today's drill done, and the streak.
+window.BPDrill = () => { const st = drill(); return {done: drillDoneToday(), streak: streakOf(st.days), started: Object.keys(st.days).length > 0}; };
 const plan = () => {
   const st = drill(), today = dayKey(), pool = menuDrinks();
   const due = pool.filter(d => st.cards[d.id] && st.cards[d.id].due <= today).sort((a, b) => st.cards[a.id].due.localeCompare(st.cards[b.id].due) || st.cards[a.id].box - st.cards[b.id].box);
@@ -456,7 +458,7 @@ const canEdit = teamEdit;
 VR.shift = () => {
   const s = shift(), ed = canEdit(), prepDone = s.prep.filter(p => p.done).length;
   const opts = SC.D.slice().sort((a, b) => a.name.localeCompare(b.name)).map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
-  host('shift').innerHTML = head('Shift cheat sheet', `What everyone on tonight needs to know before doors.${s.updated ? ` Updated ${esc(when(s.updated))}.` : ''}`) + `<div class="wrap pad"><div class="cx-shift">
+  host('shift').innerHTML = head('Shift sheet', `What everyone on tonight needs to know before doors.${s.updated ? ` Updated ${esc(when(s.updated))}.` : ''}`) + `<div class="wrap pad"><div class="cx-shift">
    <section class="panel"><h3>This week's specials</h3>
     ${s.specials.length ? `<ul class="cx-list">${s.specials.map(x => { const d = SC.byId[x.drink]; return `<li><span><b>${d ? `<a href="#${esc(d.id)}">${esc(d.name)}</a>` : esc(x.name || x.drink)}</b>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</span>${ed ? `<button type="button" class="cx-x" data-sdel="specials:${esc(x.id)}" aria-label="Remove">✕</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted">No specials set.</p>'}
     ${ed ? `<form class="cx-add" data-sadd="specials"><select name="drink" aria-label="Drink"><option value="">Pick a drink…</option>${opts}</select><input name="note" placeholder="Price or note, e.g. £8 all week" aria-label="Note"><button class="btn" type="submit">Add</button></form>` : ''}</section>

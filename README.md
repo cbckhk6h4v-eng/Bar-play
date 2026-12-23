@@ -14,10 +14,21 @@ entry: it keeps the house id (`h-…`) and section, and holds the spec-book spec
 is the book page). `DRINK_MOVED` maps each retired spec-book id to that entry, so old
 links, menus, prices and quiz scores still work.
 
+## Finding your way around (`home.js`, `home.css`, `shell.js`)
+
+- **Home** (`#home`) opens first in both apps: tonight's menu, checklist, drill and drink of the day for
+  bartenders; the 86 list, checklist, staff and a four-step set-up list for managers.
+- **Bottom bar**: Home, Specs, Practice, Shift, More in Bar Play; Home, Team, Menu, Shift, More in Bar Play
+  Manager. Each opens a page listing everything in that section (`#s-specs` and so on). Wide screens also show
+  a row of tabs. To place a new tab, add it to `SECTIONS` in `shell.js`, and give it a name and icon in `PAGES`.
+- **Search** (the magnifier) finds drinks and pages from any screen.
+- **Back** at the top left names where it goes and returns to the same place in the list.
+- Light, dark or auto is in **More › Settings**.
+
 ## Feature tour
 
 `tour.js` walks a new user through every feature with a spotlight on each one:
-32 steps in Bar Play, 25 in Bar Play Manager. The first visit on a phone offers
+34 steps in Bar Play, 27 in Bar Play Manager. The first visit on a phone offers
 it once. After that anyone can replay it from the **?** button at the top, from
 **More › Settings › Take the tour**, or with a link ending in `#tour`
 (for example `manager.html#tour`). When a tab is added, add a step to `STEPS`.
@@ -68,10 +79,10 @@ count as Pro.
 
 ## Tonight, shift mode, guides and roll-out (`tonight.js`, `guides.js`, `setup.js`, `extras.css`)
 
-- **Tonight's menu** (`#tonight`, first tab in Specs; Menu › Tonight for managers): the current
+- **Tonight's menu** (`#tonight`, first in Specs; Menu › Tonight for managers): the current
   menu with prices from Costing, specials first, 86'd drinks crossed out and drinks that use an
   86'd ingredient flagged. Managers 86 a drink with one tap (it lands in the shift sheet's 86 list).
-- **Shift mode** (`#shiftmode`, first tab in Shift): full screen, dark, big buttons for wet hands,
+- **Shift mode** (`#shiftmode`, first in Shift): full screen, dark, big buttons for wet hands,
   and the screen stays on. Tonight's specs in large type, batch maths (serves, dilution, bottles;
   citrus, egg and fizz are listed as "add per serve"), syrup and juice maths, and the 86 list.
 - **Technique guides** (`#guides`, `#guide-<id>`): drawn, animated step-by-step guides for shake,
@@ -193,7 +204,7 @@ Costing has a **Starting prices from a wholesaler** panel: pick Inn Express, Boo
 
 ## Coach training features
 
-`coach.js` (with `coach.css`) adds these to Bar Play, without changing `app.js` or `team.js`. `shell.js` puts them in the bottom bar: drill and rush hour under Practice, pour log under Pour, shift and bar calls under Shift.
+`coach.js` (with `coach.css`) adds these to Bar Play, without changing `app.js` or `team.js`. `shell.js` puts them in the bottom bar: drill, rush hour and pour log under Practice, shift and bar calls under Shift.
 
 - **Daily drill** (`#drill`): a 5-minute session on the menu with spaced repetition
   (misses come back tomorrow, known drinks after 2, 4, 7, 14 and 30 days), a day streak,

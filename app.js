@@ -311,7 +311,6 @@ const renderDrink = d => {
   if (!units.includes(unit)) unit = 'ml';
   const v = $('#v-drink');
   v.innerHTML = `<div class="dhead"><div class="wrap"><div>${pic(d, {eager: true})}${credit(d)}</div><div>
-   <a class="back" href="#drinks">‹ Back</a>
    <div class="tag">${esc(secLabel(d))}</div>
    <h2>${esc(d.name)}</h2>
    <div class="facts"><div><span>Glass</span><b>${esc(d.glass)}</b></div><div><span>Ice</span><b>${esc(d.ice || 'None')}</b></div><div><span>Method</span><b>${esc(d.method)}</b></div><div><span>Garnish</span><b>${esc(d.garnish || 'None')}</b></div></div>
@@ -334,7 +333,6 @@ const renderDrink = d => {
   </div></div>`;
   if (d.src === 'zero') v.querySelector('p.src:last-of-type').textContent = 'A suggested alcohol-free spec, written for Bar Play.';
   v.querySelector('#coachme').addEventListener('click', () => openCoach(d));
-  v.querySelector('.back').addEventListener('click', e => { if (history.length > 1) { e.preventDefault(); history.back(); } });
   v.querySelector('.units').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; store.set('unit', unit); renderDrink(d); });
 };
 

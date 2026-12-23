@@ -140,10 +140,10 @@ const feedbackView = () => {
   const row = x => `<li><span class="su-kind ${esc(x.kind)}">${esc((KINDS.find(k => k[0] === x.kind) || KINDS[0])[1])}</span> ${esc(x.text)}
     <small>${esc(x.by || 'A bartender')} · ${esc(when(x.at))}${x.where ? ` · on ${esc(x.where)}` : ''}${x.device ? ` · ${esc(x.device)}` : ''}</small>
     <button type="button" class="btn alt su-mini" data-fbdone="${esc(x.id)}">${FS.done[x.id] ? 'Reopen' : 'Sorted'}</button></li>`;
-  $('#v-feedback').innerHTML = head('Feedback', 'Problems, wrong specs and ideas from your team. Tick each one off when it is sorted; the bartender sees it.') + `<div class="wrap pad">
+  $('#v-feedback').innerHTML = head('Staff feedback', 'Problems, wrong specs and ideas from your team. Tick each one off when it is sorted; the bartender sees it.') + `<div class="wrap pad">
    <div class="panel"><h3>Trial mode</h3><p>Testing the app with a few staff for a shift? Trial mode puts a <b>Feedback</b> button on every screen of the bartender app, so they can report a problem the moment it happens.</p>
     <label class="su-switch"><input type="checkbox" data-fbtrial ${FS.trial ? 'checked' : ''}> <span>Trial mode ${FS.trial ? 'on' : 'off'}</span></label>
-    <p class="muted">The trial plan in the repo (TESTING.md) lists what to try on the shift and what to ask afterwards.</p></div>
+    <p class="muted">Ask each person to find a drink, make three from Shift mode and report anything slow or confusing.</p></div>
    <div class="panel"><h3>Open (${open.length})</h3>${open.length ? `<ul class="su-fb">${open.map(row).join('')}</ul>` : '<p class="muted">Nothing open.</p>'}</div>
    ${done.length ? `<details class="panel"><summary>Sorted (${done.length})</summary><ul class="su-fb">${done.map(row).join('')}</ul></details>` : ''}
    ${!window.SpecSync?.joined ? '<p class="muted">Team sync is off, so this only shows reports sent from this phone. Switch it on in Settings.</p>' : ''}</div>`;
