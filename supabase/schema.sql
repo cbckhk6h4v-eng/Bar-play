@@ -49,18 +49,23 @@ create table if not exists public.docs (
 --   team    : everyone on the team reads, managers write            (the default for unlisted collections)
 --   manager : managers only
 --   own     : '<collection>/<user id>...' is written by that person, read by them and by managers
+--   shared  : '<collection>/<user id>...' is written by that person (or a manager), read by everyone on the team
 -- 'data/users/<user id>/...' is always private to that person.
 create table if not exists public.collection_rules (
   col text primary key,
-  access text not null check (access in ('team', 'manager', 'own'))
+  access text not null check (access in ('team', 'manager', 'own', 'shared'))
 );
+-- Projects set up before 'shared' existed: widen the allowed values.
+alter table public.collection_rules drop constraint if exists collection_rules_access_check;
+alter table public.collection_rules add constraint collection_rules_access_check check (access in ('team', 'manager', 'own', 'shared'));
 insert into public.collection_rules (col, access) values
   ('prices', 'manager'),
   ('scores', 'own'),
   ('reads', 'own'),
   ('pours', 'own'),
   ('drills', 'own'),
-  ('feedback', 'own')
+  ('feedback', 'own'),
+  ('checks', 'shared')
 on conflict (col) do nothing;
 
 -- Size limits, so one account cannot fill the database or the team list with junk.
@@ -94,6 +99,7 @@ language sql stable security definer set search_path = public as $$
     when role is null then false
     when top = 'data' then second = 'users' and third = auth.uid()::text
     when access = 'own' then second = auth.uid()::text or role = 'manager'
+    when access = 'shared' then (not writing) or second = auth.uid()::text or role = 'manager'
     when access = 'manager' then role = 'manager'
     else (not writing) or role = 'manager'
   end, false) from r

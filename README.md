@@ -10,10 +10,29 @@ On iPhone, open a link in Safari, tap Share, then **Add to Home Screen**.
 ## Feature tour
 
 `tour.js` walks a new user through every feature with a spotlight on each one:
-23 steps in Bar Play, 18 in Bar Play Manager. The first visit on a phone offers
+32 steps in Bar Play, 25 in Bar Play Manager. The first visit on a phone offers
 it once. After that anyone can replay it from the **?** button at the top, from
 **More › Settings › Take the tour**, or with a link ending in `#tour`
 (for example `manager.html#tour`). When a tab is added, add a step to `STEPS`.
+
+## First week, service skills, alcohol-free and checklists (`floor.css`)
+
+- **First week** (`starter.js`; `#starter`, `#starters` for managers): five shifts covering 16 house
+  specs (easiest builds first, four a day), techniques and service, then 11 practical checks and a
+  manager sign-off. Specs tick off at 80% in any quiz. Managers choose the drinks and sign off in
+  Team › New starters; on a phone with no team, the manager signs on the starter's phone.
+- **Service skills** (`service.js`, `service-data.js`; `#service`): upselling, recommending and
+  complaints. Six guest situations a round, plus "match the drink" questions made from the current
+  menu, then one to say out loud. The pass mark is 80%.
+- **Alcohol-free** (`zero.js`, `zero-data.js`; `#zero`, both apps): 12 suggested specs written for this
+  app, how to serve them and a ten-question quiz. They show as **Suggested** until a manager marks
+  them as checked. A drink is only ever listed as alcohol-free by hand (`zero-data.js`, or the tick box
+  on a venue spec), never guessed from its ingredients.
+- **Checklists** (`checklists.js`; `#checklists`, both apps): opening and closing jobs with who ticked
+  what and when. Managers edit the lists and see the last seven days. The day rolls over at 5am.
+
+If your Supabase project was set up before this, run `supabase/schema.sql` again (it is safe to
+re-run). It adds the `shared` rule that lets staff tick checklists; without it their ticks do not sync.
 
 ## Courses (`courses.js`, `courses-data.js`)
 
@@ -144,6 +163,7 @@ Who may read and write each top-level collection is set in the
 - `manager`: managers only (`prices`)
 - `own`: `<collection>/<user id>` is written by that person and read by them and
   managers (`scores`, `reads`, `pours`, `drills`)
+- `shared`: like `own`, but everyone on the team can read it (`checks`)
 - `data/users/<user id>/...` is always private to that person
 
 When `coach-store.js` is on the page, `sync.js` plugs into `CoachStore.use()`:

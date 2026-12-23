@@ -45,17 +45,17 @@ const MARK = `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" ar
 // '*' marks where tabs nobody listed go.
 const SECTIONS = {
   bar: [
-    {id: 'specs', label: 'Specs', icon: 'glass', tabs: ['tonight', 'drinks', 'techniques', 'guides', 'mybook', 'shelf']},
-    {id: 'practice', label: 'Practice', icon: 'target', tabs: ['quiz', 'drill', 'courses', 'practice', 'rush', 'training']},
+    {id: 'specs', label: 'Specs', icon: 'glass', tabs: ['tonight', 'drinks', 'zero', 'techniques', 'guides', 'mybook', 'shelf']},
+    {id: 'practice', label: 'Practice', icon: 'target', tabs: ['quiz', 'starter', 'drill', 'service', 'courses', 'practice', 'rush', 'training']},
     {id: 'pour', label: 'Pour', icon: 'jigger', tabs: ['freepour', 'pours']},
-    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'news', 'calls']},
+    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'checklists', 'news', 'calls']},
     {id: 'more', label: 'More', icon: 'dots', tabs: ['profile', 'events', '*', 'report', 'settings']}
   ],
   manager: [
-    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'reports', 'courses-team', 'notices', 'feedback']},
-    {id: 'menu', label: 'Menu', icon: 'menu', tabs: ['menu', 'tonight', 'drinks', 'costing', 'gp', 'allergens']},
+    {id: 'team', label: 'Team', icon: 'team', tabs: ['team', 'starters', 'reports', 'courses-team', 'notices', 'feedback']},
+    {id: 'menu', label: 'Menu', icon: 'menu', tabs: ['menu', 'tonight', 'drinks', 'zero', 'costing', 'gp', 'allergens']},
     {id: 'stock', label: 'Stock', icon: 'box', tabs: ['prep', 'stock']},
-    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'calls']},
+    {id: 'shift', label: 'Shift', icon: 'clip', tabs: ['shiftmode', 'shift', 'checklists', 'calls']},
     {id: 'more', label: 'More', icon: 'dots', tabs: ['freepour', 'guides', '*', 'report', 'settings']}
   ]
 };

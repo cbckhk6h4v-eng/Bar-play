@@ -19,7 +19,7 @@
    Video files picked from the phone are kept in this browser's IndexedDB through
    CoachStore.media. A shared backend would upload them and store a URL instead. */
 (() => {
-  const SCOPES = {shift: 'team', videos: 'team', calls: 'team', drill: 'me', pours: 'me', rush: 'me'};
+  const SCOPES = {shift: 'team', videos: 'team', calls: 'team', drill: 'me', pours: 'me', rush: 'me', starter: 'me', service: 'me', zero: 'me'};
   const PREFIX = 'spec-c-';
   const clone = v => (v == null ? v : JSON.parse(JSON.stringify(v)));
 

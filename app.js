@@ -9,6 +9,8 @@ const store = {
 };
 
 /* ---------- classification ---------- */
+// Alcohol-free is only ever set by hand (zero-data.js, or the tick box on a venue spec), never guessed.
+const isZero = d => d.src === 'zero' || d.sec === 'Mocktail' || !!d.zero || (window.ZERO_IDS || []).includes(d.id);
 const SECTIONS = [
   ['all', 'All drinks', d => true],
   ['menu', 'Current menu', d => (window.SCX?.menuIds() || []).includes(d.id)],
@@ -18,6 +20,7 @@ const SECTIONS = [
   ['pro', 'Prosecco cocktails', d => d.sec === 'Prosecco'],
   ['hc', 'House classics', d => d.sec === 'House Classic'],
   ['shot', 'Shots and mocktails', d => d.sec === 'Shot' || d.sec === 'Mocktail'],
+  ['zero', 'Alcohol-free', d => isZero(d)],
   ['book', 'Spec book', d => d.src === 'book']
 ];
 const SPIRITS = [
@@ -31,6 +34,7 @@ const SPIRITS = [
   ['Liqueur-led', /./]
 ];
 const spirits = d => {
+  if (isZero(d)) return ['Alcohol-free'];
   const names = d.ings.map(i => i.n).join(' | ');
   const hit = SPIRITS.slice(0, -1).filter(([, r]) => r.test(names)).map(([n]) => n);
   if (!hit.length) return /juice|tea|lemonade|grenadine|cordial/i.test(names) && !/liqueur|schnapps|passoa|kahl|amaretto|disaronno|baileys|campari|aperol|chartreuse|j.germeister|vermouth|cr.me|midori|pisang|chambord|drambuie|galliano|licor|b.n.dictine|framboise|st germain|coquelicot|pamplemousse|mandarine|fraise|briottet/i.test(names) ? ['Alcohol-free'] : ['Liqueur-led'];
@@ -274,8 +278,8 @@ let sec = store.get('sec', 'all');
 const secChips = $('#secchips');
 secChips.innerHTML = SECTIONS.map(([k, l]) => `<button class="chip" type="button" data-s="${k}" aria-pressed="${k === sec}">${l}</button>`).join('');
 $('#fspirit').innerHTML += [...SPIRITS.map(s => s[0]), 'Alcohol-free'].map(s => `<option>${s}</option>`).join('');
-const sOrder = {Venue: -1, Mine: 6, Signature: 0, Prosecco: 1, 'House Classic': 2, Shot: 3, Mocktail: 4, 'Spec book': 5};
-const secLabel = d => d.src === 'venue' ? 'Venue spec' : d.src === 'mine' ? 'My spec book' : d.src === 'book' ? `Spec book p.${d.page}` : ({Signature: 'House signature', Prosecco: 'House prosecco', 'House Classic': 'House classic', Shot: 'House shot', Mocktail: 'House mocktail'}[d.sec]);
+const sOrder = {Venue: -1, Mine: 6, Signature: 0, Prosecco: 1, 'House Classic': 2, Shot: 3, Mocktail: 4, 'Alcohol-free': 4.5, 'Spec book': 5};
+const secLabel = d => d.src === 'venue' ? 'Venue spec' : d.src === 'mine' ? 'My spec book' : d.src === 'zero' ? 'Alcohol-free' : d.src === 'book' ? `Spec book p.${d.page}` : ({Signature: 'House signature', Prosecco: 'House prosecco', 'House Classic': 'House classic', Shot: 'House shot', Mocktail: 'House mocktail'}[d.sec]);
 let shown = [];
 const renderList = () => {
   const q = $('#q').value.trim().toLowerCase(), sp = $('#fspirit').value, me = $('#fmethod').value;
@@ -325,6 +329,7 @@ const renderDrink = d => {
    <ol class="steps">${steps.map(s => `<li><span><b>${esc(s.s)}</b>${s.list ? `<br>${s.list.map(esc).join('<br>')}` : ''}${s.tip ? `<br><span class="muted">${esc(s.tip)}</span>` : ''}</span></li>`).join('')}</ol>
    ${techs.length ? `<div class="techs">${techs.map(k => `<a href="#tech-${k}">${esc(TECH[k].t)}</a>`).join('')}</div>` : ''}
   </div></div>`;
+  if (d.src === 'zero') v.querySelector('p.src:last-of-type').textContent = 'A suggested alcohol-free spec, written for Bar Play.';
   v.querySelector('#coachme').addEventListener('click', () => openCoach(d));
   v.querySelector('.back').addEventListener('click', e => { if (history.length > 1) { e.preventDefault(); history.back(); } });
   v.querySelector('.units').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; store.set('unit', unit); renderDrink(d); });
@@ -371,7 +376,7 @@ $('#tlist').innerHTML = Object.entries(TECH).map(([k, t]) => {
 }).join('');
 
 /* ---------- quiz ---------- */
-const DECKS = [['menu', 'Current menu', d => (window.SCX?.menuIds() || []).includes(d.id)], ['house', 'House menu', d => d.src === 'house' || d.src === 'venue'], ['mine', 'My spec book', d => d.src === 'mine'], ['sig', 'House signatures', d => d.sec === 'Signature'], ['pro', 'House prosecco', d => d.sec === 'Prosecco'], ['hc', 'House classics', d => d.sec === 'House Classic'], ['book', 'Spec book', d => d.src === 'book'], ['all', 'Everything', d => true]];
+const DECKS = [['menu', 'Current menu', d => (window.SCX?.menuIds() || []).includes(d.id)], ['house', 'House menu', d => d.src === 'house' || d.src === 'venue'], ['mine', 'My spec book', d => d.src === 'mine'], ['sig', 'House signatures', d => d.sec === 'Signature'], ['pro', 'House prosecco', d => d.sec === 'Prosecco'], ['hc', 'House classics', d => d.sec === 'House Classic'], ['zero', 'Alcohol-free', d => isZero(d)], ['book', 'Spec book', d => d.src === 'book'], ['all', 'Everything', d => true]];
 $('#qdeck').innerHTML = DECKS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
 $('#qdeck').value = store.get('deck', 'menu');
 $('#qmode').value = store.get('mode', 'full');
@@ -514,7 +519,7 @@ const route = () => {
   if (h.startsWith('tech-')) setTimeout(() => document.getElementById(h)?.scrollIntoView(), 0); else scrollTo(0, 0);
 };
 addEventListener('hashchange', route);
-window.SC = {D, byId, esc, store, amt, line, pic, glassSVG, prepD, renderList, route, secLabel, techFor, TECH, shuffle, norm, choices, QUICK, qamt, amtChoices, specTable, save, hist: () => hist, MYSTERY, SECTIONS};
+window.SC = {isZero, D, byId, esc, store, amt, line, pic, glassSVG, prepD, renderList, route, secLabel, techFor, TECH, shuffle, norm, choices, QUICK, qamt, amtChoices, specTable, save, hist: () => hist, MYSTERY, SECTIONS};
 window.SCX?.init();
 renderList();
 route();
