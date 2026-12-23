@@ -37,7 +37,7 @@ const printPDF = name => {
 };
 const pdfBtn = (id, label = 'Export PDF') => `<button type="button" class="btn alt noprint" id="${id}">${label}</button>`;
 const pdfHint = '<p class="muted noprint">Export opens the print sheet. Choose <b>Save as PDF</b> (on iPhone, tap Share in the print preview, then Save to Files).</p>';
-const printHead = title => `<div class="printonly phead"><b>${esc(A.S.venue || 'Spec coach')}</b><span>${esc(title)} · ${esc(A.today())}</span></div>`;
+const printHead = title => `<div class="printonly phead"><b>${esc(A.S.venue || 'Bar Play')}</b><span>${esc(title)} · ${esc(A.today())}</span></div>`;
 
 /* ===================================================================== */
 /* ===== Training reports ===== */
@@ -63,7 +63,7 @@ const personReport = (p, md) => {
   return `
   <div class="panel">
    <h3>${esc(p.name)}</h3>
-   <p class="muted">${p.start ? 'Started ' + esc(dstr(p.start)) + ' · ' : ''}${esc(A.menuLabel())} · ${md.length} drinks${A.S.venue ? ' · ' + esc(A.S.venue) : ''}</p>
+   <p class="muted">${p.start ? 'Started ' + esc(dstr(p.start)) + ' · ' : ''}${esc(A.menuLabel())} · ${md.length} drink${md.length === 1 ? '' : 's'}${A.S.venue ? ' · ' + esc(A.S.venue) : ''}</p>
    <div class="stats"><div><b>${s.signed}/${md.length}</b><span>drinks signed off</span></div><div><b>${s.mast}/${md.length}</b><span>mastered (90%+)</span></div><div><b>${s.avg == null ? '–' : pct(s.avg)}</b><span>average last score</span></div></div>
    <p>${steps.map(([n, ok]) => `<span class="stepchip ${ok ? 'on' : ''}">${ok ? '✓' : '○'} ${n}</span>`).join(' ')}</p>
    <div class="actions noprint">
@@ -335,7 +335,7 @@ const gp = () => {
     <div class="panel"><h3>Worst margins</h3><ol class="rank">${byCash.slice(-5).reverse().map(r => `<li><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a> <span>${money(r.cash)} a drink · ${Math.round(r.gp)}%</span></li>`).join('')}</ol></div>
    </div>` : `<div class="panel"><h3>Nothing to chart yet</h3><p>Enter bottle prices and your sale prices in <a href="#costing">Costing</a> and this page fills in.</p></div>`}
    ${rows.some(r => r.cost) ? `<h3>Price suggestions</h3>
-   ${rows.some(r => !r.cost) ? `<p class="muted">${rows.filter(r => !r.cost).length} drinks are left out until their bottles are priced.</p>` : ''}
+   ${rows.some(r => !r.cost) ? `<p class="muted">${rows.filter(r => !r.cost).length === 1 ? '1 drink is left out until its' : rows.filter(r => !r.cost).length + ' drinks are left out until their'} bottles are priced.</p>` : ''}
    <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.filter(r => r.cost).sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
    ${Object.values(A.prices).some(p => p?.est) ? '<p class="muted"><b class="estt">Some bottle costs are wholesaler estimates.</b> Check them in <a href="#costing">Costing</a> before you change menu prices.</p>' : ''}
    <p class="muted">Suggested prices round up to the next 25p (50p above £10) and include ${S.vat}% VAT. Weekly figures use the covers and sales mix from <a href="#stock">Stock</a>.</p>

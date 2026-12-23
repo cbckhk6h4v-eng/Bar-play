@@ -46,7 +46,7 @@ const LIST = [
   [/disaronno|amaretto/, 'Disaronno Amaretto', 700, 20.02, '2026-12-13', IX + 'spirits-liqueurs/liqueurs', [22.29, 1000, 'Disaronno Amaretto 1L', 'https://www.costco.co.uk/Wines-Spirits-Beer/Spirits/Liqueurs/Disaronno-Amaretto-1L/p/611687']],
   [/baileys/, 'Baileys Irish Cream', 700, 15.37, '2026-12-13', IX + 'spirits-liqueurs/liqueurs'],
   [/st.?germain|elderflower liqueur/, 'St-Germain Elderflower', 700, 32.64, '2026-12-13', IX + 'spirits-liqueurs/liqueurs'],
-  [/passoa/, 'Passoã', 700, 13.57, '2026-10-30', IX + 'spirits-liqueurs/passoa-passionfruit'],
+  [/passo[aã]/, 'Passoã', 700, 13.57, '2026-10-30', IX + 'spirits-liqueurs/passoa-passionfruit'],
   [/green chartreuse/, 'Chartreuse Green', 700, 47.92, '2026-12-21', IX + 'spirits-liqueurs/chartreuse-green'],
   [/^maraschino$|luxardo/, 'Luxardo Maraschino', 700, 29.43, '2026-12-21', IX + 'spirits-liqueurs/luxardo-maraschino-cherry-liqueur'],
   [/punt e mes/, 'Punt e Mes', 750, 14.13, '2026-12-21', IX + 'spirits-liqueurs/punt-e-mes-vermouth'],

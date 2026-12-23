@@ -84,7 +84,7 @@ const GUIDES = [
     S('julep', 'Strain', 'Julep or Hawthorne strainer, one smooth pour into the chilled glass.'),
     S('twist', 'Express the twist', 'Peel skin side down over the drink, squeeze to mist the oils, wipe the rim, then drop in or discard as the spec says.')]},
   {id: 'build', t: 'Build a highball', tech: ['build'], blurb: 'Made in the glass it is served in: G&T, Cuba Libre, Moscow Mule.', steps: [
-    S('buildIce', 'Glass full of ice', 'Fill right to the top with cubed ice. A full glass melts slower and the drink stays fizzy.'),
+    S('buildIce', 'Glass full of ice', 'Fill right to the top with cubed ice. A full glass of ice melts more slowly and the drink stays fizzy.'),
     S('buildPour', 'Spirit first', 'Measure the spirit (and any juice or syrup) over the ice.'),
     S('top', 'Top with the mixer', 'Pour the mixer down the barspoon or the side of the glass to keep the bubbles.'),
     S('wedge', 'Garnish', 'Lift gently once with the barspoon if the spec says stir, then garnish.')]},
@@ -93,7 +93,7 @@ const GUIDES = [
     S('buildIce', 'Crushed ice', 'Fill the glass about two-thirds with crushed ice.', true),
     S('buildPour', 'Add the spirit and syrup', 'Measure over the ice.', '#f6f0d4'),
     S('churn', 'Churn', 'Barspoon to the bottom, spin it between your palms as you lift. Cap with more crushed ice so it domes.')]},
-  {id: 'layer', t: 'Layer and float', tech: ['float', 'sink'], blurb: 'B-52 and other layered shots, cream floats and sinks.', steps: [
+  {id: 'layer', t: 'Layer and float', tech: ['float', 'sink'], blurb: 'B52 and other layered shots, cream floats and sinks.', steps: [
     S('layer', 'Pour over the back of a spoon', 'Heaviest first. Rest the spoon just above the surface, tip side touching the glass, and pour slowly so each layer sits on the last.')]},
   {id: 'garnish', t: 'Garnishes', tech: [], blurb: 'Twists, wedges and rims done the same way every time.', steps: [
     S('twist', 'Twist', 'Cut a wide peel with little white pith. Squeeze skin side down over the drink, run it round the rim.'),

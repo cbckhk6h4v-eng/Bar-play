@@ -85,8 +85,8 @@ const watchFor = (view, sel, add) => {
 };
 X.drinkInfo = d => {
   let s = orig.drinkInfo ? orig.drinkInfo(d) : '';
-  const sh = shift(), name = SC.norm(d.name);
-  const out = sh.out.find(o => SC.norm(o.item) === name || name.includes(SC.norm(o.item)) && SC.norm(o.item).length > 3);
+  const sh = shift(), plain = s => SC.fold(SC.norm(s)), name = plain(d.name);
+  const out = sh.out.find(o => plain(o.item) === name || name.includes(plain(o.item)) && plain(o.item).length > 3);
   const sp = sh.specials.find(o => o.drink === d.id);
   if (out || sp) s += `<p class="cx-flags">${out ? `<a class="cx-flag out" href="#shift">86'd this shift${out.note ? ': ' + esc(out.note) : ''}</a>` : ''}${sp ? `<a class="cx-flag sp" href="#shift">Special this week${sp.note ? ': ' + esc(sp.note) : ''}</a>` : ''}</p>`;
   s += `<div class="cx-dvid"><h3>Video</h3>${slotHTML('drink:' + d.id, d.name)}</div>`;
@@ -130,7 +130,7 @@ const formHTML = (slot, label) => { const c = videos()[slot] || {}; return `<for
   <div class="actions"><button class="btn" type="submit">Save link</button>
   <label class="btn alt cx-file">Film or pick a video<input type="file" accept="video/*" data-cxv="file" hidden></label>
   <button class="btn alt" type="button" data-cxv="cancel">Cancel</button></div>
-  <p class="muted">A video filmed or picked here stays on this phone. A link is lighter and will reach every phone once the team sync is switched on.</p></form>`; };
+  <p class="muted">A video filmed or picked here stays on this phone. A link is lighter and will reach every phone once team sync is switched on.</p></form>`; };
 const urls = {};
 const hydrateSlots = () => {
   document.querySelectorAll('video[data-local]:not([src])').forEach(async v => {
@@ -383,7 +383,7 @@ VR.rush = () => {
     return;
   }
   const res = RH?.end ? (() => { const x = RH.result; return `<div class="panel result"><h3>${x.pts} points</h3><p>${x.sent} of ${RH.tickets.length} tickets sent, ${x.acc}% accurate.${x.record ? ' A new best for this level.' : ''}</p><div class="tickets">${RH.tickets.map(t => `<div class="ticket"><b><a href="#${esc(t.d.id)}">#${t.no} ${esc(t.d.name)}</a></b><ul>${t.status === 'missed' ? '<li class="noc">Ran out of time</li>' : `<li class="${t.glass[t.ans.glass] === t.d.glass ? 'okc' : 'noc'}">Glass: ${esc(t.d.glass)}</li><li class="${t.ice[t.ans.ice] === (t.d.ice || 'None') ? 'okc' : 'noc'}">Ice: ${esc(t.d.ice || 'None')}</li><li class="${t.method[t.ans.method] === t.d.method ? 'okc' : 'noc'}">Method: ${esc(t.d.method)}</li><li>${esc(ingNames(t.d).join(', '))}</li><li class="muted">${Math.round(t.score * 100)}% in ${Math.round(t.took)}s, ${t.points} points</li>`}</ul></div>`).join('')}</div></div>`; })() : '';
-  host('rush').innerHTML = head('Rush hour', 'Tickets keep printing while you work, like a busy shift. For each one, call the glass, ice and method and pick the ingredients, then send it before it runs out. Faster and right scores more.') + `<div class="wrap pad">${intro}${res}
+  host('rush').innerHTML = head('Rush hour', 'Tickets keep printing while you work, like a busy shift. For each one, call the glass, ice and method and pick the ingredients, then send it before it runs out. The faster and more accurate you are, the more you score.') + `<div class="wrap pad">${intro}${res}
    <div class="cards2">${Object.entries(LEVELS).map(([k, L]) => { const b = r.best[k]; return `<article class="panel"><h3>${esc(L.t)}</h3><p>${esc(L.p)}.</p><p class="muted">Best: <b>${b ? `${b.pts} points, ${b.acc}%` : 'not tried yet'}</b></p><button class="btn ${k === r.level ? '' : 'alt'}" type="button" data-rx="${k}">Start ${esc(L.t.toLowerCase())}</button></article>`; }).join('')}</div></div>`;
 };
 document.addEventListener('click', e => {
@@ -464,7 +464,7 @@ VR.shift = () => {
     ${ed ? `<form class="cx-add" data-sadd="specials"><select name="drink" aria-label="Drink"><option value="">Pick a drink…</option>${opts}</select><input name="note" placeholder="Price or note, e.g. £8 all week" aria-label="Note"><button class="btn" type="submit">Add</button></form>` : ''}</section>
    <section class="panel cx-86"><h3>86'd: we're out of</h3>
     ${s.out.length ? `<ul class="cx-list">${s.out.map(x => `<li><span><b>${esc(x.item)}</b>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</span>${ed ? `<button type="button" class="cx-x" data-sdel="out:${esc(x.id)}" aria-label="Back in stock">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">Nothing 86\'d. Everything is on.</p>'}
-    ${ed ? `<form class="cx-add" data-sadd="out"><input name="item" list="cx-items" placeholder="Drink or ingredient, e.g. Passoa" aria-label="Item" required><input name="note" placeholder="Swap or note, e.g. offer the Pornstar instead" aria-label="Note"><button class="btn" type="submit">86 it</button></form><datalist id="cx-items">${SC.D.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist>` : ''}</section>
+    ${ed ? `<form class="cx-add" data-sadd="out"><input name="item" list="cx-items" placeholder="Drink or ingredient, e.g. Passoã" aria-label="Item" required><input name="note" placeholder="Swap or note, e.g. offer the Pornstar instead" aria-label="Note"><button class="btn" type="submit">86 it</button></form><datalist id="cx-items">${SC.D.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist>` : ''}</section>
    <section class="panel"><h3>Prep and batch list <small class="muted">${prepDone}/${s.prep.length} done</small></h3>
     ${s.prep.length ? `<ul class="cx-list cx-prep">${s.prep.map(x => `<li><label><input type="checkbox" data-sprep="${esc(x.id)}" ${x.done ? "checked" : ""} ${ed ? "" : "disabled"}> <span>${esc(x.task)}</span></label>${ed ? `<button type="button" class="cx-x" data-sdel="prep:${esc(x.id)}" aria-label="Remove">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No prep listed.</p>'}
     ${ed ? `<form class="cx-add" data-sadd="prep"><input name="task" placeholder="e.g. Batch 2L sugar syrup, juice 30 limes" aria-label="Prep task" required><button class="btn" type="submit">Add</button></form>` : ''}</section>

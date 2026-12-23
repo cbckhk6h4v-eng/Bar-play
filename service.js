@@ -14,7 +14,7 @@ let open = null, R = null; // the skill being read, and the round being played
 
 /* ---------- match the drink: a guest's wish, answered from the menu's own specs ---------- */
 const has = (d, re) => d.ings.some(i => re.test(i.n));
-const spirit = (n, say) => ({say, ok: d => d.sp.includes(n), why: d => n.toLowerCase() + ' based'});
+const spirit = (n, say) => ({say, ok: d => d.sp.includes(n), why: d => n.toLowerCase() + '-based'});
 const TRAITS = {
   spirit: [spirit('Gin', 'I love gin'), spirit('Vodka', 'I\'m a vodka drinker'), spirit('Rum', 'I like rum'), spirit('Tequila', 'I\'m in the mood for tequila'), spirit('Whisky', 'I like whisky or bourbon')],
   style: [

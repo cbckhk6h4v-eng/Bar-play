@@ -60,7 +60,7 @@ const barHome = () => {
    <div class="hm-tiles">
     ${tile('shiftmode', 'bolt', 'Shift mode', 'Big buttons for service', 'dark')}
     ${tile('tonight', 'menu', "Tonight's menu", plural(n, 'drink'))}
-    ${tile('drill', 'target', 'Daily drill', dr.done ? `Done today${dr.streak > 1 ? `, ${dr.streak} days running` : ''}` : dr.streak ? `Keep your ${plural(dr.streak, 'day')} going` : 'Five minutes, due today', dr.done ? '' : 'due')}
+    ${tile('drill', 'target', 'Daily drill', dr.done ? `Done today${dr.streak > 1 ? `, ${dr.streak} days running` : ''}` : dr.streak ? `Keep your ${dr.streak}-day streak going` : 'Five minutes, due today', dr.done ? '' : 'due')}
     ${checkTile()}
    </div>
    ${strip('Opened lately', recent())}

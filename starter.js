@@ -101,7 +101,7 @@ const checksHTML = (r, edit, pid) => CHECKS.map(([g, l]) => `<h4>${esc(g)}</h4><
   return edit ? `<label class="tick"><input type="checkbox" data-stcheck="${esc(pid)}|${k}" ${c ? 'checked' : ''}> <span>${esc(t)} ${note}</span></label>`
     : `<p class="tick ${c ? 'on' : ''}"><b aria-label="${c ? 'Signed off' : 'Not yet'}">${c ? '✓' : '○'}</b> <span>${esc(t)} ${note}</span></p>`; }).join('')}</div>`).join('');
 const doneHTML = (r, edit, pid) => r?.done ? `<p class="fl-note ok"><b>Week one signed off</b> by ${esc(r.done.by || 'Manager')}, ${esc(dstr(r.done.at))}.${edit ? ` <button type="button" class="link" data-stdone="${esc(pid)}|0">Undo</button>` : ''}</p>`
-  : edit ? `<button type="button" class="btn" data-stdone="${esc(pid)}|1" ${nChecks(r) < ALLCHECKS.length ? 'disabled' : ''}>Sign off week one</button>${nChecks(r) < ALLCHECKS.length ? `<p class="muted">${ALLCHECKS.length - nChecks(r)} checks to go first.</p>` : ''}` : '';
+  : edit ? `<button type="button" class="btn" data-stdone="${esc(pid)}|1" ${nChecks(r) < ALLCHECKS.length ? 'disabled' : ''}>Sign off week one</button>${nChecks(r) < ALLCHECKS.length ? `<p class="muted">${ALLCHECKS.length - nChecks(r)} check${ALLCHECKS.length - nChecks(r) === 1 ? '' : 's'} to go first.</p>` : ''}` : '';
 const render = force => {
   const h = A.host('starter'); if (force !== true && typing(h)) return;
   const p = progress(), r = recs[me()];
@@ -137,7 +137,7 @@ const people = () => {
   return [...ids].map(id => ({id, r: recs[id], s: A.scores[id]?.course?.starter, name: A.names[id] || recs[id]?.name || A.scores[id]?.name || 'Team member'})).sort((a, b) => !!a.r?.done - !!b.r?.done || a.name.localeCompare(b.name));
 };
 const pickHTML = () => {
-  const on = new Set(A.S.starterIds || []), q = pickQ.toLowerCase(), menu = A.menuDrinks(), pool = [...menu, ...[...on].map(id => SC().byId[id]).filter(d => d && !menu.includes(d))].filter(d => !q || d.text.includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id) || a.name.localeCompare(b.name));
+  const on = new Set(A.S.starterIds || []), q = SC().fold(pickQ), menu = A.menuDrinks(), pool = [...menu, ...[...on].map(id => SC().byId[id]).filter(d => d && !menu.includes(d))].filter(d => !q || d.text.includes(q)).sort((a, b) => on.has(b.id) - on.has(a.id) || a.name.localeCompare(b.name));
   return `<p class="muted">Tick up to ${MAX}. They are shared out over the first four days, easiest first. With none ticked, starters get ${LIMIT} common drinks from the ${esc(A.menuLabel()).toLowerCase()}.</p>
    <div class="search"><input id="st-q" type="search" placeholder="Find a drink" aria-label="Find a drink" value="${esc(pickQ)}"></div>
    <div class="ticks">${pool.map(d => `<label class="tick"><input type="checkbox" data-stpick="${esc(d.id)}" ${on.has(d.id) ? 'checked' : ''}> ${esc(d.name)}</label>`).join('')}</div>`;
