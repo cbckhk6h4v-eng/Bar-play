@@ -1,6 +1,9 @@
 {
 const D = window.DRINKS || [];
 const byId = Object.fromEntries(D.map(d => [d.id, d]));
+// Old links and saved data can still name a spec-book entry that has replaced a house drink.
+const MOVED = window.DRINK_MOVED || {};
+Object.entries(MOVED).forEach(([from, to]) => { if (byId[to]) byId[from] = byId[to]; });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {
@@ -283,7 +286,7 @@ const renderList = () => {
   const words = q.split(/\s+/).filter(Boolean);
   if (!SECTIONS.some(s => s[0] === sec)) sec = 'all';
   shown = D.filter(d => f(d) && (!sp || d.sp.includes(sp)) && (!me || d.mt.includes(me)) && words.every(w => d.text.includes(w)))
-    .sort((a, b) => (sOrder[a.sec] - sOrder[b.sec]) || (a.page || 0) - (b.page || 0));
+    .sort((a, b) => (sOrder[a.sec] - sOrder[b.sec]) || (a.src === 'book' && b.src === 'book' ? a.page - b.page : 0));
   $('#count').textContent = `${shown.length} drink${shown.length === 1 ? '' : 's'}`;
   $('#list').innerHTML = shown.map(d => `<a class="card" href="#${d.id}">${pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[\/(,]/)[0].trim())} · ${esc(d.method)}</small><small>${esc(secLabel(d))}</small></span></a>`).join('') || '<p class="muted">Nothing matches. Try fewer words or another collection.</p>';
 };
@@ -300,7 +303,7 @@ let unit = store.get('unit', 'ml');
 const renderDrink = d => {
   const steps = stepsOf(d), techs = techFor(d);
   const twin = d.twin.map(id => byId[id]).filter(Boolean);
-  const units = d.src === 'book' ? ['ml', 'cl', 'oz'] : ['ml', 'oz'];
+  const units = d.page ? ['ml', 'cl', 'oz'] : ['ml', 'oz'];
   if (!units.includes(unit)) unit = 'ml';
   const v = $('#v-drink');
   v.innerHTML = `<div class="dhead"><div class="wrap"><div>${pic(d, {eager: true})}${credit(d)}</div><div>
@@ -314,12 +317,12 @@ const renderDrink = d => {
   <div class="wrap dbody"><div>
    <h3>Spec <span class="units" role="group" aria-label="Units">${units.map(u => `<button type="button" data-u="${u}" aria-pressed="${u === unit}">${u}</button>`).join('')}</span></h3>
    <table><tbody>${d.ings.map(i => `<tr><td class="num">${esc(amt(i, unit))}</td><td>${esc(i.n)}</td></tr>`).join('')}</tbody></table>
-   ${d.src === 'house' && unit === 'oz' ? '<p class="src">Ounces are rounded from the house ml spec; pour the ml.</p>' : ''}
+   ${d.src === 'house' && !d.page && unit === 'oz' ? '<p class="src">Ounces are rounded from the house ml spec; pour the ml.</p>' : ''}
    ${d.optional ? `<div class="note"><b>Variations.</b> ${esc(d.optional)}</div>` : ''}
    ${d.prep.map(p => `<div class="note"><b>Prep.</b> ${esc(p)}</div>`).join('')}
    ${d.notes.map(p => `<div class="note"><b>Spec note.</b> ${esc(p)}</div>`).join('')}
    ${twin.length ? `<div class="note"><b>Also in the ${d.src === 'book' ? 'house menu' : 'spec book'}:</b> ${twin.map(t => `<a href="#${t.id}">${esc(t.name)}${t.page ? ' (p.' + t.page + ')' : ''}</a>`).join(', ')}. ${d.src === 'book' ? 'Behind the bar, serve the house spec.' : 'Compare the two so you know the difference.'}</div>` : ''}
-   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.src === 'book' ? `From the spec book, page ${d.page}.` : 'From the house spec sheets (revised, with method from the Cardiff sheet).'}</p>
+   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : 'From the house spec sheets (revised, with method from the Cardiff sheet).'}</p>
   </div><div>
    <h3>Method</h3>
    <ol class="steps">${steps.map(s => `<li><span><b>${esc(s.s)}</b>${s.list ? `<br>${s.list.map(esc).join('<br>')}` : ''}${s.tip ? `<br><span class="muted">${esc(s.tip)}</span>` : ''}</span></li>`).join('')}</ol>
@@ -376,6 +379,11 @@ $('#qdeck').innerHTML = DECKS.map(([k, l]) => `<option value="${k}">${l}</option
 $('#qdeck').value = store.get('deck', 'menu');
 $('#qmode').value = store.get('mode', 'full');
 let hist = store.get('hist', {});
+Object.entries(MOVED).forEach(([from, to]) => {
+  const a = hist[from], b = hist[to]; if (!a) return;
+  hist[to] = b ? {n: a.n + b.n, best: Math.max(a.best, b.best), last: b.last} : a;
+  delete hist[from];
+});
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const deck = () => { const r = D.filter((DECKS.find(x => x[0] === $('#qdeck').value) || DECKS[1])[2]); return r.length ? r : D.filter(DECKS[1][2]); };
 const pick = () => {
