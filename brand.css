@@ -4,9 +4,11 @@
 /* ---------- palette ---------- */
 :root{
  /* brand colours, from the shaker icon */
- --bp-cherry:#b3122b;      /* primary: buttons, active tabs, the bartender icon */
+ --bp-cherry:#b3122b;      /* logo, main buttons, the current tab. Never a warning */
  --bp-cherry-deep:#8f0f23; /* pressed states, icon gradient */
- --bp-cherry-glow:#e0455c; /* cherry on dark backgrounds */
+ --bp-cherry-glow:#f0778a; /* cherry on dark backgrounds */
+ --bp-warn:#b04a00;        /* burnt orange: 86'd, wrong answers, errors. Always with a symbol or words */
+ --bp-warn-glow:#ffa04d;   /* burnt orange on dark backgrounds */
  --bp-zest:#ffcf3a;        /* highlights, focus rings, sparkles, streaks */
  --bp-ink:#1b0c10;         /* text and outlines on light */
  --bp-night:#140a0c;       /* dark mode page */
@@ -21,6 +23,7 @@
  --soft:light-dark(#faf4f5,#251619);
  --red:light-dark(var(--bp-cherry),var(--bp-cherry-glow));
  --redbg:var(--bp-cherry);
+ --bad:light-dark(var(--bp-warn),var(--bp-warn-glow));
  --zest:var(--bp-zest);
  --bp-bar:light-dark(rgba(255,255,255,.92),rgba(24,14,17,.92));
  --bp-mark-bg:var(--bp-cherry);
