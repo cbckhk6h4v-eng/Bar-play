@@ -40,7 +40,7 @@ const spirits = d => {
   if (isZero(d)) return ['Alcohol-free'];
   const names = d.ings.map(i => i.n).join(' | ');
   const hit = SPIRITS.slice(0, -1).filter(([, r]) => r.test(names)).map(([n]) => n);
-  if (!hit.length) return /juice|tea|lemonade|grenadine|cordial/i.test(names) && !/liqueur|schnapps|passoa|kahl|amaretto|disaronno|baileys|campari|aperol|chartreuse|j.germeister|vermouth|cr.me|midori|pisang|chambord|drambuie|galliano|licor|b.n.dictine|framboise|st germain|coquelicot|pamplemousse|mandarine|fraise|briottet/i.test(names) ? ['Alcohol-free'] : ['Liqueur-led'];
+  if (!hit.length) return /juice|tea|lemonade|grenadine|cordial/i.test(names) && !/liqueur|schnapps|passo[aã]|kahl|amaretto|disaronno|baileys|campari|aperol|chartreuse|j.germeister|vermouth|cr.me|midori|pisang|chambord|drambuie|galliano|licor|b.n.dictine|framboise|st germain|coquelicot|pamplemousse|mandarine|fraise|briottet/i.test(names) ? ['Alcohol-free'] : ['Liqueur-led'];
   return hit;
 };
 const mtags = d => {
@@ -55,7 +55,9 @@ const mtags = d => {
   if (/egg white|foam/.test(m) || d.prep.some(p => /foam/i.test(p))) t.push('egg');
   return t;
 };
-const prepD = d => { d.sp = spirits(d); d.mt = mtags(d); d.text = (d.name + ' ' + d.glass + ' ' + d.method + ' ' + d.garnish + ' ' + d.ice + ' ' + d.ings.map(i => i.n).join(' ')).toLowerCase(); };
+// Lower case without accents or apostrophes, so "creme" finds "crème" and "baileys" finds "Bailey's".
+const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '');
+const prepD = d => { d.sp = spirits(d); d.mt = mtags(d); d.text = (d.name + ' ' + d.glass + ' ' + d.method + ' ' + d.garnish + ' ' + d.ice + ' ' + d.ings.map(i => i.n).join(' ')).toLowerCase(); d.text += ' ' + fold(d.text); };
 D.forEach(prepD);
 
 /* ---------- glass drawing ---------- */
@@ -164,7 +166,7 @@ const amt = (i, u) => {
 const TECH = {
   shake: {t:'Shake', how:['Build in the small tin, cheapest ingredients first, spirits last.','Fill the big tin two-thirds with fresh cubed ice and seal at a slight angle.','Shake hard over your shoulder for 10 to 12 seconds, until the tin frosts.','Break the seal with the heel of your hand where the tins meet.'], miss:['Shaking with too little ice gives a watery drink.','Never shake fizz: top it after straining.'], q:'how to shake a cocktail boston shaker', pic:'shake'},
   dry: {t:'Dry shake and blitz', how:['Used for egg white drinks to build a thick foam.','Dry shake: shake hard with no ice for about 10 seconds, then add ice and shake again.','Blitz (house way): blend everything for 3 seconds, pour into the tin, then shake on ice.','Fine strain so the foam sits smooth and tight.'], miss:['Use pasteurised egg white and check guest allergies.','Ice in the first shake kills the foam.'], q:'dry shake egg white cocktail technique', pic:'shake'},
-  stir: {t:'Stir', how:['For spirit-only drinks you want silky and clear.','Add ingredients to a chilled mixing glass and fill with cubed ice.','Hold the barspoon between your fingers and spin it around the inside edge; the ice turns, not splashes.','20 to 30 seconds is usual; the house short stirs (Negroni, Godfather) stop at 5 seconds over an ice ball.'], miss:['Over-stirring drowns the drink: it should keep a bite.','Never shake a drink the spec says to stir.'], q:'how to stir a cocktail barspoon technique', pic:'stir'},
+  stir: {t:'Stir', how:['For spirit-only drinks you want silky and clear.','Add ingredients to a chilled mixing glass and fill with cubed ice.','Hold the barspoon between your fingers and spin it around the inside edge; the ice should turn, not splash.','20 to 30 seconds is usual; the house short stirs (Negroni, Godfather) stop at 5 seconds over an ice ball.'], miss:['Over-stirring drowns the drink: it should keep a bite.','Never shake a drink the spec says to stir.'], q:'how to stir a cocktail barspoon technique', pic:'stir'},
   julep: {t:'Julep strain', how:['Sit the julep strainer, bowl down, inside the mixing glass.','Hold it in with your index finger and pour in one smooth stream.'], miss:['Tipping too fast lets ice slip past.'], q:'julep strainer how to use', pic:'strain'},
   fine: {t:'Fine strain', how:['Hawthorne strainer on the tin, a fine tea strainer held over the glass.','Catches ice shards, pulp, herbs and fruit seeds.','Used for every drink served up in a coupe or martini glass.'], miss:['Forgetting it leaves ice chips floating on the surface.'], q:'double strain fine strain cocktail', pic:'strain'},
   strain: {t:'Strain', how:['Hawthorne strainer on the tin, spring facing the glass.','Pour over fresh ice in the serving glass, never the shaking ice.'], miss:['Gate the strainer closed with a finger to stop ice slipping through.'], q:'hawthorne strainer technique', pic:'strain'},
@@ -226,23 +228,26 @@ const TOPRE = /top|fill|float|sink|crown|shot glass/i;
 const isTop = i => TOPRE.test(i.a) || /\((float|sink|top)\)/i.test(i.n);
 const secsFor = s => /blitz/i.test(s) ? 3 : /dry shake/i.test(s) ? 10 : /shake/i.test(s) ? 12 : /blend/i.test(s) ? 15 : /stir/i.test(s) && !/gently|5 seconds/i.test(s) ? 25 : /5 seconds/i.test(s) ? 5 : 0;
 const line = i => `${amt(i, 'ml')} ${i.n}`.trim();
+// The glass as it reads in a sentence: "Chilled Martini / Coupe" is "martini glass".
+const glassWord = s => s.split(/[\/(,]/)[0].trim().toLowerCase().replace(/^chilled /, '').replace(' + ', ' and ')
+  .replace(/(martini|rocks|sling|hurricane|fsd)$/, '$1 glass').replace(/\b(irish|dalek)\b/, w => w[0].toUpperCase() + w.slice(1)).replace('fsd', 'FSD');
 const genSteps = d => {
-  const m = d.method.toLowerCase(), g = d.glass.split(/[\/(,]/)[0].trim(), ice = d.ice.toLowerCase();
+  const m = d.method.toLowerCase(), g = glassWord(d.glass), ice = d.ice.toLowerCase();
   const up = /^none|^-/.test(ice) || !ice;
   const S = [];
-  S.push(up ? {s: `Chill the ${g.toLowerCase()}`, tip: 'Fill it with ice and water while you build, then tip it out just before you pour.'} : {s: `Grab a ${g.toLowerCase()}`, tip: `It will be served on ${ice.split('/')[0].trim()} ice.`});
+  S.push(up ? {s: `Chill the ${g}`, tip: 'Fill it with ice and water while you build, then tip it out just before you pour.'} : {s: `Grab a ${g}`, tip: `It will be served on ${ice.split('/')[0].trim()} ice.`});
   const base = d.ings.filter(i => !isTop(i));
   const tops = d.ings.filter(isTop);
   if (/soak/.test(m)) { S.push({s: 'Soak the sugar cube with the bitters', tip: 'On a napkin, until it is soaked through.', tech: 'soak'}); }
   if (/rinse/.test(m)) S.push({s: 'Rinse the glass with absinthe', tip: 'Absinthe, crushed ice and cold water in the glass while you mix; discard before straining.', tech: 'rinse'});
   if (/muddle|bash/.test(m)) {
-    const mud = base.filter(i => /wedge|leaves|mint|fruit|berr|sugar|cucumber|puree|strawberr|raspberr/i.test(i.n));
+    const mud = base.filter(i => /wedge|leaves|mint|fruit|berr|sugar|cucumber|pur[eé]e|strawberr|raspberr/i.test(i.n));
     S.push({s: `Muddle ${mud.map(i => i.n.toLowerCase()).join(', ') || 'the fruit'}`, tip: 'Firm twist for limes, gentle press for mint.', tech: 'muddle'});
   }
   if (/blend/.test(m) && !/shake/.test(m)) {
     S.push({s: 'Add to the blender', list: base.map(line)});
     S.push({s: 'Blend until smooth', tip: 'Cover the liquid with crushed ice and blend about 15 seconds.', t: 15, tech: 'blend'});
-    S.push({s: `Pour into the ${g.toLowerCase()}`});
+    S.push({s: `Pour into the ${g}`});
   } else if (/shake/.test(m)) {
     S.push({s: 'Build in the tin', list: base.map(line), tip: 'Cheapest first, spirits last, so a mistake costs less.'});
     if (/dry shake|blitz/.test(m)) S.push({s: 'Dry shake, no ice', tip: 'About 10 seconds to whip the egg white. House way: blitz 3 seconds in the blender.', t: 10, tech: 'dry'});
@@ -264,7 +269,8 @@ const genSteps = d => {
   }
   tops.forEach(i => {
     const fl = /float|crown/i.test(i.n + i.a), sk = /sink/i.test(i.n + i.a);
-    S.push({s: `${fl ? 'Float' : sk ? 'Sink' : /shot glass/i.test(i.a) ? 'Serve alongside' : 'Top with'} ${i.n.replace(/\s*\((float|sink|top)\)/i, '')}`, tip: /shot glass/i.test(i.a) ? 'Pour it into the shot glass.' : (/^\d/.test(i.a) ? amt(i, 'ml') : ''), tech: fl ? 'float' : sk ? 'sink' : ''});
+    const n = i.n.replace(/\s*\((float|sink|top)\)/i, '');
+    S.push({s: /shot glass/i.test(i.a) ? `Serve ${n} alongside` : `${fl ? 'Float' : sk ? 'Sink' : 'Top with'} ${n}`, tip: /shot glass/i.test(i.a) ? 'Pour it into the shot glass.' : (/^\d/.test(i.a) ? amt(i, 'ml') : ''), tech: fl ? 'float' : sk ? 'sink' : ''});
   });
   if (/churn/.test(m) && !S.some(x => x.tech === 'churn')) S.push({s: 'Churn and cap with crushed ice', tech: 'churn'});
   S.push({s: d.garnish && !/^none/i.test(d.garnish) ? `Garnish: ${d.garnish}` : 'Serve', tip: d.garnish && !/^none/i.test(d.garnish) ? 'Then serve.' : 'No garnish on this one.'});
@@ -289,7 +295,7 @@ const renderList = () => {
   const f = (SECTIONS.find(s => s[0] === sec) || SECTIONS[0])[2];
   const words = q.split(/\s+/).filter(Boolean);
   if (!SECTIONS.some(s => s[0] === sec)) sec = 'all';
-  shown = D.filter(d => f(d) && (!sp || d.sp.includes(sp)) && (!me || d.mt.includes(me)) && words.every(w => d.text.includes(w)))
+  shown = D.filter(d => f(d) && (!sp || d.sp.includes(sp)) && (!me || d.mt.includes(me)) && words.every(w => d.text.includes(w) || d.text.includes(fold(w))))
     .sort((a, b) => (sOrder[a.sec] - sOrder[b.sec]) || (a.src === 'book' && b.src === 'book' ? a.page - b.page : 0));
   $('#count').textContent = `${shown.length} drink${shown.length === 1 ? '' : 's'}`;
   $('#list').innerHTML = shown.map(d => `<a class="card" href="#${d.id}">${pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[\/(,]/)[0].trim())} · ${esc(d.method)}</small><small>${esc(secLabel(d))}</small></span></a>`).join('') || '<p class="muted">Nothing matches. Try fewer words or another collection.</p>';
@@ -525,7 +531,7 @@ const route = () => {
   if (h.startsWith('tech-')) setTimeout(() => document.getElementById(h)?.scrollIntoView(), 0); else scrollTo(0, 0);
 };
 addEventListener('hashchange', route);
-window.SC = {isZero, D, byId, esc, store, amt, line, pic, glassSVG, prepD, renderList, route, secLabel, techFor, TECH, shuffle, norm, choices, QUICK, qamt, amtChoices, specTable, save, hist: () => hist, MYSTERY, SECTIONS};
+window.SC = {isZero, D, byId, esc, store, amt, line, pic, glassSVG, prepD, renderList, route, secLabel, techFor, TECH, shuffle, norm, fold, choices, QUICK, qamt, amtChoices, specTable, save, hist: () => hist, MYSTERY, SECTIONS};
 window.SCX?.init();
 renderList();
 route();

@@ -503,7 +503,7 @@ ${msgBox('e-team')}
       if (t.dataset.a === 'newcodes' && confirm('Make new invite codes? The old ones stop working.')) showCodes(await newCodes());
       if (t.dataset.copy) {
         const url = t.dataset.copy;
-        if (navigator.share) await navigator.share({title: 'Join ' + (team.venueName || 'the team'), text: 'Join our bar team in Spec coach', url}).catch(() => {});
+        if (navigator.share) await navigator.share({title: 'Join ' + (team.venueName || 'the team'), text: 'Join our bar team in Bar Play', url}).catch(() => {});
         else { await navigator.clipboard.writeText(url); t.textContent = 'Copied'; }
       }
       if (t.dataset.rm && confirm(`Remove ${t.dataset.n || 'this person'} from the team?`)) { await removeMember(t.dataset.rm); render('team'); }

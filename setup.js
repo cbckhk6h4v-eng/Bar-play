@@ -165,7 +165,7 @@ document.body.appendChild(fab);
 function trialBtn() { fab.hidden = !(FS.trial && mode() === 'bar' && !['report', 'shiftmode'].includes(cur)); }
 
 /* ---------- settings panels, views and routing ---------- */
-window.BP_SETTINGS = [...(window.BP_SETTINGS || []), () => installPanel(), () => syncPanel(), () => `<div class="panel"><h3>Feedback</h3><p>Found a problem, a wrong spec or have an idea?</p><a class="btn alt" href="#report">Report a problem or idea</a>${mode() === 'manager' ? ' <a class="btn alt" href="#feedback">Read team feedback</a>' : ''}</div>`];
+window.BP_SETTINGS = [...(window.BP_SETTINGS || []), () => installPanel(), () => syncPanel(), () => `<div class="panel"><h3>Feedback</h3><p>Found a problem or a wrong spec, or have an idea?</p><a class="btn alt" href="#report">Report a problem or idea</a>${mode() === 'manager' ? ' <a class="btn alt" href="#feedback">Read team feedback</a>' : ''}</div>`];
 function redrawSettings() { if (location.hash === '#settings' && $('#v-settings') && !$('#v-settings').contains(document.activeElement?.closest?.('form'))) X.route('settings'); }
 for (const v of ['report', 'feedback']) if (!$('#v-' + v)) { const s = document.createElement('section'); s.id = 'v-' + v; s.hidden = true; document.querySelector('main').appendChild(s); }
 let cur = null;

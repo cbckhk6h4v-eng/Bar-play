@@ -31,7 +31,7 @@ const menuName = () => { try { return A().menuLabel?.() || 'House menu'; } catch
 const priceOf = d => +(A().S?.sell?.[d.id]) || 0;
 const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: s.out || [], prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
 const saveShift = fn => CS.update('shift', shift(), s => { s.specials ||= []; s.out ||= []; s.prep ||= []; fn(s); s.updated = Date.now(); return s; });
-const norm = s => (SC()?.norm ? SC().norm(s) : String(s).toLowerCase()).trim();
+const norm = s => (SC()?.norm ? SC().fold(SC().norm(s)) : String(s).toLowerCase()).trim();
 // Is this drink 86'd, or does it use something that is? Returns {drink: entry} or {ing: entry, name} or null.
 const outFor = (d, out = shift().out) => {
   const n = norm(d.name);
@@ -109,7 +109,7 @@ VR.tonight = () => {
   const priced = all.some(priceOf);
   const ingOuts = s.out.filter(o => !all.some(d => norm(d.name) === norm(o.item)));
   const list = arr => arr.filter(match).map(d => tRow(d, specialFor(d, s.specials), outFor(d, s.out), ed)).join('');
-  host('tonight').innerHTML = head("Tonight's menu", `${esc(menuName())}: ${all.length} drinks${s.out.length ? `, ${s.out.length} item${s.out.length > 1 ? 's' : ''} 86'd` : ''}.${s.updated ? ` Updated ${new Date(s.updated).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}.` : ''}`,
+  host('tonight').innerHTML = head("Tonight's menu", `${esc(menuName())}: ${all.length} drink${all.length === 1 ? '' : 's'}${s.out.length ? `, ${s.out.length} item${s.out.length > 1 ? 's' : ''} 86'd` : ''}.${s.updated ? ` Updated ${new Date(s.updated).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})}.` : ''}`,
     `<div class="actions"><a class="btn" href="#shiftmode">Open shift mode</a>${mode() === 'bar' ? '<a class="btn alt" href="#drill">Drill this menu</a>' : '<a class="btn alt" href="#menu">Change the menu</a>'}</div>`) + `<div class="wrap pad tn">
    <input class="tn-search" type="search" placeholder="Find a drink or ingredient" aria-label="Find a drink on tonight's menu" value="${esc(tonightQ)}" data-tq>
    ${ingOuts.length ? `<div class="panel tn-outs"><b>86'd tonight:</b> ${ingOuts.map(o => `<span class="tn-flag out">${esc(o.item)}${o.note ? ': ' + esc(o.note) : ''}</span>`).join(' ')}</div>` : ''}
@@ -188,14 +188,14 @@ const smBatch = () => {
     ${water ? `<tr><td>Water (for dilution)</td><td><b>${Math.round(water)} ml</b></td><td></td></tr>` : ''}
     <tr class="sm-total"><td>Total batch</td><td><b>${Math.round(total)} ml</b></td><td>${bottles.toFixed(1)} btl</td></tr></tbody></table>
    <p class="sm-big">Pour <b>${Math.round(perPour)} ml</b> of batch per drink${perServe.length ? `, then add fresh: ${perServe.map(i => `${esc(SC().amt(i, 'ml'))} ${esc(i.n)}`).join(', ')}` : ''}.</p>
-   <p class="muted">${BT.dil ? 'Water stands in for the melt from shaking or stirring, so a batched stirred drink can go straight over ice or into a chilled glass. Shaken drinks: set water to 0, the shake adds it.' : 'No water added: shake or stir each serve as normal.'} Label the bottle with the name, date and your initials, and keep it in the fridge.</p>` : '<p>No batchable drinks on the menu.</p>'}`;
+   <p class="muted">${BT.dil ? 'Water stands in for the melt from shaking or stirring, so a batched stirred drink can go straight over ice or into a chilled glass. Shaken drinks: set water to 0, as the shake adds it.' : 'No water added: shake or stir each serve as normal.'} Label the bottle with the name, date and your initials, and keep it in the fridge.</p>` : '<p>No batchable drinks on the menu.</p>'}`;
 };
 // Sugar dissolves to about 0.63 ml per gram, so a 1:1 syrup made with 1 kg sugar and 1 litre water gives about 1.63 litres.
 const SYRUPS = [
   {k: 'simple', n: 'Sugar syrup 1:1', r: 1, s: 'white caster sugar', how: 'Stir into hot (not boiling) water until clear. Cool, bottle, label. Fridge: 4 weeks.'},
   {k: 'rich', n: 'Rich syrup 2:1', r: 2, s: 'white sugar', how: 'Warm gently and stir until fully clear. Fridge: 6 weeks.'},
   {k: 'demerara', n: 'Demerara syrup 2:1', r: 2, s: 'demerara sugar', how: 'For Old Fashioneds and tiki. Warm gently until clear. Fridge: 6 weeks.'},
-  {k: 'honey', n: 'Honey syrup 3:1', r: 3, s: 'honey', vol: true, how: 'Three parts honey to one part warm water by volume, stir until loose. Fridge: 4 weeks.'},
+  {k: 'honey', n: 'Honey syrup 3:1', r: 3, s: 'honey', vol: true, how: 'Three parts honey to one part warm water by volume. Stir until loose. Fridge: 4 weeks.'},
   {k: 'agave', n: 'Agave syrup 1:1', r: 1, s: 'agave nectar', vol: true, how: 'Equal parts agave and warm water by volume. Fridge: 4 weeks.'},
   {k: 'saline', n: 'Saline 20%', r: 0.25, s: 'fine sea salt', how: 'Dissolve the salt in the water. Use a dash or two. Keeps for months.'}
 ];

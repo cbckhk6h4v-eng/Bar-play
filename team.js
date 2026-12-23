@@ -88,7 +88,7 @@ const mlOf = i => {
 };
 const ABV = [
   [/non.?alc|0\.0|alcohol.free/, 0], [/overproof|wray|151|tiki fire/, 63], [/absinthe/, 60], [/green chartreuse/, 55], [/baileys|cream liqueur|advocaat/, 17],
-  [/passoa|chambord|cassis|p[eê]che|framboise|fraise|briottet|coquelicot|pamplemousse|mandarine|schnapps|pisang|midori|melon|malibu|sour apple|apple sour/, 18],
+  [/passo[aã]|chambord|cassis|p[eê]che|framboise|fraise|briottet|coquelicot|pamplemousse|mandarine|schnapps|pisang|midori|melon|malibu|sour apple|apple sour/, 18],
   [/aperol/, 11], [/campari/, 25], [/vermouth|noilly|punt e mes|lillet|martini rosso|dubonnet|cocchi/, 17], [/port\b|sherry/, 19],
   [/prosecco|champagne|cava|wine|cr[eé]mant/, 11.5], [/cider|beer|lager|ale\b|stout|guinness/, 5],
   [/st.?germain|elderflower liqueur/, 20], [/amaretto|disaronno/, 28], [/kahl|coffee liqueur|tia maria/, 20], [/galliano/, 30], [/sloe/, 26], [/j.germeister/, 35], [/maraschino|luxardo/, 32],
@@ -118,7 +118,9 @@ const allergens = d => {
 };
 
 /* ---------- costing ---------- */
-const pkey = n => SC.norm(n).replace(/^fresh\s+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
+// Prices are saved under these keys, so names whose spelling was corrected keep their old key.
+const OLD_KEY = [[/^(fruit|peach|raspberry|strawberry) purée$/, '$1 puree'], [/^kahlúa$/, 'kahlua'], [/^passoã$/, 'passoa'], [/^fraise des bois$/, 'fraise de bois']];
+const pkey = n => OLD_KEY.reduce((s, [a, b]) => s.replace(a, b), SC.norm(n).replace(/^fresh\s+/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
 const costOf = (d, table) => {
   let cost = 0; const missing = [];
   d.ings.forEach(i => { const ml = mlOf(i), p = table[pkey(i.n)]; if (!ml) return; if (p && p.size > 0) cost += ml / p.size * p.cost; else missing.push(i.n); });
@@ -135,10 +137,12 @@ const CANON = [
   [/cognac|brandy|r[eé]my|martell/, 'Cognac or brandy'], [/cacha/, 'Cachaça'], [/cointreau|triple sec/, 'Triple sec'], [/sweet vermouth|rosso|punt e mes/, 'Sweet vermouth'], [/dry vermouth|noilly/, 'Dry vermouth'],
   [/sugar syrup|simple syrup|gomme/, 'Sugar syrup'], [/lemon juice/, 'Lemon juice'], [/lime juice/, 'Lime juice'], [/angostura/, 'Angostura bitters'], [/orange bitters/, 'Orange bitters'],
   [/egg white/, 'Egg white'], [/soda/, 'Soda water'], [/prosecco/, 'Prosecco'], [/champagne/, 'Champagne'], [/mint/, 'Mint'], [/kahl|coffee liqueur/, 'Coffee liqueur'], [/amaretto|disaronno/, 'Amaretto'],
-  [/cranberry/, 'Cranberry juice'], [/pineapple juice/, 'Pineapple juice'], [/orange juice/, 'Orange juice'], [/coca cola|\bcola\b|coke/, 'Cola'], [/ginger beer/, 'Ginger beer'], [/ginger ale/, 'Ginger ale'], [/tonic/, 'Tonic'],
+  [/cranberry/, 'Cranberry juice'], [/pineapple juice/, 'Pineapple juice'], [/orange juice/, 'Orange juice'], [/coca.cola|\bcola\b|coke/, 'Cola'], [/ginger beer/, 'Ginger beer'], [/ginger ale/, 'Ginger ale'], [/tonic/, 'Tonic'],
   [/lime wedge|^limes?$/, 'Limes'], [/lemon wedge|^lemons?$/, 'Lemons'], [/espresso|coffee\b/, 'Espresso'], [/half & half|\bcream\b|double cream/, 'Cream'], [/milk/, 'Milk']
 ];
-const canon = n => { const s = n.toLowerCase(); const r = CANON.find(([re]) => re.test(s)); return r ? r[1] : SC.norm(n).replace(/\b\w/g, c => c.toUpperCase()); };
+// Capitals at the start of each word; \b would also break words at accents and apostrophes ("CrèMe", "Rose'S").
+const titled = s => s.replace(/(^|[\s/&(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Des) /g, m => m.toLowerCase()).replace(/ D'(\p{L})/gu, (m, a) => " d'" + a.toUpperCase()).replace(/\b(Dom|D\.o\.m)\b/, m => m.toUpperCase());
+const canon = n => { const s = n.toLowerCase(); const r = CANON.find(([re]) => re.test(s)); return r ? r[1] : titled(SC.norm(n)); };
 const BASICS = ['Sugar syrup', 'Lemon juice', 'Lime juice', 'Soda water', 'Angostura bitters', 'Egg white', 'Mint', 'Limes', 'Lemons', 'Citric', 'Water', 'Sugar', 'Ice'];
 
 /* ---------- views ---------- */
@@ -309,11 +313,13 @@ document.addEventListener('submit', e => {
 /* ===== What can I make ===== */
 let shelfQ = '';
 const drinkNeeds = d => [...new Set(d.ings.filter(i => !/garnish/i.test(i.n)).map(i => canon(i.n)))];
+// Ticks saved under an older spelling of a name still count.
+const shelfSet = () => { const now = Object.fromEntries(SC.D.flatMap(drinkNeeds).map(n => [SC.fold(n), n])); return new Set((P.shelf || BASICS).map(n => now[SC.fold(n)] || n)); };
 R.shelf = () => {
-  const have = new Set(P.shelf || BASICS);
+  const have = shelfSet();
   const counts = {}; SC.D.forEach(d => drinkNeeds(d).forEach(n => { counts[n] = (counts[n] || 0) + 1; }));
   const ings = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
-  const q = shelfQ.toLowerCase(), shown = ings.filter(n => !q || n.toLowerCase().includes(q));
+  const q = SC.fold(shelfQ), shown = ings.filter(n => !q || SC.fold(n).includes(q));
   const res = SC.D.map(d => ({d, miss: drinkNeeds(d).filter(n => !have.has(n))}));
   const ready = res.filter(r => !r.miss.length), one = res.filter(r => r.miss.length === 1);
   const extra = {}; one.forEach(r => { extra[r.miss[0]] = (extra[r.miss[0]] || 0) + 1; });
@@ -327,7 +333,7 @@ R.shelf = () => {
     <h3>One ingredient short (${one.length})</h3><div class="mini">${one.slice(0, 60).map(r => `<a href="#${esc(r.d.id)}">${esc(r.d.name)} <small>needs ${esc(r.miss[0])}</small></a>`).join('')}</div></div>
   </div>`;
 };
-document.addEventListener('change', e => { const c = e.target.closest('[data-ing]'); if (!c) return; const h = new Set(P.shelf || BASICS); c.checked ? h.add(c.dataset.ing) : h.delete(c.dataset.ing); pset('shelf', [...h]); keepFocus(() => R.shelf(), '[data-ing="' + CSS.escape(c.dataset.ing) + '"]'); });
+document.addEventListener('change', e => { const c = e.target.closest('[data-ing]'); if (!c) return; const h = shelfSet(); c.checked ? h.add(c.dataset.ing) : h.delete(c.dataset.ing); pset('shelf', [...h]); keepFocus(() => R.shelf(), '[data-ing="' + CSS.escape(c.dataset.ing) + '"]'); });
 document.addEventListener('input', e => { if (e.target.id === 'shelfq') { shelfQ = e.target.value; keepFocus(() => R.shelf(), '#shelfq'); } });
 document.addEventListener('click', e => { if (e.target.id === 'shelfclear') { pset('shelf', []); R.shelf(); } if (e.target.id === 'shelfbasics') { pset('shelf', [...BASICS]); R.shelf(); } });
 const keepFocus = (fn, sel) => { const y = scrollY, a = document.activeElement, pos = a?.selectionStart; fn(); const n = document.querySelector(sel); if (n) { n.focus({preventScroll: true}); if (pos != null && n.setSelectionRange) try { n.setSelectionRange(pos, pos); } catch (e) {} } scrollTo(0, y); };
@@ -431,7 +437,7 @@ R.team = () => {
     return {id, name: names[id] || s.name || 'Team member', mast, avg, weak, steps, at: s.at, signed: signoffs[id]};
   }).sort((a, b) => b.mast - a.mast);
   const teamWeak = md.map(d => { const v = ids.map(id => scores[id].hist?.[d.id]).filter(Boolean); return {d, n: v.length, avg: v.length ? v.reduce((a, x) => a + x.last, 0) / v.length : null}; }).filter(x => x.n).sort((a, b) => a.avg - b.avg).slice(0, 6);
-  host('team').innerHTML = head('Staff progress', `How your staff are doing on the ${esc(menuLabel()).toLowerCase()} (${md.length} drinks). Scores update as they train.`, `<p class="muted">${esc(status.shared)}</p>`) + `<div class="wrap pad">
+  host('team').innerHTML = head('Staff progress', `How your staff are doing on the ${esc(menuLabel()).toLowerCase()} (${md.length} drink${md.length === 1 ? '' : 's'}). Scores update as they train.`, `<p class="muted">${esc(status.shared)}</p>`) + `<div class="wrap pad">
    <div class="stats"><div><b>${rows.length}</b><span>staff training</span></div><div><b>${rows.filter(r => r.signed).length}</b><span>signed off</span></div><div><b>${rows.length ? Math.round(rows.reduce((a, r) => a + r.mast, 0) / rows.length) : 0}/${md.length}</b><span>drinks mastered on average</span></div></div>
    ${rows.length ? `<table class="stack"><thead><tr><th>Name</th><th>Mastered</th><th>Last scores</th><th>Training</th><th>Needs work</th><th>Sign-off</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="muted">${r.at ? 'Active ' + new Date(r.at).toLocaleDateString('en-GB') : ''}</small></td><td>${r.mast}/${md.length}</td><td>${r.avg}%</td><td>${r.steps}/6 steps</td><td>${r.weak.map(d => `<a href="#${esc(d.id)}">${esc(d.name)}</a>`).join(', ') || '<span class="muted">Nothing flagged</span>'}</td><td>${r.signed ? `Signed off ${new Date(r.signed.at).toLocaleDateString('en-GB')} <button type="button" class="link" data-unsign="${esc(r.id)}">Undo</button>` : `<button type="button" class="btn sm" data-sign="${esc(r.id)}">Sign off</button>`}</td></tr>`).join('')}</tbody></table>`
     : `<div class="panel"><h3>No scores yet</h3><p>Quiz scores land here as your staff train. Switch on team sync, then send them your invite link so their phones can share scores.</p><a class="btn" href="#settings">Set up team sync</a></div>`}
@@ -448,12 +454,12 @@ let vediting = null, menuQ = '';
 R.menu = () => {
   if (!isManager()) return host('menu').innerHTML = gateMsg();
   if (vediting && document.activeElement?.closest?.('#vsform')) return; // a save elsewhere must not wipe a spec being typed
-  const on = new Set(S.menuIds), q = menuQ.toLowerCase();
+  const on = new Set(S.menuIds), q = SC.fold(menuQ);
   const pool = SC.D.filter(d => d.src !== 'mine' && (!q || d.text.includes(q))).sort((a, b) => (on.has(b.id) - on.has(a.id)) || (a.src === 'venue' ? -1 : 0) - (b.src === 'venue' ? -1 : 0) || a.name.localeCompare(b.name));
   host('menu').innerHTML = head('Build the menu', 'Tick the drinks you serve, or add your own. Staff see changes straight away.') + `<div class="wrap pad">${datalists()}
    ${vediting ? formHTML(vediting, 'vs') : ''}
    <div class="panel"><div class="f2"><label>Venue name<input id="st-venue" value="${esc(S.venue)}" placeholder="Shown on training certificates"></label><label>Menu name<input id="st-menuName" value="${esc(S.menuName)}" placeholder="Winter menu"></label></div>
-    <p><b>${on.size}</b> drinks on the menu. ${on.size ? '' : 'With none picked, staff train on the whole house menu.'} ${on.size ? '<button type="button" class="link" id="menuclear">Clear the menu</button>' : ''}</p>
+    <p><b>${on.size}</b> drink${on.size === 1 ? '' : 's'} on the menu. ${on.size ? '' : 'With none picked, staff train on the whole house menu.'} ${on.size ? '<button type="button" class="link" id="menuclear">Clear the menu</button>' : ''}</p>
     <div class="actions"><a class="btn" href="#menu-new">Add a venue spec</a></div></div>
    <div class="search"><input id="menuq" type="search" placeholder="Search drinks to add" value="${esc(menuQ)}" aria-label="Search drinks"></div>
    <div class="ticks wide">${pool.slice(0, 250).map(d => `<label class="tick"><input type="checkbox" data-menu="${esc(d.id)}" ${on.has(d.id) ? 'checked' : ''}> <span>${esc(d.name)} <small>${esc(SC.secLabel(d) || '')}</small></span>${d.src === 'venue' ? ` <a href="#menu-${esc(d.id)}">Edit</a>` : ''}</label>`).join('')}</div>
@@ -482,7 +488,7 @@ R.costing = () => {
    <div class="bp-seg two" role="tablist" aria-label="Costing"><button type="button" role="tab" data-costtab="bottles" aria-selected="${costTab === 'bottles'}">Bottle prices<small>${priced} of ${keys.length} priced</small></button><button type="button" role="tab" data-costtab="drinks" aria-selected="${costTab === 'drinks'}">Drink prices<small>${rows.filter(r => r.sell).length} of ${rows.length} set</small></button></div>
    ${costTab === 'bottles' ? `${window.SCX.costingExtra?.() || ''}
    <div class="search"><input id="costq" type="search" placeholder="Find an ingredient" value="${esc(costQ)}" aria-label="Find an ingredient"></div>
-   <table class="stack cpt"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || need[k].toLowerCase().includes(costQ.toLowerCase())).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : '–'}</td></tr>`; }).join('')}</tbody></table>` : `<table class="stack cpt"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${r.cost ? money(r.cost) : '–'}</td><td>${r.cost ? money(Math.ceil(r.sug * 4) / 4) : '–'}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '–' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>`}
+   <table class="stack cpt"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || SC.fold(need[k]).includes(SC.fold(costQ))).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : '–'}</td></tr>`; }).join('')}</tbody></table>` : `<table class="stack cpt"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${r.cost ? money(r.cost) : '–'}</td><td>${r.cost ? money(Math.ceil(r.sug * 4) / 4) : '–'}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '–' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>`}
   </div>`;
 };
 document.addEventListener('change', e => {
