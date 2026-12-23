@@ -98,7 +98,7 @@ const PAGES = {
   quiz: ['Spec quiz', 'Ingredients, glass, ice and method', 'target', 'test flashcards'],
   practice: ['Speed rounds', '60 seconds, or a rail of tickets', 'clock', 'practice timed ticket rush'],
   rush: ['Rush hour', 'Tickets keep coming, like a Friday', 'ticket', 'game'],
-  freepour: ['Free pour lessons', 'Count to the beat, no jigger', 'music', 'spotify playlist'],
+  freepour: ['Free pour lessons', 'Count to the beat, no jigger', 'music', 'spotify playlist cocktail bar music'],
   pours: ['Pour log', 'See how close your pours land', 'jigger', 'accuracy'],
   starter: ['Your first week', 'Five shifts, one step at a time', 'path', 'new starter onboarding'],
   training: ['Training path', 'Six steps to being signed off', 'check', 'certificate'],
