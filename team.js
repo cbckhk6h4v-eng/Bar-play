@@ -20,7 +20,7 @@ try { mode = sessionStorage.getItem('spec-mode') || 'bar'; } catch (e) {}
 const setMode = m => { mode = m; try { sessionStorage.setItem('spec-mode', m); } catch (e) {} };
 
 /* ---------- state ---------- */
-const S = {menuIds: [], menuName: '', venue: '', gp: 75, vat: 20, sell: {}, allergens: {}};
+const S = {specSwap: 1, menuIds: [], menuName: '', venue: '', gp: 75, vat: 20, sell: {}, allergens: {}};
 let venueDrinks = [], prices = {}, scores = {}, signoffs = {};
 const P = {book: [], shelf: null, profile: {}, event: null, prices: {}, course: {}};
 let db = null, user = null, me = null, owner = null, names = {};
@@ -51,6 +51,23 @@ const clean = (d, src) => ({
   optional: String(d.optional || ''), ings: (Array.isArray(d.ings) ? d.ings : []).map(i => ({n: String(i.n || ''), a: String(i.a || '')})).filter(i => i.n),
   steps: [], notes: (Array.isArray(d.notes) ? d.notes : []).map(String).filter(Boolean), prep: [], twin: [], base: d.base || ''
 });
+/* Settings saved before the spec-book specs replaced the house drinks of the same name.
+   Menu picks and prices move to the drink that stayed. Allergen ticks saved for the old
+   house recipe are dropped, because the ingredients changed; they are worked out afresh. */
+const moveSettings = x => {
+  const moved = window.DRINK_MOVED || {};
+  if (x.specSwap) return x;
+  const o = {...x, specSwap: 1, sell: {...x.sell}, allergens: {...x.allergens}};
+  o.menuIds = [...new Set((x.menuIds || []).map(id => moved[id] || id))];
+  Object.entries(moved).forEach(([from, to]) => {
+    if (o.sell[from] && !o.sell[to]) o.sell[to] = o.sell[from];
+    delete o.sell[from];
+    delete o.allergens[to];
+    if (o.allergens[from]) o.allergens[to] = o.allergens[from];
+    delete o.allergens[from];
+  });
+  return o;
+};
 const syncDrinks = () => {
   const {D, byId, prepD} = SC;
   for (let i = D.length - 1; i >= 0; i--) if (D[i].src === 'venue' || D[i].src === 'mine') { delete byId[D[i].id]; D.splice(i, 1); }
@@ -598,7 +615,7 @@ const connect = async () => {
   status.shared = window.claude.local ? 'Saved on this device only.' : 'Loading team data…';
   const to = window.claude.local ? 0 : setTimeout(() => { status.shared = 'Team data cannot be reached yet.'; rerender(); }, 10000);
   db.collection('menu').onSnapshot(s => { venueDrinks = s.docs.map(x => ({...x.data(), id: x.id})); refresh(); }, () => {});
-  db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, s.data()); refresh(); }, () => { clearTimeout(to); });
+  db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, moveSettings(s.data())); refresh(); }, () => { clearTimeout(to); });
   db.collection('signoffs').onSnapshot(s => { signoffs = {}; s.docs.forEach(x => { signoffs[x.id] = x.data(); }); rerender(); }, () => {});
   if (owner !== false) {
     db.collection('prices').onSnapshot(s => { prices = {}; s.docs.forEach(x => { prices[x.id] = x.data(); }); if (cur !== 'costing' || !document.activeElement?.closest('#v-costing')) rerender(); }, () => {});

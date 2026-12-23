@@ -7,6 +7,13 @@ Bar Play and Bar Play Manager, hosted on GitHub Pages.
 
 On iPhone, open a link in Safari, tap Share, then **Add to Home Screen**.
 
+## Drink specs (`data.js`)
+
+Where the house menu and the spec book had a drink of the same name, there is one
+entry: it keeps the house id (`h-…`) and section, and holds the spec-book spec (`page`
+is the book page). `DRINK_MOVED` maps each retired spec-book id to that entry, so old
+links, menus, prices and quiz scores still work.
+
 ## Feature tour
 
 `tour.js` walks a new user through every feature with a spotlight on each one:
