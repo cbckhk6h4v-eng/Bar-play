@@ -553,6 +553,9 @@ const PLAYLISTS = [
   ['Bartender BPM', '5JiRBdkPnfICbKlJz0dXcR'], ['Bartender Funk 90 BPM', '0jTZvfhxjIQYaQBNUsFTGc'], ['Bartender Hip Hop 90 BPM', '3AImFvnr3jCApCpEXH3D0J'],
   ['Reggae Bartender 90 BPM', '6MqxUJQB5N1xuG9VPS1AeZ'], ['Neo-Soul RnB Bartender Beat', '3nuBezbGs966cc05P3jP0w'], ['RnB Jazz Lofi Bartender Mix', '3kP0lrdeFWgf19ldf2SGac']
 ];
+// Background music for the bar, not set to a pouring tempo.
+const BAR_MUSIC = [['Cocktail bar playlist', '2JgNnrPnKwxI1cV2E9ZcyT']];
+const playlistLinks = l => `<div class="plist">${l.map(([n, id]) => `<a href="https://open.spotify.com/playlist/${id}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>Open in Spotify ›</span></a>`).join('')}</div>`;
 const LESSONS = [
   ['Grip', 'Hold the bottle by the neck, index finger resting on the base of the pourer. It gives you control and lets you cut the pour cleanly.'],
   ['Angle', 'Flip straight to upside down in one confident move. A half-tilted bottle glugs and your count goes wrong.'],
@@ -575,7 +578,9 @@ R.freepour = () => {
   const cal = P.course.pour4 || 30, perCount = cal / 4, bpm = P.course.bpm || 90;
   host('freepour').innerHTML = head('Free pour lessons', 'Learn to pour accurate measures without a jigger: a steady count, set by the beat of a 90 BPM playlist, checked against a jigger until it sticks.') + `<div class="wrap pad">
    <h3>Practice playlists</h3>
-   <div class="plist">${PLAYLISTS.map(([n, id]) => `<a href="https://open.spotify.com/playlist/${id}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>Open in Spotify ›</span></a>`).join('')}</div>
+   ${playlistLinks(PLAYLISTS)}
+   <h3>Music for the bar</h3>
+   ${playlistLinks(BAR_MUSIC)}
    <div class="split">
     <div class="panel"><h3>Count along</h3><p>No music to hand? Use the click. The loud click is count one.</p>
      <div class="fpmet"><output id="fpcount">1</output><label>BPM<input id="fp-bpm" type="number" min="40" max="200" value="${bpm}"></label></div>
