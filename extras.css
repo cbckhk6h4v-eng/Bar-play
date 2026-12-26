@@ -94,23 +94,38 @@
 .gd-card b{font-size:17px}
 .gd-card small{color:var(--mute);line-height:1.35}
 .gd-card i{font-style:normal;color:var(--red);font-weight:700;margin-top:auto}
-.gd-thumb{display:block;background:var(--soft);border-radius:12px;margin-bottom:6px}
-.gd-svg{display:block;width:100%;height:auto}
+.gd-thumb{display:block;overflow:hidden;background:var(--soft);border-radius:12px;margin-bottom:6px}
+.gd-svg{display:block;width:100%;height:auto;aspect-ratio:5/4}
 .gd-player{max-width:560px}
-.gd-stage{background:linear-gradient(var(--soft),color-mix(in srgb,var(--bp-ice) 30%,var(--soft)));border-radius:20px;border:1px solid var(--line);padding:8px}
-.gd-n{margin:12px 0 0;color:var(--mute);font-weight:600;font-size:14px}
+.gd-swipe{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gd-stage{position:relative;overflow:hidden;height:clamp(170px,calc(100svh - 440px),300px);background:linear-gradient(var(--soft),color-mix(in srgb,var(--bp-ice) 30%,var(--soft)));border-radius:20px;border:1px solid var(--line)}
+.gd-stage.art{background:#1d0f13;border:0}
+.gd-pic{position:absolute;inset:0;padding:6px}
+.gd-stage.art .gd-pic{padding:0}
+.gd-pic .gd-svg{height:100%;aspect-ratio:auto}
+.gd-pic.in{animation:gd-in .24s ease-out}
+.gd-pic:has(+.gd-pic.in){opacity:0;transition:opacity .24s}
+@keyframes gd-in{from{opacity:0}}
+.gd-pos{display:flex;align-items:center;justify-content:space-between;margin-top:8px;min-height:32px}
+.gd-n{margin:0;color:var(--mute);font-weight:600;font-size:14px}
+.gd-txt{display:grid}
+.gd-txt>div{grid-area:1/1;visibility:hidden;opacity:0}
+.gd-txt>div.on{visibility:visible;opacity:1;transition:opacity .24s}
 .gd-player h3{margin:2px 0 4px;font-size:22px}
-.gd-d{margin:0 0 14px;font-size:17px}
-.gd-ctl{display:flex;gap:8px;flex-wrap:wrap}
-.gd-ctl .btn{flex:1;min-width:96px}
-.gd-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
-.gd-dots button{width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center}
-.gd-dots button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--line)}
-.gd-dots button[aria-current=true]::before{background:var(--red);width:22px;border-radius:6px}
+.gd-d{margin:0 0 10px;font-size:17px;line-height:1.4}
+.gd-say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.gd-ctl{display:flex;gap:8px;position:sticky;bottom:calc(var(--bp-tabh) + env(safe-area-inset-bottom,0px));background:var(--bg);padding:6px 0 8px;z-index:1}
+.gd-ctl .btn{flex:1;min-width:0;white-space:nowrap}
+.gd-dots{display:flex;margin-left:-5px}
+.gd-dots button{width:32px;height:32px;border:0;background:none;padding:0;display:grid;place-items:center}
+.gd-dots button::before{content:"";width:10px;height:10px;border-radius:6px;background:var(--line);transition:width .2s}
+.gd-dots button[aria-current=true]::before{background:var(--red);width:22px}
+@media(max-width:699px){#v-guides:has(.gd-player) .hero p{display:none}}
 .gd-tag{font:700 13px Inter,system-ui,sans-serif;fill:var(--red);text-transform:uppercase;letter-spacing:1px}
 .gd-for{margin-top:18px}
 .gd-links{display:flex;gap:10px;flex-wrap:wrap}
 .gd-links a{display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-decoration:none;color:inherit;font-weight:700;font-size:14px;text-align:center}
+.gd-links .gd-svg{border-radius:9px}
 .gd-links .gd-svg *{animation:none!important}
 .gd-tlink{margin-top:10px}
 
@@ -122,9 +137,13 @@
 @keyframes g-stir{0%{transform:translateX(-16px)}25%{transform:translateX(0) scaleX(.6)}50%{transform:translateX(16px)}75%{transform:translateX(0) scaleX(1.3)}100%{transform:translateX(-16px)}}
 .g-churn{transform-origin:50% 50%;animation:g-churn 1.4s ease-in-out infinite}
 @keyframes g-churn{0%{transform:translateY(14px) scaleX(1)}25%{transform:translateY(7px) scaleX(-1)}50%{transform:translateY(0) scaleX(1)}75%{transform:translateY(-7px) scaleX(-1)}100%{transform:translateY(14px) scaleX(1)}}
-.g-tilt{transform-origin:100% 100%;animation:g-tilt 3s ease-in-out infinite}
-@keyframes g-tilt{0%,8%{transform:rotate(0)}25%,80%{transform:rotate(52deg)}95%,100%{transform:rotate(0)}}
-.g-stream{stroke-dasharray:120;stroke-dashoffset:120;animation:g-stream 3s ease-in-out infinite}
+/* Resting styles below are the pose shown in thumbnails and with reduced motion. */
+.g-jig{transform-origin:50% 50%;transform:rotate(75deg);animation:g-jig 3s ease-in-out infinite}
+@keyframes g-jig{0%,8%{transform:translate(-14px,4px)}25%,78%{transform:rotate(75deg)}95%,100%{transform:translate(-14px,4px)}}
+.g-pour{--to:translate(58px,-22px) rotate(100deg);transform-origin:50% 0;transform:var(--to);animation:g-pour 3s ease-in-out infinite}
+.g-pour-shot{--to:translate(50px,-12px) rotate(100deg)}
+@keyframes g-pour{0%,6%{transform:none}25%,78%{transform:var(--to)}97%,100%{transform:none}}
+.g-stream{stroke-dasharray:120;animation:g-stream 3s ease-in-out infinite}
 @keyframes g-stream{0%,22%{stroke-dashoffset:120;opacity:1}38%,74%{stroke-dashoffset:0;opacity:1}86%,100%{stroke-dashoffset:-120;opacity:0}}
 .g-fill{transform-origin:50% 100%;animation:g-fill 3s ease-out infinite}
 @keyframes g-fill{0%,25%{transform:scaleY(.05)}80%,100%{transform:scaleY(1)}}
@@ -151,7 +170,7 @@
 .g-l2{animation:g-layer 3s ease-out infinite}
 .g-l3{animation:g-layer 3s ease-out 1.2s infinite both}
 @keyframes g-layer{0%,30%{opacity:0}55%,100%{opacity:1}}
-.gd-player.paused .gd-svg *{animation-play-state:paused}
+.gd-player.paused .gd-pic *{animation-play-state:paused}
 .gd-thumb .gd-svg *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.gd-svg *{animation:none!important}}
 

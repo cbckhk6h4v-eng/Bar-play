@@ -29,6 +29,7 @@ const CORE = [
   'courses-data.js',
   'courses.js',
   'tonight.js',
+  'guide-shake.js',
   'guides.js',
   'setup.js',
   'extras.css',
