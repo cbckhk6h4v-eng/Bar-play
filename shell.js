@@ -71,8 +71,8 @@ const MARK = `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" ar
 const SECTIONS = {
   bar: [
     {id: 'home', label: 'Home', icon: 'home', groups: [['', ['home']]]},
-    {id: 'specs', label: 'Specs', icon: 'glass', groups: [['', ['tonight', 'drinks']], ['How to make them', ['guides', 'techniques']], ['More drinks', ['zero', 'mybook', 'shelf']]]},
-    {id: 'practice', label: 'Practice', icon: 'target', groups: [['', ['drill', 'quiz']], ['Against the clock', ['practice', 'rush']], ['Free pouring', ['freepour', 'pours']], ['Learn the job', ['starter', 'training', 'service', 'courses']]]},
+    {id: 'specs', label: 'Specs', icon: 'glass', groups: [['', ['tonight', 'drinks']], ['How to make them', ['techniques']], ['More drinks', ['zero', 'mybook', 'shelf']]]},
+    {id: 'practice', label: 'Practice', icon: 'target', groups: [['', ['drill', 'quiz']], ['Against the clock', ['practice', 'rush']], ['Free pouring', ['freepour', 'pours']], ['Learn the job', ['training', 'service', 'courses']]]},
     {id: 'shift', label: 'Shift', icon: 'clip', groups: [['', ['shiftmode', 'checklists']], ['Before doors', ['shift', 'news', 'calls']]]},
     {id: 'more', label: 'More', icon: 'dots', groups: [['', ['profile', 'events']], ['App', ['*', 'report', 'settings']]]}
   ],
@@ -81,27 +81,26 @@ const SECTIONS = {
     {id: 'team', label: 'Team', icon: 'team', groups: [['', ['team', 'notices']], ['Training', ['starters', 'reports', 'courses-team']], ['From your staff', ['feedback']]]},
     {id: 'menu', label: 'Menu', icon: 'menu', groups: [['', ['menu', 'tonight']], ['Prices and margins', ['costing', 'gp']], ['Drinks', ['drinks', 'zero', 'allergens']]]},
     {id: 'shift', label: 'Shift', icon: 'clip', groups: [['', ['shiftmode', 'checklists']], ['Before doors', ['shift', 'calls']], ['Stock and prep', ['stock', 'prep']]]},
-    {id: 'more', label: 'More', icon: 'dots', groups: [['', ['guides', 'freepour']], ['App', ['*', 'report', 'settings']]]}
+    {id: 'more', label: 'More', icon: 'dots', groups: [['', ['techniques', 'freepour']], ['App', ['*', 'report', 'settings']]]}
   ]
 };
 for (const m of Object.values(SECTIONS)) for (const s of m) s.tabs = s.groups.flatMap(g => g[1]);
 // Every page: [name, what it is for, icon, extra words for search]. A page with no entry uses its tab's own name.
 const PAGES = {
   tonight: ["Tonight's menu", "What's on, prices and what's 86'd", 'menu', '86 out of stock specials'],
-  drinks: ['All drinks', 'Every spec, with photos', 'glass', 'cocktails recipes spec book classics'],
-  guides: ['Animated guides', 'Shake, stir, layer, step by step', 'play', 'technique muddle strain garnish how to'],
-  techniques: ['Techniques', 'What good looks like, with videos', 'shaker', 'shake stir build muddle blend'],
+  drinks: ['All drinks', 'Every spec, with photos', 'glass', 'cocktails recipes spec book classics allergens allergies abv units'],
+  techniques: ['Techniques', 'Animated steps and what good looks like', 'play', 'guides shake stir build muddle blend layer strain garnish how to'],
   zero: ['Alcohol-free', 'Proper drinks for guests not drinking', 'leaf', 'mocktails non alcoholic zero'],
   mybook: ['My specs', 'Your own recipes and tweaks', 'book', 'recipe book'],
   shelf: ['What can I make?', 'Tick your bottles, see your drinks', 'bottle', 'shelf ingredients'],
   drill: ['Daily drill', 'Five minutes to keep the menu fresh', 'flame', 'streak revise'],
   quiz: ['Spec quiz', 'Ingredients, glass, ice and method', 'target', 'test flashcards'],
-  practice: ['Speed rounds', '60 seconds, or a rail of tickets', 'clock', 'practice timed ticket rush'],
-  rush: ['Rush hour', 'Tickets keep coming, like a Friday', 'ticket', 'game'],
+  practice: ['Speed round', 'As many as you can in 60 seconds', 'clock', 'practice timed'],
+  rush: ['Rush hour', 'Tickets keep coming, like a Friday', 'ticket', 'game ticket rush'],
   freepour: ['Free pour lessons', 'Count to the beat, no jigger', 'music', 'spotify playlist cocktail bar music'],
   pours: ['Pour log', 'See how close your pours land', 'jigger', 'accuracy'],
-  starter: ['Your first week', 'Five shifts, one step at a time', 'path', 'new starter onboarding'],
-  training: ['Training path', 'Six steps to being signed off', 'check', 'certificate'],
+  starter: ['Your first week', 'Five shifts, one step at a time', 'path', ''],
+  training: ['Training path', 'Your first week, then signed off', 'path', 'certificate first week new starter onboarding'],
   service: ['Service skills', 'Upselling, recommending, complaints', 'chat', 'guests customers'],
   courses: ['Courses', 'Personal licence, City & Guilds, Spirits', 'cap', 'aplh exam mock qualification'],
   shiftmode: ['Shift mode', 'Big buttons for service', 'bolt', 'batch syrup wet hands'],
@@ -129,7 +128,11 @@ const PAGES = {
 const page = k => PAGES[k] || [linkFor(k)?.textContent || k, '', 'dots'];
 // Views reached from inside another tab, given a tab of their own here when they exist.
 const EXTRA = {bar: [['rush', 'Rush hour'], ['pours', 'Pour log']], manager: []};
-const ALIAS = {drink: 'drinks'};
+const ALIAS = {drink: 'drinks', guides: 'techniques', starter: 'training'};
+// Pages reached from another page, so they get no tab or search result of their own.
+const INSIDE = ['starter', 'pickmenu'];
+const OTHER = {bar: 'Home', manager: 'Home', guides: 'Techniques', starter: 'Your first week', pickmenu: 'Pick your menu', tour: 'Home'};
+const PREFIX = [['guide-', 'Guide'], ['tech-', 'Techniques'], ['quiz', 'Spec quiz'], ['menu', 'Build the menu'], ['mybook', 'My specs'], ['tweak-', 'My specs'], ['course', 'Courses']];
 const mode = () => root.dataset.mode === 'manager' ? 'manager' : 'bar';
 const secOf = (m, k) => { const S = SECTIONS[m]; return S.find(s => s.tabs.includes(k)) || S.find(s => s.tabs.includes('*')); };
 const rank = (s, k) => { const i = s.tabs.indexOf(k); return i < 0 ? s.tabs.indexOf('*') : i; };
@@ -223,8 +226,8 @@ X.route = h => {
 };
 const nameOf = h => {
   const d = SC.byId[h]; if (d) return d.name;
-  if (h.startsWith('s-')) return SECTIONS[mode()].find(s => hub(s) === h)?.label || 'Back';
-  return h === 'home' ? 'Home' : h.startsWith('guide-') ? 'Guide' : h.startsWith('tech-') ? 'Techniques' : PAGES[h]?.[0] || 'Back';
+  if (h.startsWith('s-')) return SECTIONS[mode()].find(s => hub(s) === h)?.label || 'Home';
+  return h === 'home' ? 'Home' : PAGES[h]?.[0] || OTHER[h] || PREFIX.find(([p]) => h.startsWith(p))?.[1] || 'Home';
 };
 // Works out where Back goes and whether this visit is a step back.
 const follow = v => {
@@ -251,6 +254,7 @@ X.nav = v => {
   const m = mode(), nav = $('header nav');
   for (const [k, l] of EXTRA[m]) if (document.getElementById('v-' + k) && !linkFor(k)) { const a = document.createElement('a'); a.href = '#' + k; a.dataset.v = k; a.textContent = l; nav.appendChild(a); }
   if (!linkFor('settings')) { const a = document.createElement('a'); a.href = '#settings'; a.dataset.v = 'settings'; nav.appendChild(a); }
+  INSIDE.forEach(k => linkFor(k)?.remove());
   const shown = ALIAS[v] || v;
   here = hubOpen || secOf(m, shown);
   const links = [...nav.querySelectorAll('a')];

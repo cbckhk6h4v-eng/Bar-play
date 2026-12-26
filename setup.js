@@ -21,7 +21,9 @@ const toast = msg => { const t = $('#toast'); if (!t) return; t.textContent = ms
 const when = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 const CFG = window.SPEC_SYNC || {};
 const SYNC_KEY = 'bp-sync-config';
-const APP_VERSION = '2026.12.21';
+// The version is the saved copy the phone is really running (VERSION in sw.js), so it can't fall behind.
+let version = '';
+window.caches?.keys().then(ks => { const n = ks.map(k => +(/^spec-v(\d+)/.exec(k) || [])[1]).filter(Boolean); if (n.length) { version = ' Version ' + Math.max(...n) + '.'; redrawSettings(); } }).catch(() => {});
 
 /* =================================================================
    Install
@@ -41,7 +43,7 @@ const installPanel = () => {
   else if (ios()) how = `<p>Put ${esc(name)} on your Home Screen: it opens full screen with its own icon and works with no signal.</p><ol class="su-steps"><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> <span aria-hidden="true">⎙</span> at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`;
   else how = `<p>Use your browser's menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>`;
   return `<div class="panel" id="su-install"><h3>Install the app</h3>${how}
-   <p class="muted">${offlineReady() ? 'Offline copy saved on this phone: specs, photos and guides open behind the bar with no signal.' : 'The offline copy saves the first time the app loads with a signal. Open it once more to finish.'} Version ${APP_VERSION}.</p></div>`;
+   <p class="muted">${offlineReady() ? 'Offline copy saved on this phone: specs, photos and guides open behind the bar with no signal.' : 'The offline copy saves the first time the app loads with a signal. Open it once more to finish.'}${version}</p></div>`;
 };
 
 /* =================================================================

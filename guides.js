@@ -1,6 +1,6 @@
 /* Technique guides: drawn, animated step-by-step guides for each technique
    (shaking, stirring, building, layering, muddling and garnishing), until real
-   video clips are filmed. #guides lists them, #guide-<id> plays one.
+   video clips are filmed. They head the Techniques page (#techniques), #guide-<id> plays one.
    Linked from each technique card, each drink page and shift mode.
    All drawings are SVG, animated with CSS in extras.css (held still when the phone
    asks for reduced motion). A guide with an entry in window.BPArt (guide-shake.js)
@@ -124,8 +124,10 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ART = window.BPArt || {};
 // The picture for step i: hand-built artwork where a guide has it, otherwise the line drawing.
 const still = (g, i) => ART[g.id] ? ART[g.id].still(i, g.steps[i].t) : scene(g.steps[i].k, g.steps[i].t, ...g.steps[i].a);
+// The guides sit at the top of the Techniques page.
 const drawList = () => {
-  host.innerHTML = head('Animated guides', 'Drawn, step-by-step guides for each technique behind the bar. Tap one to play it.') + `<div class="wrap pad"><div class="gd-grid">${GUIDES.map(g => `<a class="gd-card" href="#guide-${g.id}"><span class="gd-thumb">${still(g, Math.min(g.steps.length - 1, 3))}</span><b>${esc(g.t)}</b><small>${esc(g.blurb)}</small><i>${g.steps.length} step${g.steps.length > 1 ? 's' : ''} ›</i></a>`).join('')}</div></div>`;
+  const box = $('#tguides'); if (!box || box.children.length) return;
+  box.innerHTML = `<div class="gd-grid">${GUIDES.map(g => `<a class="gd-card" href="#guide-${g.id}"><span class="gd-thumb">${still(g, Math.min(g.steps.length - 1, 3))}</span><b>${esc(g.t)}</b><small>${esc(g.blurb)}</small><i>${g.steps.length} step${g.steps.length > 1 ? 's' : ''} ›</i></a>`).join('')}</div>`;
 };
 /* The player. auto: steps change by themselves. frozen: the drawing is held still.
    Tapping a step, Next, Back or swiping stops auto but the drawing keeps moving. */
@@ -188,7 +190,7 @@ const drawGuide = () => {
    <div class="gd-txt">${g.steps.map(s => `<div><h3>${esc(s.t)}</h3><p class="gd-d">${esc(s.d)}</p></div>`).join('')}</div></div>
    <p class="gd-say" aria-live="polite"></p>
    <div class="gd-ctl"><button type="button" class="btn alt" data-gd="prev">‹ Back</button>${reduced() ? '' : '<button type="button" class="btn alt" data-gd="play"></button>'}<button type="button" class="btn" data-gd="next"></button></div></div>
-   <p class="muted"><a href="#guides">All guides</a>${g.tech[0] ? ` · <a href="#tech-${g.tech[0]}">Technique notes and video</a>` : ''}</p></div>`;
+   <p class="muted"><a href="#techniques">All techniques</a>${g.tech[0] ? ` · <a href="#tech-${g.tech[0]}">Notes and common mistakes</a>` : ''}</p></div>`;
   drawStep(true);
 };
 const byHand = i => { P.auto = false; P.frozen = false; go(i); };
@@ -197,7 +199,7 @@ host.addEventListener('click', e => {
   const n = P.g.steps.length;
   if (b.dataset.gdgo) byHand(+b.dataset.gdgo);
   else if (b.dataset.gd === 'prev') byHand(Math.max(0, P.i - 1));
-  else if (b.dataset.gd === 'next') { if (P.i >= n - 1) location.hash = 'guides'; else byHand(P.i + 1); }
+  else if (b.dataset.gd === 'next') { if (P.i >= n - 1) location.hash = 'techniques'; else byHand(P.i + 1); }
   else { P.frozen = P.auto; P.auto = !P.auto; controls(); run(); }
 });
 // Swipe left or right on the picture or the words to change step.
@@ -212,10 +214,10 @@ host.addEventListener('pointerup', e => {
   if (i >= 0 && i < P.g.steps.length) byHand(i);
 });
 
-const orig = {route: X.route, nav: X.nav, drinkInfo: X.drinkInfo};
+const orig = {route: X.route, nav: X.nav, drinkMore: X.drinkMore};
 X.views = [...(X.views || []), 'guides'];
 X.route = h => {
-  if (h === 'guides') { stop(); P.g = null; drawList(); return 'guides'; }
+  if (h === 'guides' || h === 'techniques' || h.startsWith('tech-')) { stop(); P.g = null; drawList(); orig.route(h); return 'techniques'; }
   if (h && h.startsWith('guide-') && byId[h.slice(6)]) { const g = byId[h.slice(6)]; stop(); if (P.g !== g) P = {g, i: 0, auto: true, frozen: false}; drawGuide(); return 'guides'; }
   stop();
   return orig.route(h);
@@ -223,22 +225,20 @@ X.route = h => {
 X.nav = v => {
   orig.nav(v);
   const nav = $('header nav');
-  if (!nav.querySelector('a[data-v="guides"]')) {
-    const a = document.createElement('a'); a.href = '#guides'; a.dataset.v = 'guides'; a.textContent = 'Guides';
-    const r = nav.querySelector('a[data-v="techniques"]'); r ? r.after(a) : nav.appendChild(a);
-  }
-  if (v === 'guides') nav.querySelector('a[data-v="guides"]').setAttribute('aria-current', 'page');
+  let a = nav.querySelector('a[data-v="techniques"]');
+  if (!a) { a = document.createElement('a'); a.href = '#techniques'; a.dataset.v = 'techniques'; a.textContent = 'Techniques'; nav.appendChild(a); }
+  if (v === 'guides') a.setAttribute('aria-current', 'page');
 };
-X.drinkInfo = d => {
-  let s = orig.drinkInfo ? orig.drinkInfo(d) : '';
+X.drinkMore = d => {
+  let s = orig.drinkMore ? orig.drinkMore(d) : '';
   const g = forDrink(d);
-  if (g.length) s += `<div class="gd-for"><h3>How to make it</h3><div class="gd-links">${g.map(x => `<a href="#guide-${x.id}">${still(x, 0)}<span>${esc(x.t)}</span></a>`).join('')}</div></div>`;
+  if (g.length) s = `<div class="gd-for"><h3>How to make it</h3><div class="gd-links">${g.map(x => `<a href="#guide-${x.id}">${still(x, 0)}<span>${esc(x.t)}</span></a>`).join('')}</div></div>` + s;
   return s;
 };
 // A "Watch the guide" link on each technique card.
 const tv = $('#v-techniques');
 if (tv) {
-  const fix = () => tv.querySelectorAll('article.tcard[id^="tech-"]').forEach(a => {
+  const fix = () => tv.querySelectorAll('details.tcard[id^="tech-"]').forEach(a => {
     if (a.querySelector('.gd-tlink')) return;
     const k = a.id.slice(5), g = GUIDES.find(x => x.tech.includes(k)); if (!g) return;
     (a.querySelector('.in') || a).insertAdjacentHTML('beforeend', `<a class="gd-tlink btn alt" href="#guide-${g.id}">Watch the step-by-step guide</a>`);

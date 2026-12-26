@@ -12,7 +12,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const mode = () => document.documentElement.dataset.mode || 'bar';
 const pad2 = n => String(n).padStart(2, '0');
-const dayKey = (t = new Date()) => `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+// A shift runs past midnight, so the day (and the streak) rolls over at 5am, like the checklists.
+const dayKey = (t = new Date(Date.now() - 5 * 36e5)) => `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
 const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const when = t => new Date(t).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
 let SC = null;
@@ -83,18 +84,23 @@ const watchFor = (view, sel, add) => {
   new MutationObserver(fix).observe(s, {childList: true});
   fix();
 };
-X.drinkInfo = d => {
-  let s = orig.drinkInfo ? orig.drinkInfo(d) : '';
+// Above the spec: what staff need to know before they make it.
+X.drinkTop = d => {
+  let s = '';
   const sh = shift(), hit = window.BPIng.outFor(d, sh.out), out = hit && (hit.drink || hit.ing);
   const outText = hit?.drink ? "86'd this shift" : hit ? `Out of ${hit.ing.item}${hit.garnish ? ' for the garnish' : hit.prep ? ' for the prep' : ''}` : '';
   const sp = sh.specials.find(o => o.drink === d.id);
   if (out || sp) s += `<p class="cx-flags">${out ? `<a class="cx-flag out" href="#shift">${esc(outText)}${out.note ? ': ' + esc(out.note) : ''}</a>` : ''}${sp ? `<a class="cx-flag sp" href="#shift">Special this week${sp.note ? ': ' + esc(sp.note) : ''}</a>` : ''}</p>`;
-  s += `<div class="cx-dvid"><h3>Video</h3>${slotHTML('drink:' + d.id, d.name)}</div>`;
-  setTimeout(hydrateSlots, 0);
   return s;
 };
+// Below everything: a clip, when there is one. Managers can add one here.
+X.drinkMore = d => {
+  if (!videos()['drink:' + d.id] && mode() !== 'manager') return '';
+  setTimeout(hydrateSlots, 0);
+  return `<div class="cx-dvid"><h3>Video</h3>${slotHTML('drink:' + d.id, d.name)}</div>`;
+};
 CS.onChange(key => {
-  if (key === 'videos' || key === '*') refreshSlots();
+  if (key === 'videos' || key === '*') { refreshSlots(); decorateTechniques(); }
   if (key === 'drill' || key === '*') { const dl = $('header nav a[data-v="drill"]'); if (dl) dl.classList.toggle('cx-due', !drillDoneToday()); }
   rerender();
 });
@@ -179,9 +185,10 @@ document.addEventListener('change', async e => {
 const decorateTechniques = () => {
   document.querySelectorAll('#tlist .tcard').forEach(card => {
     const k = card.id.replace(/^tech-/, ''), t = SC.TECH[k]; if (!t || card.querySelector('.cx-vslot')) return;
+    if (mode() !== 'manager' && !videos()['tech:' + k]) return; // staff only see a clip slot with a clip in it
     card.querySelector('.in .watch')?.insertAdjacentHTML('beforebegin', slotHTML('tech:' + k, t.t));
   });
-  const sigs = SC.D.filter(d => d.sec === 'Signature');
+  const sigs = SC.D.filter(d => d.sec === 'Signature' && (mode() === 'manager' || videos()['drink:' + d.id]));
   if (sigs.length && !$('#cx-sigvids')) {
     $('#tlist').insertAdjacentHTML('afterend', `<div id="cx-sigvids"><h2>Signature serves</h2><p class="muted">One clip for each house signature, so everyone serves it the same way: the build, the garnish and how it goes down on the table.</p><div class="cx-vgrid">${sigs.map(d => `<article class="panel"><h3><a href="#${esc(d.id)}">${esc(d.name)}</a></h3>${slotHTML('drink:' + d.id, d.name + ' serve')}</article>`).join('')}</div></div>`);
   }
@@ -279,6 +286,7 @@ VR.drill = () => {
      <label>Remind me at<input id="cx-remind" type="time" value="${esc(st.remind || '17:00')}"></label>
      <div class="actions"><button class="btn alt" type="button" data-dr="ics">Add to my calendar</button></div></article>
    </div>
+   ${window.BPMenuPick?.needed() ? `<p class="cx-hint">No menu picked yet, so the drill covers all ${menuDrinks().length} house drinks. <a href="#pickmenu">Pick your venue's menu</a> to learn those first.</p>` : ''}
    <p class="muted">Want more? Try <a href="#rush">Rush hour</a>, the <a href="#practice">speed round</a> or your <a href="#pours">pour log</a>.</p>
   </div>`;
 };
@@ -368,11 +376,14 @@ const endRush = () => {
   const ts = RH.tickets, pts = ts.reduce((a, t) => a + (t.points || 0), 0), acc = Math.round(ts.reduce((a, t) => a + (t.score || 0), 0) / ts.length * 100), sent = ts.filter(t => t.status === 'sent').length;
   RH.result = {pts, acc, sent};
   CS.update('rush', rushData(), r => { const b = r.best[RH.lv]; if (!b || pts > b.pts) { r.best[RH.lv] = {pts, acc, sent, of: ts.length, at: Date.now()}; RH.result.record = true; } return r; });
+  // The training path asks for 80% on any level.
+  const A = X.api, best = A.P.course.rush;
+  if (!best || acc > best.acc) A.pset('course', {...A.P.course, rush: {acc, secs: Math.round((Date.now() - RH.t0) / 1000)}});
+  X.onScore?.();
   VR.rush();
 };
 VR.rush = () => {
   const r = rushData();
-  const intro = '';
   if (RH && !RH.end) {
     const now = Date.now() - RH.t0, t = RH.tickets[RH.active];
     const rail = RH.tickets.map((x, i) => x.status === 'waiting' ? '' : `<button type="button" class="cx-tk ${x.status} ${i === RH.active ? 'on' : ''}" data-rt="${i}" ${x.status !== 'open' ? 'disabled' : ''}><small>#${x.no}</small><b>${esc(x.d.name)}</b>${x.status === 'open' ? `<span class="cx-bar"><i class="cx-life" style="width:${Math.max(0, RH.L.life - (now - x.at) / 1000) / RH.L.life * 100}%"></i></span><em></em>` : `<em>${x.status === 'sent' ? 'Sent ✓' : 'Missed'}</em>`}</button>`).join('');
@@ -385,8 +396,8 @@ VR.rush = () => {
     return;
   }
   const res = RH?.end ? (() => { const x = RH.result; return `<div class="panel result"><h3>${x.pts} points</h3><p>${x.sent} of ${RH.tickets.length} tickets sent, ${x.acc}% accurate.${x.record ? ' A new best for this level.' : ''}</p><div class="tickets">${RH.tickets.map(t => `<div class="ticket"><b><a href="#${esc(t.d.id)}">#${t.no} ${esc(t.d.name)}</a></b><ul>${t.status === 'missed' ? '<li class="noc">Ran out of time</li>' : `<li class="${t.glass[t.ans.glass] === t.d.glass ? 'okc' : 'noc'}">Glass: ${esc(t.d.glass)}</li><li class="${t.ice[t.ans.ice] === (t.d.ice || 'None') ? 'okc' : 'noc'}">Ice: ${esc(t.d.ice || 'None')}</li><li class="${t.method[t.ans.method] === t.d.method ? 'okc' : 'noc'}">Method: ${esc(t.d.method)}</li><li>${esc(ingNames(t.d).join(', '))}</li><li class="muted">${Math.round(t.score * 100)}% in ${Math.round(t.took)}s, ${t.points} points</li>`}</ul></div>`).join('')}</div></div>`; })() : '';
-  host('rush').innerHTML = head('Rush hour', 'Tickets keep printing while you work, like a busy shift. For each one, call the glass, ice and method and pick the ingredients, then send it before it runs out. The faster and more accurate you are, the more you score.') + `<div class="wrap pad">${intro}${res}
-   <div class="cards2">${Object.entries(LEVELS).map(([k, L]) => { const b = r.best[k]; return `<article class="panel"><h3>${esc(L.t)}</h3><p>${esc(L.p)}.</p><p class="muted">Best: <b>${b ? `${b.pts} points, ${b.acc}%` : 'not tried yet'}</b></p><button class="btn ${k === r.level ? '' : 'alt'}" type="button" data-rx="${k}">Start ${esc(L.t.toLowerCase())}</button></article>`; }).join('')}</div></div>`;
+  host('rush').innerHTML = head('Rush hour', 'Tickets keep printing while you work, like a busy shift. For each one, call the glass, ice and method and pick the ingredients, then send it before it runs out. The faster and more accurate you are, the more you score. Get 80% right on any level to pass this step of your training.') + `<div class="wrap pad">${res}
+   <div class="cards2">${Object.entries(LEVELS).map(([k, L]) => { const b = r.best[k]; return `<article class="panel"><h3>${esc(L.t)}</h3><p>${esc(L.p)}.</p><p class="muted">Best: <b>${b ? `${b.pts} points, ${b.acc}%` : 'not tried yet'}</b></p><button class="btn ${k === r.level ? '' : 'alt'}" type="button" data-rx="${k}">Start ${esc(L.t)}</button></article>`; }).join('')}</div></div>`;
 };
 document.addEventListener('click', e => {
   const x = e.target.closest('[data-rx]'); if (x) { if (x.dataset.rx === 'quit') { stopRush(); VR.rush(); } else startRush(x.dataset.rx); return; }

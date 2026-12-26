@@ -416,7 +416,7 @@
  <h3>Join with ${mgr ? 'a manager' : 'an invite'} code</h3>
  <p>${mgr ? 'Another manager gives you a 12-character code. Managers sign in with email, so add yours and choose a password (at least 10 characters).' : 'Your manager gives you an 8-character code.'} On iPhone, add this app to your Home Screen first, then join from the Home Screen app.</p>
  <label>Invite code<input name="code" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="${esc(prefill)}"></label>
- <label>Your name<input name="name" required autocomplete="name" maxlength="40"></label>
+ <label>Your name<input name="name" required autocomplete="name" maxlength="40" value="${esc(window.SCX?.api?.myName?.() || '')}"></label>
  ${mgr ? `<label>Email<input name="email" type="email" required autocomplete="email"></label>
  <label>Password<input name="pw" type="password" required minlength="10" autocomplete="current-password"></label>` : ''}
  ${msgBox('e-join')}
@@ -434,7 +434,7 @@
 <form class="box" data-f="create">
  <p>This makes a shared space for your bar. The menu, prices and sign-offs on this phone are copied into it.</p>
  <label>Bar name<input name="venue" required maxlength="60"></label>
- <label>Your name<input name="name" required autocomplete="name" maxlength="40"></label>
+ <label>Your name<input name="name" required autocomplete="name" maxlength="40" value="${esc(window.SCX?.api?.myName?.() || '')}"></label>
  <label>Email<input name="email" type="email" required autocomplete="email"></label>
  <label>Password<input name="pw" type="password" required minlength="10" autocomplete="new-password"></label>
  <p class="muted">Use at least 10 characters, and a password you don't use anywhere else.</p>

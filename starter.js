@@ -72,7 +72,7 @@ const ALLCHECKS = CHECKS.flatMap(([, l]) => l.map(([k]) => k));
 let recs = {}, open = null, who = '', picking = false, pickQ = '', adding = false;
 const me = () => window.SpecSync?.team?.()?.id || A.me || TS.deviceId();
 const mine = () => CS.get('starter', {start: 0, ticks: {}});
-const myName = () => window.SpecSync?.team?.()?.name || A.P.profile?.name || '';
+const myName = () => A.myName();
 const joined = () => !!window.SpecSync?.joined;
 const nChecks = r => ALLCHECKS.filter(k => r?.checks?.[k]).length;
 const progress = () => {
@@ -108,6 +108,7 @@ const render = force => {
   if (!p.start) {
     h.innerHTML = A.head('Your first week', 'New behind the bar? Five shifts, one step at a time: house specs, techniques and service, then your manager signs you off.') + `<div class="wrap pad"><div class="panel">
      <h3>What you will do</h3><ol class="fl-plan">${DAYS.map(d => `<li><b>${esc(d.t)}</b><br><span class="muted">${esc(d.p)}</span></li>`).join('')}</ol>
+     ${window.BPMenuPick?.needed() ? `<p class="fl-note"><b>First, pick your venue's menu.</b> Then you learn the drinks you will really make, not all ${A.menuDrinks().length} on the house list. <a href="#pickmenu">Pick your menu</a></p>` : ''}
      <button type="button" class="btn" data-st="start">Start my first week</button></div></div>`;
     return;
   }
@@ -115,7 +116,7 @@ const render = force => {
   const cur = p.days.find(d => !d.full)?.i ?? DAYS.length, show = open === null ? cur : open;
   const edit = !joined();
   h.innerHTML = A.head('Your first week', r?.done ? 'Signed off. Nice work.' : p.done >= p.of ? 'Every task is done. Ask your manager to finish your sign-off.' : `${p.done} of ${p.of} tasks done, ${nChecks(r)} of ${ALLCHECKS.length} manager checks.`, `<div class="pbar"><i style="width:${p.done / p.of * 100}%"></i></div>`) + `<div class="wrap pad">
-   ${r?.done ? `<div class="panel">${doneHTML(r)}<p>Next: the <a href="#training">Training path</a> takes you through the rest of the menu.</p></div>` : ''}
+   ${r?.done ? `<div class="panel">${doneHTML(r)}<p>Next: the <a href="#training">Training path</a> takes you through the rest of the menu, then your certificate.</p></div>` : ''}
    ${p.days.map(d => { const next = d.specs.find(x => !d.known.includes(x)); return `<section class="panel fl-day${d.full ? ' done' : ''}">
     <button type="button" class="fl-dayh" data-stday="${d.i}" aria-expanded="${show === d.i}"><span class="fl-n">${d.full ? '✓' : d.i + 1}</span><span><b>Day ${d.i + 1}: ${esc(d.t)}</b><small>${d.done} of ${d.of} done${d.i === cur ? ' · You are here' : ''}</small></span></button>
     ${show === d.i ? `<div class="fl-dayb"><p>${esc(d.p)}</p>
@@ -151,7 +152,7 @@ const manage = force => {
   h.innerHTML = A.head('New starters', 'The first-week plan: what each starter has done, and your practical sign-off.', `<p class="muted">${esc(A.status)}</p>`) + `<div class="wrap pad">
    ${p ? `<div class="panel"><button type="button" class="link" data-stwho="">‹ All starters</button><h3>${esc(p.name)}</h3>
      <p class="muted">${p.s ? `Started ${esc(dstr(p.s.start))}. ${p.s.done} of ${p.s.of} tasks done in the app. Days finished: ${p.s.days.map((d, i) => d ? i + 1 : 0).filter(Boolean).join(', ') || 'none yet'}.` : 'No activity from their app yet. You can still tick what you see them do.'}</p>
-     <label>Your name, shown on the sign-off<input id="st-by" value="${esc(CS.get('starterBy', '') || A.P.profile?.name || '')}" autocomplete="name"></label>
+     ${myName() ? '' : '<label>Your name, shown on the sign-off<input id="st-by" autocomplete="name"></label>'}
      ${checksHTML(p.r, true, p.id)}${doneHTML(p.r, true, p.id)}
      ${p.r && !p.s ? `<p><button type="button" class="link" data-stdel="${esc(p.id)}">Remove ${esc(p.name)}</button></p>` : ''}</div>`
    : `${ps.length ? `<table class="stack"><thead><tr><th>Name</th><th>Tasks</th><th>Days finished</th><th>Your checks</th><th>Week one</th></tr></thead><tbody>${ps.map(x => `<tr><td><button type="button" class="link" data-stwho="${esc(x.id)}">${esc(x.name)}</button></td><td>${x.s ? `${x.s.done} of ${x.s.of}` : '–'}</td><td>${x.s ? `${x.s.days.filter(Boolean).length} of ${DAYS.length}` : '–'}</td><td>${nChecks(x.r)} of ${ALLCHECKS.length}</td><td>${x.r?.done ? `✓ ${esc(dstr(x.r.done.at))}` : 'In progress'}</td></tr>`).join('')}</tbody></table>`
@@ -174,9 +175,12 @@ const save = (pid, fn) => {
   TS.starters.save(pid, r).catch(e => { console.warn(e); A.flash('That did not save. Try again.'); });
 };
 const by = () => {
+  // In the manager app it is the manager's own name. On a starter's phone the manager types theirs.
+  if (A.cur === 'starters' && myName()) return myName();
   const i = A.$('#v-' + A.cur + ' #st-by'), n = (i?.value || '').trim();
   if (!n) { i?.focus(); A.flash(A.cur === 'starters' ? 'Add your name first.' : 'Add the manager\'s name first.'); return ''; }
-  CS.set('starterBy', n); return n;
+  if (A.cur === 'starters') A.setName(n); else CS.set('starterBy', n);
+  return n;
 };
 TS.starters.watch(m => { const skip = JSON.stringify(m) === JSON.stringify(recs); recs = m; if (!skip) quiet(); });
 CS.onChange(k => { if (k === 'starter' || k === '*') quiet(); });
@@ -195,7 +199,7 @@ document.addEventListener('change', e => {
     A.S.starterIds = [...s]; A.saveSettings(); redraw(`[data-stpick="${CSS.escape(t.dataset.stpick)}"]`);
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'st-q') { pickQ = e.target.value; A.keepFocus(() => manage(true), '#st-q'); } if (e.target.id === 'st-by') CS.set('starterBy', e.target.value.trim()); });
+document.addEventListener('input', e => { if (e.target.id === 'st-q') { pickQ = e.target.value; A.keepFocus(() => manage(true), '#st-q'); } if (e.target.id === 'st-by' && A.cur !== 'starters') CS.set('starterBy', e.target.value.trim()); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'st-add') return; e.preventDefault();
   const name = A.$('#st-name').value.trim(); if (!name) return;

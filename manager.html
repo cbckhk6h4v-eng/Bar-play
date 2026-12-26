@@ -95,13 +95,16 @@ nav a[aria-current=page]{background:var(--redbg);color:#fff}
 .btn.alt{background:transparent;border:1.5px solid var(--line);color:inherit}
 .btn.alt:hover{border-color:var(--ink)}
 .dbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding-block:28px 64px;border-top:1px solid var(--line)}
-.dbody h3{font-size:30px;margin-bottom:10px}
+.dbody h3,.dhead h3{font-size:30px;margin-bottom:10px}
+.dhead .actions{margin-top:16px}
+.more{text-align:center;margin:-28px 0 48px}
+.more:empty{display:none}
 table{border-collapse:collapse;width:100%}
 td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:13px;color:var(--mute);font-weight:600}
 td.num{white-space:nowrap;font-weight:700;color:var(--red);width:1%}
 .units{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:8px;vertical-align:middle}
-.units button{border:0;background:none;padding:6px 12px;min-height:36px;font:600 14px Inter,sans-serif}
+.units button{border:0;background:none;padding:6px 14px;min-width:48px;min-height:44px;font:600 14px Inter,sans-serif}
 .units button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
 ol.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -109,7 +112,7 @@ ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;
 .note{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px}
 .note b{color:var(--red)}
 .techs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.techs a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:inherit;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.techs a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 .techs a:hover{border-color:var(--ink)}
 .src{color:var(--mute);font-size:14px;margin-top:16px}
 .credits{padding-block:8px 48px;color:var(--mute);font-size:14px}
@@ -136,12 +139,17 @@ footer{border-top:1px solid var(--line)}
 #coach .nav button{flex:1}
 .x{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;min-width:48px;min-height:48px;font-size:20px}
 /* techniques */
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;padding-block:24px 56px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;padding-block:0 56px;align-items:start}
+.thead{font-size:30px;margin:28px 0 12px}
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;scroll-margin-top:80px}
-.tcard .pic{background:var(--soft);display:grid;place-items:center;height:170px;color:var(--ink)}
-.tcard .pic svg{height:150px;width:auto}
-.tcard .in{padding:14px 16px 18px}
-.tcard h3{font-size:30px}
+.tcard summary{display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;min-height:64px;cursor:pointer;list-style:none}
+.tcard summary::-webkit-details-marker{display:none}
+.tcard summary::after{content:"+";margin-left:auto;font-size:26px;color:var(--mute)}
+.tcard[open] summary::after{content:"−"}
+.tcard .pic{background:var(--soft);display:grid;place-items:center;width:56px;height:56px;border-radius:12px;color:var(--ink)}
+.tcard .pic svg{height:46px;width:auto}
+.tcard .in{padding:0 16px 18px}
+.tcard h3{font-size:24px}
 .tcard ul{padding-left:20px;margin:8px 0}
 .tcard .watch{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--red)}
 .tcard:target{outline:3px solid var(--zest)}
@@ -178,7 +186,12 @@ footer{border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:760px){
  .dhead .wrap,.dbody,.qcard,#coach .stage{grid-template-columns:minmax(0,1fr)}
- .dhead .ph{max-height:46vh;aspect-ratio:4/3}
+ .dhead .wrap{padding-block:12px 20px;gap:12px}
+ .dhead .ph{max-height:26vh;aspect-ratio:16/9}
+ .dhead .ph svg{width:auto;height:92%}
+ .dhead .credit{font-size:12px}
+ .dhead .facts{margin:8px 0 12px}
+ .dhead .facts div{padding:8px 12px}
  #coach .stage svg{max-height:26vh}
  #coach .stage .ph{max-height:30vh;aspect-ratio:1}
  .qcard svg{max-height:150px}
@@ -220,11 +233,11 @@ textarea{font:inherit;resize:vertical}
 .pin{min-width:84px;margin:0}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
 .f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:0 14px;align-items:end}
-.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
 .btn.danger{color:var(--bad)}
-.link{border:0;background:none;color:var(--red);font-weight:600;padding:4px 0;min-height:32px;text-decoration:underline}
+.link{border:0;background:none;color:var(--red);font-weight:600;padding:4px 0;min-height:44px;text-decoration:underline}
 .opts.col{flex-direction:column}
-.opt.sm{padding:6px 10px;min-height:40px;font-size:14px}
+.opt.sm{padding:6px 10px;min-height:44px;font-size:14px}
 .prtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .prtop b{font:800 44px/1 "Big Shoulders Display",sans-serif;color:var(--red)}
 h3.q{font-size:clamp(24px,4vw,34px);margin-bottom:14px}
@@ -252,10 +265,10 @@ ol.path p{margin:4px 0 10px}
 .ticks.wide{max-height:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-top:12px}
 .tick{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-weight:500;margin:0;border-bottom:1px solid var(--line)}
 .tick input{width:22px;height:22px;accent-color:var(--redbg);flex:none}
-.tick small{color:var(--mute);font-weight:400}
+.tick small{color:var(--mute);font-weight:400;font-size:13px}
 .tick a{margin-left:auto;font-size:14px}
 .mini{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
-.mini a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:inherit;font-weight:600;min-height:40px;display:inline-flex;gap:6px;align-items:center}
+.mini a{border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;color:inherit;font-weight:600;min-height:44px;display:inline-flex;gap:6px;align-items:center}
 .mini a small{color:var(--mute);font-weight:400}
 .bars{display:grid;gap:6px;margin-bottom:18px}
 .barrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.5em;gap:10px;align-items:center}
@@ -271,7 +284,7 @@ ol.path p{margin:4px 0 10px}
 .info{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:15px;color:var(--mute)}
 .info b{color:var(--ink)}
 .achips{display:flex;flex-wrap:wrap;gap:4px}
-.ach{border:1px solid var(--line);background:none;border-radius:999px;padding:2px 9px;font-size:13px;min-height:32px;color:var(--mute)}
+.ach{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 12px;font-size:14px;min-height:44px;color:var(--mute)}
 .ach[aria-pressed=true]{background:var(--redbg);border-color:var(--redbg);color:#fff}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin-bottom:24px}
 .plist a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#1db954;color:#0b2914;text-decoration:none;min-height:76px}
@@ -307,8 +320,8 @@ pre,.scroll{overflow-x:auto}
 <section id="v-drink" hidden></section>
 
 <section id="v-techniques" hidden>
- <div class="hero"><div class="wrap"><h2>Techniques</h2><p>What good looks like, the mistakes to avoid, and video demos.</p></div></div>
- <div class="wrap"><div class="tgrid" id="tlist"></div></div>
+ <div class="hero"><div class="wrap"><h2>Techniques</h2><p>Watch each one step by step, then open it for what good looks like and the mistakes to avoid.</p></div></div>
+ <div class="wrap"><div id="tguides"></div><h3 class="thead">Every technique</h3><div class="tgrid" id="tlist"></div></div>
 </section>
 
 <section id="v-quiz" hidden>
@@ -344,14 +357,15 @@ pre,.scroll{overflow-x:auto}
 <div id="coach" role="dialog" aria-modal="true" aria-label="Step-by-step coach">
  <div class="top"><b id="cname"></b><button class="x" id="cclose" type="button" aria-label="Close coach">✕</button></div>
  <div class="bar"><i id="cbar"></i></div>
- <div class="stage"><div id="cpic"></div><div><div class="num" id="cnum"></div><div class="say" id="csay"></div><div class="tip" id="ctip"></div>
-  <div class="timer" id="ctimer" hidden><output id="ct">0</output><button class="btn" id="cgo" type="button">Start timer</button></div></div></div>
+ <div class="stage"><div id="cpic"></div><div><div class="num" id="cnum"></div><div class="say" id="csay" aria-live="polite"></div><div class="tip" id="ctip"></div>
+  <div class="timer" id="ctimer" hidden><output id="ct" aria-live="off">0</output><button class="btn" id="cgo" type="button">Start timer</button></div></div></div>
  <div class="nav"><button class="btn alt" id="cprev" type="button">Back</button><button class="btn" id="cnext" type="button">Next</button></div>
 </div>
 
 <script src="config.js"></script>
 <script src="sync.js"></script>
 <script src="ingredients.js"></script>
+<script src="search.js"></script>
 <script src="team.js"></script>
 <script src="team-store.js"></script>
 <script src="manager-tools.js"></script>
@@ -364,6 +378,7 @@ pre,.scroll{overflow-x:auto}
 <script src="guide-shake.js"></script>
 <script src="guides.js"></script>
 <script src="setup.js"></script>
+<script src="start.js"></script>
 <script src="zero.js"></script>
 <script src="service-data.js"></script>
 <script src="service.js"></script>

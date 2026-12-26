@@ -177,31 +177,29 @@ const menuLabel = () => S.menuIds.length ? (S.menuName || 'Current menu') : 'Hou
 
 const R = {};
 
-/* ===== Practice: speed round and ticket rush ===== */
+/* ===== Practice: speed round (Rush hour, in coach.js, is the one with tickets) ===== */
 let PR = {kind: null};
 const prPool = () => menuDrinks();
 R.practice = () => {
   const best = P.course;
-  host('practice').innerHTML = head('Speed rounds', 'Short timed drills on the ' + esc(menuLabel()).toLowerCase() + '. Good for trial shifts and competitions.') + `<div class="wrap pad">
+  host('practice').innerHTML = head('Speed round', 'A short timed drill on the ' + esc(menuLabel()).toLowerCase() + '. Good for trial shifts and competitions.') + `<div class="wrap pad">
    <div class="cards2">
     <article class="panel"><h3>Speed round</h3><p>As many quick questions as you can answer in 60 seconds: glass, ice, method, measures.</p><p class="muted">Best: <b>${best.speed || 0}</b> right</p><button class="btn" type="button" data-pr="speed">Start speed round</button></article>
-    <article class="panel"><h3>Ticket rush</h3><p>Three tickets land at once. Call the glass, ice and method for each drink against the clock.</p><p class="muted">Best: <b>${best.rush ? best.rush.acc + '% in ' + best.rush.secs + 's' : 'not tried yet'}</b></p><button class="btn" type="button" data-pr="rush">Start ticket rush</button></article>
+    <article class="panel"><h3>Want tickets?</h3><p>Rush hour prints them like a busy shift: call the glass, ice, method and ingredients for each drink before it runs out.</p><a class="btn alt" href="#rush">Go to Rush hour</a></article>
    </div><div id="prarea"></div></div>`;
   if (PR.kind) drawPR();
 };
 const prTick = () => {
   if (!PR.kind) return;
-  const left = PR.kind === 'speed' ? Math.max(0, 60 - Math.floor((Date.now() - PR.t0) / 1000)) : Math.floor((Date.now() - PR.t0) / 1000);
-  const o = $('#prclock'); if (o) o.textContent = PR.kind === 'speed' ? left + 's' : left + 's';
-  if (PR.kind === 'speed' && left <= 0) endSpeed();
+  const left = Math.max(0, 60 - Math.floor((Date.now() - PR.t0) / 1000));
+  const o = $('#prclock'); if (o) o.textContent = left + 's';
+  if (left <= 0) endSpeed();
 };
-const startPR = k => {
+const startPR = () => {
   clearInterval(PR.iv);
-  const pool = prPool();
-  if (k === 'speed') PR = {kind: 'speed', t0: Date.now(), right: 0, done: 0, q: null};
-  else { const ds = SC.shuffle(pool).slice(0, 3); PR = {kind: 'rush', t0: Date.now(), tickets: ds.map(d => ({d, parts: {glass: SC.choices(d.glass, pool.map(x => x.glass), 4, 'glass'), ice: SC.choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', ...pool.map(x => x.ice)], 4, 'ice'), method: SC.choices(d.method, pool.map(x => x.method), 4, 'method')}, ans: {}}))}; }
+  PR = {kind: 'speed', t0: Date.now(), right: 0, done: 0, q: null};
   PR.iv = setInterval(prTick, 250);
-  if (k === 'speed') nextSpeed(); else drawPR();
+  nextSpeed();
   $('#prarea')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 };
 const nextSpeed = () => { const pool = prPool(), d = SC.shuffle(pool)[0]; const f = SC.QUICK[Math.floor(Math.random() * 4)]; PR.q = {d, qq: f(d, pool.filter(x => x !== d))}; drawPR(); };
@@ -216,51 +214,38 @@ const drawPR = () => {
   if (PR.kind === 'speed') {
     const {qq} = PR.q;
     a.innerHTML = `<div class="panel"><div class="prtop"><b id="prclock">60s</b><span>${PR.right} right</span></div><h3 class="q">${esc(qq.q)}</h3><div class="opts col">${qq.o.map((o, k) => `<button type="button" class="opt" data-sq="${k}">${esc(o)}</button>`).join('')}</div></div>`;
-  } else if (PR.kind === 'rush') {
-    a.innerHTML = `<div class="panel"><div class="prtop"><b id="prclock">0s</b><span>Tap one answer in each row, then send the tickets.</span></div><div class="tickets">${PR.tickets.map((t, ti) => `<div class="ticket"><b>${esc(t.d.name)}</b>${['glass', 'ice', 'method'].map(p => `<div class="trow"><span>${p[0].toUpperCase() + p.slice(1)}</span><div class="opts">${t.parts[p].map((o, k) => `<button type="button" class="opt sm" aria-pressed="${t.ans[p] === k}" data-tk="${ti}" data-p="${p}" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>`).join('')}</div><button class="btn" type="button" id="rushgo">Send the tickets</button></div>`;
   }
   prTick();
 };
-const endRush = () => {
-  clearInterval(PR.iv);
-  const secs = Math.round((Date.now() - PR.t0) / 1000); let right = 0, total = 0;
-  const rows = PR.tickets.map(t => { const want = {glass: t.d.glass, ice: t.d.ice || 'None', method: t.d.method}; const r = ['glass', 'ice', 'method'].map(p => { total++; const ok = t.parts[p][t.ans[p]] === want[p]; if (ok) right++; return `<li class="${ok ? 'okc' : 'noc'}">${p}: ${esc(want[p])}${ok ? '' : ` <span class="muted">(you said ${esc(t.parts[p][t.ans[p]] ?? 'nothing')})</span>`}</li>`; }); SC.save(t.d, r.filter(x => x.startsWith('<li class="okc')).length / 3); return `<div class="ticket"><b><a href="#${esc(t.d.id)}">${esc(t.d.name)}</a></b><ul>${r.join('')}</ul></div>`; });
-  const acc = Math.round(right / total * 100);
-  const c = {...P.course}; const b = c.rush; if (!b || acc > b.acc || (acc === b.acc && secs < b.secs)) c.rush = {acc, secs}; pset('course', c); pushScore();
-  PR = {kind: null};
-  R.practice(); $('#prarea').innerHTML = `<div class="panel result"><h3>${acc}% in ${secs} seconds</h3><div class="tickets">${rows.join('')}</div>${acc >= 80 ? '<p>That passes the training target of 80%.</p>' : '<p>The training target is 80%.</p>'}<button class="btn" type="button" data-pr="rush">New tickets</button></div>`;
-};
 document.addEventListener('click', e => {
-  const s = e.target.closest('[data-pr]'); if (s) return startPR(s.dataset.pr);
+  const s = e.target.closest('[data-pr]'); if (s) return startPR();
   const q = e.target.closest('[data-sq]');
   if (q && PR.kind === 'speed') { const ok = PR.q.qq.o[+q.dataset.sq] === PR.q.qq.a; PR.done++; if (ok) PR.right++; SC.save(PR.q.d, ok ? 1 : 0); q.classList.add(ok ? 'ok' : 'no'); setTimeout(() => PR.kind === 'speed' && nextSpeed(), ok ? 150 : 650); return; }
-  const t = e.target.closest('[data-tk]');
-  if (t && PR.kind === 'rush') { PR.tickets[+t.dataset.tk].ans[t.dataset.p] = +t.dataset.k; drawPR(); return; }
-  if (e.target.id === 'rushgo' && PR.kind === 'rush') endRush();
 });
 
 /* ===== Training path ===== */
 const STEPS = [
-  {k: 'glass', t: 'Glassware, ice and the bar layout', p: 'Read the build, shake and stir cards so you know which glass and ice each method needs.', link: '#techniques', manual: true},
-  {k: 'tech', t: 'Five core techniques', p: 'Shake, stir, build, muddle and float. Watch the demos on each card, then practise with water.', link: '#tech-shake', manual: true},
+  {k: 'week', t: 'Your first week', p: 'Five shifts of house specs, techniques and service, then your manager signs the week off.', link: '#starter'},
   {k: 'menu', t: 'Learn the menu specs', p: 'Score 90% or more on the full spec test for 9 out of 10 drinks on the menu.', link: '#quiz'},
   {k: 'speed', t: 'Speed round', p: 'Get 15 right in a 60-second speed round.', link: '#practice'},
-  {k: 'rush', t: 'Ticket rush', p: 'Send a ticket rush with 80% or more right.', link: '#practice'},
+  {k: 'rush', t: 'Rush hour', p: 'Play any level of Rush hour with 80% or more right.', link: '#rush'},
   {k: 'sign', t: 'Manager sign-off', p: 'Your manager watches you make three drinks from the menu and signs you off in their app.'}
 ];
+// The first week is done when every task is. People who ticked off the two steps it replaced keep them.
+const weekDone = c => !!(c?.starter && c.starter.done >= c.starter.of) || !!(c?.glass && c?.tech);
 const progress = () => {
   const h = SC.hist(), md = menuDrinks(), mastered = md.filter(d => h[d.id]?.full >= .9).length;
   const c = P.course;
   return {
-    glass: !!c.glass, tech: !!c.tech, menu: md.length && mastered / md.length >= .9, speed: (c.speed || 0) >= 15, rush: (c.rush?.acc || 0) >= 80, sign: !!(me && signoffs[me]),
+    week: weekDone(c), menu: md.length && mastered / md.length >= .9, speed: (c.speed || 0) >= 15, rush: (c.rush?.acc || 0) >= 80, sign: !!(me && signoffs[me]),
     mastered, of: md.length
   };
 };
 R.training = () => {
   const pr = progress(), done = STEPS.filter(s => pr[s.k]).length, all = done === STEPS.length;
   const name = P.profile.name || '';
-  host('training').innerHTML = head('Training path', `Six steps from first shift to signed off on the ${esc(menuLabel()).toLowerCase()}. ${done} of ${STEPS.length} done.`, `<div class="pbar"><i style="width:${done / STEPS.length * 100}%"></i></div>`) + `<div class="wrap pad">
-   <ol class="path">${STEPS.map(s => `<li class="${pr[s.k] ? 'done' : ''}"><div><h3>${esc(s.t)}</h3><p>${esc(s.p)}${s.k === 'menu' ? ` <b>${pr.mastered} of ${pr.of}</b> so far.` : ''}${s.k === 'speed' ? ` Best: <b>${P.course.speed || 0}</b>.` : ''}${s.k === 'rush' && P.course.rush ? ` Best: <b>${P.course.rush.acc}%</b>.` : ''}</p>
+  host('training').innerHTML = head('Training path', `Five steps from first shift to signed off on the ${esc(menuLabel()).toLowerCase()}. ${done} of ${STEPS.length} done.`, `<div class="pbar"><i style="width:${done / STEPS.length * 100}%"></i></div>`) + `<div class="wrap pad">
+   <ol class="path">${STEPS.map(s => `<li class="${pr[s.k] ? 'done' : ''}"><div><h3>${esc(s.t)}</h3><p>${esc(s.p)}${s.k === 'menu' ? ` <b>${pr.mastered} of ${pr.of}</b> so far.` : ''}${s.k === 'week' && P.course.starter ? ` <b>${P.course.starter.done} of ${P.course.starter.of}</b> tasks done.` : ''}${s.k === 'speed' ? ` Best: <b>${P.course.speed || 0}</b>.` : ''}${s.k === 'rush' && P.course.rush ? ` Best: <b>${P.course.rush.acc}%</b>.` : ''}</p>
      <div class="actions">${s.link ? `<a class="btn alt" href="${s.link}">Go</a>` : ''}${s.manual ? `<button class="btn ${pr[s.k] ? 'alt' : ''}" type="button" data-step="${s.k}">${pr[s.k] ? 'Done ✓' : 'Mark as done'}</button>` : ''}${s.k === 'sign' ? `<span class="muted">${pr.sign ? 'Signed off ✓' : me ? 'Waiting for your manager.' : 'Needs you signed in to the shared app.'}</span>` : ''}</div></div></li>`).join('')}</ol>
    ${all ? `<div class="cert" id="cert"><small>Certificate of completion</small><h2>${esc(name || 'Bartender')}</h2><p>has completed the ${esc(S.venue || 'house')} bar training path and is signed off on the ${esc(menuLabel()).toLowerCase()}.</p><p class="muted">${today()}</p></div><p class="muted">Take a screenshot to keep it. ${name ? '' : 'Add your name on the <a href="#profile">Profile</a> page to put it on the certificate.'}</p>` : '<p class="muted">Finish every step to unlock your certificate.</p>'}
   </div>`;
@@ -411,7 +396,7 @@ const badges = () => {
   if (pr.menu) b.push('Knows the full menu');
   if (right >= 25) b.push(right + ' specs mastered');
   if ((P.course.speed || 0) >= 15) b.push('Speed round: ' + P.course.speed + ' in 60s');
-  if ((P.course.rush?.acc || 0) >= 80) b.push('Ticket rush ' + P.course.rush.acc + '%');
+  if ((P.course.rush?.acc || 0) >= 80) b.push('Rush hour ' + P.course.rush.acc + '%');
   if (P.book.length) b.push(P.book.length + ' own specs');
   return b;
 };
@@ -452,13 +437,13 @@ R.team = () => {
     const s = scores[id], h = s.hist || {}, tried = md.filter(d => h[d.id]), mast = md.filter(d => h[d.id]?.full >= .9).length;
     const avg = tried.length ? Math.round(tried.reduce((a, d) => a + h[d.id].last, 0) / tried.length * 100) : 0;
     const weak = tried.filter(d => h[d.id].last < .7).sort((a, b) => h[a.id].last - h[b.id].last).slice(0, 3);
-    const c = s.course || {}, steps = [c.glass, c.tech, md.length && mast / md.length >= .9, (c.speed || 0) >= 15, (c.rush?.acc || 0) >= 80, !!signoffs[id]].filter(Boolean).length;
+    const c = s.course || {}, steps = [weekDone(c), md.length && mast / md.length >= .9, (c.speed || 0) >= 15, (c.rush?.acc || 0) >= 80, !!signoffs[id]].filter(Boolean).length;
     return {id, name: names[id] || s.name || 'Team member', mast, avg, weak, steps, at: s.at, signed: signoffs[id]};
   }).sort((a, b) => b.mast - a.mast);
   const teamWeak = md.map(d => { const v = ids.map(id => scores[id].hist?.[d.id]).filter(Boolean); return {d, n: v.length, avg: v.length ? v.reduce((a, x) => a + x.last, 0) / v.length : null}; }).filter(x => x.n).sort((a, b) => a.avg - b.avg).slice(0, 6);
   host('team').innerHTML = head('Staff progress', `How your staff are doing on the ${esc(menuLabel()).toLowerCase()} (${md.length} drink${md.length === 1 ? '' : 's'}). Scores update as they train.`, `<p class="muted">${esc(status.shared)}</p>`) + `<div class="wrap pad">
    <div class="stats"><div><b>${rows.length}</b><span>staff training</span></div><div><b>${rows.filter(r => r.signed).length}</b><span>signed off</span></div><div><b>${rows.length ? Math.round(rows.reduce((a, r) => a + r.mast, 0) / rows.length) : 0}/${md.length}</b><span>drinks mastered on average</span></div></div>
-   ${rows.length ? `<table class="stack"><thead><tr><th>Name</th><th>Mastered</th><th>Last scores</th><th>Training</th><th>Needs work</th><th>Sign-off</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="muted">${r.at ? 'Active ' + new Date(r.at).toLocaleDateString('en-GB') : ''}</small></td><td>${r.mast}/${md.length}</td><td>${r.avg}%</td><td>${r.steps}/6 steps</td><td>${r.weak.map(d => `<a href="#${esc(d.id)}">${esc(d.name)}</a>`).join(', ') || '<span class="muted">Nothing flagged</span>'}</td><td>${r.signed ? `Signed off ${new Date(r.signed.at).toLocaleDateString('en-GB')} <button type="button" class="link" data-unsign="${esc(r.id)}">Undo</button>` : `<button type="button" class="btn sm" data-sign="${esc(r.id)}">Sign off</button>`}</td></tr>`).join('')}</tbody></table>`
+   ${rows.length ? `<table class="stack"><thead><tr><th>Name</th><th>Mastered</th><th>Last scores</th><th>Training</th><th>Needs work</th><th>Sign-off</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="muted">${r.at ? 'Active ' + new Date(r.at).toLocaleDateString('en-GB') : ''}</small></td><td>${r.mast}/${md.length}</td><td>${r.avg}%</td><td>${r.steps}/5 steps</td><td>${r.weak.map(d => `<a href="#${esc(d.id)}">${esc(d.name)}</a>`).join(', ') || '<span class="muted">Nothing flagged</span>'}</td><td>${r.signed ? `Signed off ${new Date(r.signed.at).toLocaleDateString('en-GB')} <button type="button" class="link" data-unsign="${esc(r.id)}">Undo</button>` : `<button type="button" class="btn sm" data-sign="${esc(r.id)}">Sign off</button>`}</td></tr>`).join('')}</tbody></table>`
     : `<div class="panel"><h3>No scores yet</h3><p>Quiz scores land here as your staff train. Switch on team sync, then send them your invite link so their phones can share scores.</p><a class="btn" href="#settings">Set up team sync</a></div>`}
    ${teamWeak.length ? `<h3>Team's weakest drinks</h3><div class="bars">${teamWeak.map(x => `<div class="barrow"><a href="#${esc(x.d.id)}">${esc(x.d.name)}</a><i style="width:${Math.max(4, x.avg * 100)}%"></i><b>${Math.round(x.avg * 100)}%</b></div>`).join('')}</div><p class="muted">Average of each person's last score. Brief these at the next pre-shift.</p>` : ''}
   </div>`;
@@ -473,8 +458,8 @@ let vediting = null, menuQ = '';
 R.menu = () => {
   if (!isManager()) return host('menu').innerHTML = gateMsg();
   if (vediting && document.activeElement?.closest?.('#vsform')) return; // a save elsewhere must not wipe a spec being typed
-  const on = new Set(S.menuIds), q = SC.fold(menuQ);
-  const pool = SC.D.filter(d => d.src !== 'mine' && (!q || d.text.includes(q))).sort((a, b) => (on.has(b.id) - on.has(a.id)) || (a.src === 'venue' ? -1 : 0) - (b.src === 'venue' ? -1 : 0) || a.name.localeCompare(b.name));
+  const on = new Set(S.menuIds);
+  const pool = window.BPFind.filter(SC.D.filter(d => d.src !== 'mine'), menuQ, d => d.text).list.sort((a, b) => (on.has(b.id) - on.has(a.id)) || (a.src === 'venue' ? -1 : 0) - (b.src === 'venue' ? -1 : 0) || a.name.localeCompare(b.name));
   host('menu').innerHTML = head('Build the menu', 'Tick the drinks you serve, or add your own. Staff see changes straight away.') + `<div class="wrap pad">${datalists()}
    ${vediting ? formHTML(vediting, 'vs') : ''}
    <div class="panel"><div class="f2"><label>Venue name<input id="st-venue" value="${esc(S.venue)}" placeholder="Shown on training certificates"></label><label>Menu name<input id="st-menuName" value="${esc(S.menuName)}" placeholder="Winter menu"></label></div>
@@ -525,11 +510,20 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-cost
 document.addEventListener('input', e => { if (e.target.id === 'costq') { costQ = e.target.value; keepFocus(() => R.costing(), '#costq'); } });
 
 /* ===== Manager: prep and batching ===== */
+// The one prep list. It can be sent to the shift sheet, where the team ticks it off.
+document.addEventListener('click', e => {
+  if (e.target.id !== 'pp-send') return;
+  const rows = [...document.querySelectorAll('#v-prep [data-par]')].map(i => { const r = i.closest('tr').children; return `Make ${r[3].textContent.trim()} ${r[0].textContent.trim()}`; });
+  window.CoachStore.update('shift', {}, s => { s.prep = (s.prep || []).filter(p => !p.auto); rows.forEach(task => s.prep.push({id: uid('t'), task, done: false, auto: true})); s.updated = Date.now(); return s; });
+  flash('On the shift sheet. Sending it again replaces it.');
+});
 const PREPRE = /syrup|cordial|puree|purée|foam|shrub|infus|citric|mix\b|juice|tea|oleo|sherbet|honey water|batch/i;
+// Until someone sets it, the serves come from the covers in Order stock, shared across the menu.
+const prepServes = n => { const st = window.TeamStore?.stock?.get?.() || {}; return st.covers ? Math.max(1, Math.round(st.covers * (st.dpc ?? 1.5) / Math.max(1, st.days || 6) / Math.max(1, n))) : 10; };
 R.prep = () => {
   if (!isManager()) return host('prep').innerHTML = gateMsg();
   const md = menuDrinks(), B = S.batch || {id: md[0]?.id || SC.D[0].id, n: 20, dil: 20}, d = SC.byId[B.id] || md[0];
-  const covers = S.covers || 10;
+  const covers = S.covers || prepServes(md.length);
   const need = {}, garn = {};
   md.forEach(x => { x.ings.forEach(i => { const ml = mlOf(i); if (ml && PREPRE.test(i.n)) { const k = canon(i.n); need[k] = (need[k] || 0) + ml * covers; } }); if (x.garnish && !/^none/i.test(x.garnish)) garn[x.garnish] = (garn[x.garnish] || 0) + covers; });
   const par = S.par || {};
@@ -545,6 +539,7 @@ R.prep = () => {
     <table class="stack"><thead><tr><th>Item</th><th>Needed</th><th>Par</th><th>Make</th></tr></thead><tbody>${Object.entries(need).sort((a, b) => b[1] - a[1]).map(([k, ml]) => { const p = +par[k] || 0; return `<tr><td>${esc(k)}</td><td>${(ml / 1000).toFixed(2)} L</td><td><input class="pin" type="number" min="0" step="0.1" data-par="${esc(k)}" value="${p || ''}" placeholder="L" aria-label="Par for ${esc(k)}"></td><td><b>${(Math.max(ml / 1000, p) * 1.1).toFixed(2)} L</b></td></tr>`; }).join('')}</tbody></table>
     <p><b>Garnish:</b> ${Object.entries(garn).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${esc(k)} ×${n}`).join(', ') || 'none'}</p>
     <p class="muted">Make = the larger of the need and your par, plus 10%.</p>
+    <div class="actions"><button type="button" class="btn alt" id="pp-send">Put this on the shift sheet</button></div>
    </div></div>`;
 };
 document.addEventListener('change', e => {
@@ -556,18 +551,29 @@ document.addEventListener('change', e => {
 
 /* ===== Manager: allergens and ABV ===== */
 let algF = '';
+let algQ = '', algMost = 30;
+document.addEventListener('click', e => { if (e.target.id === 'algmore') { algMost += 40; R.allergens(); } });
+const algOpen = new Set();
+const algChips = r => `<div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(allergenLabel(n))}</button>`).join('')}</div>${S.allergens?.[r.d.id] ? `<button type="button" class="link" data-areset="${esc(r.d.id)}">Reset to auto</button>` : ''}`;
+document.addEventListener('toggle', e => {
+  const id = e.target.dataset?.algopen; if (!id || e.target.open === algOpen.has(id)) return;
+  if (e.target.open) { algOpen.add(id); const d = SC.byId[id]; e.target.insertAdjacentHTML('beforeend', algChips({d, a: allergenInfo(d).has})); } else { algOpen.delete(id); [...e.target.children].slice(1).forEach(x => x.remove()); }
+}, true);
+document.addEventListener('input', e => { if (e.target.id === 'algq') { algQ = e.target.value; algMost = 30; keepFocus(() => R.allergens(), '#algq'); } });
+document.addEventListener('change', e => { if (e.target.id === 'algf') { algF = e.target.value; algMost = 30; keepFocus(() => R.allergens(), '#algf'); } });
 R.allergens = () => {
   if (!isManager()) return host('allergens').innerHTML = gateMsg();
   const md = menuDrinks();
-  const rows = md.map(d => ({d, i: allergenInfo(d), x: abv(d)})).map(r => ({...r, a: r.i.has})).filter(r => !algF || r.a.includes(algF) || r.i.check.some(c => c.a === algF) || r.i.off.includes(algF));
-  host('allergens').innerHTML = head('Allergens and ABV', `All 14 UK allergens, worked out from each spec's ingredients. Brands and recipes change, so check your labels and tap a chip to correct it.`) + `<div class="wrap pad">
-   <div class="chips" role="group" aria-label="Filter by allergen"><button type="button" class="chip" data-algf="" aria-pressed="${!algF}">All</button>${ALL.map(([n]) => `<button type="button" class="chip" data-algf="${esc(n)}" aria-pressed="${algF === n}">${esc(allergenLabel(n))}</button>`).join('')}</div>
-   <table class="stack cpt al"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : ''}</td><td>${r.x ? r.x.units : ''}</td><td><div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(allergenLabel(n))}</button>`).join('')}</div>${checkText(r.i) ? `<p class="muted">Check the label: ${esc(checkText(r.i))}</p>` : ''}${r.i.off.length ? `<p class="muted"><b>The recipe suggests ${esc(r.i.off.map(allergenLabel).join(', '))}, which is ticked off here.</b></p>` : ''}${S.allergens?.[r.d.id] ? ' <button type="button" class="link" data-areset="' + esc(r.d.id) + '">Reset to auto</button>' : ''}</td></tr>`).join('')}</tbody></table>
+  const rows = window.BPFind.filter(md, algQ, d => d.text).list.map(d => ({d, i: allergenInfo(d), x: abv(d)})).map(r => ({...r, a: r.i.has})).filter(r => !algF || r.a.includes(algF) || r.i.check.some(c => c.a === algF) || r.i.off.includes(algF));
+  host('allergens').innerHTML = head('Allergens and ABV', `All 14 UK allergens, worked out from each spec's ingredients. Brands and recipes change, so check your labels and tap Change to correct a drink.`) + `<div class="wrap pad">
+   <div class="search"><input id="algq" type="search" placeholder="Find a drink or ingredient" value="${esc(algQ)}" aria-label="Find a drink"><select id="algf" aria-label="Filter by allergen"><option value="">Any allergen</option>${ALL.map(([n]) => `<option value="${esc(n)}" ${algF === n ? 'selected' : ''}>${esc(allergenLabel(n))}</option>`).join('')}</select></div>
+   <p class="count">${rows.length} drink${rows.length === 1 ? '' : 's'}</p>
+   <table class="stack cpt al"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.slice(0, algMost).map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : 'None'}</td><td>${r.x ? r.x.units : '0'}</td><td><details class="alg" data-algopen="${esc(r.d.id)}" ${algOpen.has(r.d.id) ? 'open' : ''}><summary><b>${r.a.length ? esc(r.a.map(allergenLabel).join(', ')) : 'None flagged'}</b><span class="link">Change</span></summary>${algOpen.has(r.d.id) ? algChips(r) : ''}</details>${checkText(r.i) ? `<p class="muted">Check the label: ${esc(checkText(r.i))}</p>` : ''}${r.i.off.length ? `<p class="muted"><b>The recipe suggests ${esc(r.i.off.map(allergenLabel).join(', '))}, which is ticked off here.</b></p>` : ''}</td></tr>`).join('')}</tbody></table>
+   ${rows.length > algMost ? `<p><button type="button" class="btn alt" id="algmore">Show ${Math.min(40, rows.length - algMost)} more</button></p>` : ''}
    <p class="muted">ABV allows for dilution from shaking or stirring and assumes typical bottle strengths. UK units = ml × ABV ÷ 1000.</p>
   </div>`;
 };
 document.addEventListener('click', e => {
-  const f = e.target.closest('[data-algf]'); if (f) { algF = f.dataset.algf; R.allergens(); }
   const a = e.target.closest('[data-aset]'); if (a) { const d = SC.byId[a.dataset.aset], s = new Set(allergens(d)); s.has(a.dataset.an) ? s.delete(a.dataset.an) : s.add(a.dataset.an); S.allergens = {...S.allergens, [d.id]: [...s]}; saveSettings(); R.allergens(); }
   const r = e.target.closest('[data-areset]'); if (r) { const x = {...S.allergens}; delete x[r.dataset.areset]; S.allergens = x; saveSettings(); R.allergens(); }
 });
@@ -679,7 +685,7 @@ const api = {
   S, P, get db() { return db; }, get me() { return me; }, get owner() { return owner; }, get scores() { return scores; }, get signoffs() { return signoffs; },
   get names() { return names; }, get prices() { return prices; }, get status() { return status.shared; }, get cur() { return cur; }, get SC() { return SC; },
   $, esc, money, uid, today, head, gateMsg, isManager, host, flash, copy, keepFocus, pset, saveSettings, rerender, drinkOpts, menuDrinks, menuLabel,
-  mlOf, abvOf, abv, allergenInfo, pkey, ingName: ING.nameOf, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
+  mlOf, abvOf, abv, allergenInfo, pkey, ingName: ING.nameOf, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress, weekDone
 };
 /* Add a view to one app's nav, or to both (m = 'both'). key needs no <section> in the HTML: one is made. */
 const addView = (m, key, label, render, after) => {
@@ -693,6 +699,9 @@ const addView = (m, key, label, render, after) => {
 };
 
 /* ---------- hooks used by app.js ---------- */
+// One name for the whole app: the team name when joined, otherwise the one on the profile.
+api.myName = () => window.SpecSync?.team?.()?.name || P.profile?.name || '';
+api.setName = n => pset('profile', {...P.profile, name: String(n).trim()});
 window.SCX = {
   api, addView,
   views: [...MV, ...BV, 'freepour'],
