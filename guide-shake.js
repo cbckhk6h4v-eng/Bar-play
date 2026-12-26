@@ -1,0 +1,287 @@
+/* Artwork for the Shake and strain guide: one drink, followed from the first
+   measure to the garnish, with hands, glass, metal and liquid that stays level.
+   Every step is a function of time that returns the whole picture, and each step
+   starts exactly where the one before it ends. guides.js plays it through
+   window.BPArt.shake: still(step, label) returns SVG text for thumbnails and
+   reduced motion, live(host, step, label) returns {dur, draw(t)}. */
+{
+const W = 360, H = 240, F = 204; // F is the height of the counter objects stand on
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const mix = (a, b, k) => a + (b - a) * k;
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (t, a, b) => { const k = lin(t, a, b); return k * k * (3 - 2 * k); };
+// Goes 0 to 1 between a and b, back to 0 between c and d.
+const bump = (t, a, b, c, d) => ease(t, a, b) - ease(t, c, d);
+const mixPt = (p, q, k) => [mix(p[0], q[0], k), mix(p[1], q[1], k)];
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mixCol = (a, b, k) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], k))).join()})`; };
+const r1 = v => Math.round(v * 10) / 10;
+
+/* ---------- a small picture tree, so a frame only touches what changed ---------- */
+const n = (tag, at = {}, ...kids) => ({tag, at, kids: kids.flat(9).filter(k => k || k === 0)});
+const g = (at, ...kids) => n('g', at, ...kids);
+const path = (d, at) => n('path', {d, ...at});
+const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const str = v => typeof v !== 'object' ? escA(v) : `<${v.tag}${Object.entries(v.at).map(([k, x]) => ` ${k}="${escA(x)}"`).join('')}>${v.kids.map(str).join('')}</${v.tag}>`;
+const make = v => {
+  if (typeof v !== 'object') return document.createTextNode(v);
+  const e = document.createElementNS('http://www.w3.org/2000/svg', v.tag);
+  for (const k in v.at) e.setAttribute(k, v.at[k]);
+  v.kids.forEach(k => e.appendChild(make(k)));
+  return e;
+};
+const patch = (e, a, b) => {
+  if (typeof b !== 'object' || typeof a !== 'object' || a.tag !== b.tag) { if (a !== b) e.replaceWith(make(b)); return; }
+  for (const k in b.at) if (a.at[k] !== b.at[k]) e.setAttribute(k, b.at[k]);
+  for (const k in a.at) if (!(k in b.at)) e.removeAttribute(k);
+  const c = [...e.childNodes];
+  b.kids.forEach((k, i) => i < a.kids.length ? patch(c[i], a.kids[i], k) : e.appendChild(make(k)));
+  for (let i = b.kids.length; i < a.kids.length; i++) c[i].remove();
+};
+
+/* ---------- vessels and the liquid in them ---------- */
+// Shapes are drawn upright round the middle of their base: wt/wb are half widths at the top and base.
+const BIG = {h: 96, wt: 32, wb: 22}, SMALL = {h: 66, wt: 27, wb: 19}, GLASS = {h: 54, wt: 28, wb: 24};
+const turn = (p, deg) => { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
+// A pose is {x, y, r}: where the middle of the vessel is, and its turn in degrees.
+const at = (v, pose, p) => { const q = turn([p[0], p[1] + v.h / 2], pose.r); return [pose.x + q[0], pose.y + q[1]]; };
+const standing = (v, x) => ({x, y: F - v.h / 2, r: 0});
+const place = (v, pose) => `translate(${r1(pose.x)} ${r1(pose.y)}) rotate(${r1(pose.r)}) translate(0 ${v.h / 2})`;
+const inner = (v, pose, base = 3) => [[-v.wt + 2, -v.h + 1], [v.wt - 2, -v.h + 1], [v.wb - 2, -base], [-v.wb + 2, -base]].map(p => at(v, pose, p));
+const area = ps => Math.abs(ps.reduce((s, p, i) => { const q = ps[(i + 1) % ps.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+// The part of a shape below the line y = lvl + slope * x.
+const below = (ps, lvl, slope, cx) => {
+  const f = p => p[1] - lvl - slope * (p[0] - cx), out = [];
+  ps.forEach((p, i) => {
+    const q = ps[(i + 1) % ps.length], a = f(p), b = f(q);
+    if (a >= 0) out.push(p);
+    if (a >= 0 !== b >= 0) out.push(mixPt(p, q, a / (a - b)));
+  });
+  return out;
+};
+const fill = (v, pose, part, slope = 0) => {
+  const ps = inner(v, pose), want = area(ps) * part;
+  let lo = Math.min(...ps.map(p => p[1])) - 30, hi = Math.max(...ps.map(p => p[1])) + 30;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; area(below(ps, m, slope, pose.x)) > want ? lo = m : hi = m; }
+  return {ps: part > .004 ? below(ps, lo, slope, pose.x) : [], y: lo};
+};
+const liquid = (f, col, slope = 0) => {
+  if (f.ps.length < 3) return g({});
+  const top = f.ps.filter(p => Math.abs(p[1] - f.y) < 1.5).map(p => p[0]);
+  return g({}, path('M' + f.ps.map(p => p.map(r1).join(' ')).join('L') + 'Z', {fill: col, opacity: .93}),
+    !slope && top.length > 1 && n('ellipse', {cx: r1((Math.min(...top) + Math.max(...top)) / 2), cy: r1(f.y), rx: r1((Math.max(...top) - Math.min(...top)) / 2), ry: 3, fill: '#fff', opacity: .32}));
+};
+const cube = (x, y, r = 0, s = 17, o = 1) => g({transform: `translate(${r1(x)} ${r1(y)}) rotate(${r1(r)})`, opacity: r1(o)},
+  n('rect', {x: -s / 2, y: -s / 2, width: s, height: s, rx: 3.5, fill: 'url(#U-ice)', stroke: '#fff', 'stroke-opacity': .75, 'stroke-width': .9}),
+  path(`M${-s / 2 + 3} ${s / 2 - 5}V${-s / 2 + 3}H${s / 2 - 6}`, {fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .8}));
+
+const outline = (v, q) => `M${-v.wt} ${-v.h}L${-v.wb} -3Q0 ${q} ${v.wb} -3L${v.wt} ${-v.h}`;
+// Tins are drawn a little see-through, so you can follow what is inside.
+const tinBack = (v, pose) => g({transform: place(v, pose)}, path(outline(v, 4) + 'Z', {fill: '#23262b', opacity: .92}), n('ellipse', {cx: 0, cy: -v.h, rx: v.wt, ry: 5, fill: '#0f1114'}));
+const tinFront = (v, pose, frost = 0, cap = false) => g({transform: place(v, pose)},
+  path(outline(v, 4) + `Q0 ${-v.h + 9} ${-v.wt} ${-v.h}Z`, {fill: 'url(#U-metal)', opacity: .44}),
+  path(`M${-v.wt + 7} ${-v.h + 9}L${-v.wb + 5} -9`, {stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .5}),
+  path(`M${v.wt - 5} ${-v.h + 9}L${v.wb - 3.5} -9`, {stroke: '#fff', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: .4}),
+  path(`M${-v.wb - 1} -10Q0 -3 ${v.wb + 1} -10`, {stroke: '#fff', 'stroke-width': 1, fill: 'none', opacity: .35}),
+  g({opacity: r1(frost)}, path(outline(v, 4) + 'Z', {fill: 'url(#U-frost)'}),
+    [[-19, -20], [-8, -34], [6, -16], [15, -30], [-14, -50], [1, -47], [18, -52], [-20, -66], [-4, -62], [10, -68], [-12, -12], [12, -8]].filter(p => -p[1] < v.h - 6).map(([x, y], i) => n('circle', {cx: x, cy: y, r: 1.1 + i % 3 * .5, fill: '#fff', opacity: .8}))),
+  n('ellipse', {cx: 0, cy: -v.h, rx: v.wt, ry: 5, fill: 'none', stroke: '#eef2f5', 'stroke-width': 2, opacity: cap ? 0 : 1}),
+  path(`M${-v.wt} ${-v.h}Q0 ${-v.h + 10} ${v.wt} ${-v.h}`, {fill: 'none', stroke: '#eef2f5', 'stroke-width': 2.2}));
+const glassBack = pose => g({transform: place(GLASS, pose)}, path(outline(GLASS, 1) + 'Z', {fill: '#cfe3ea', opacity: .13}), n('ellipse', {cx: 0, cy: -GLASS.h, rx: GLASS.wt, ry: 4.5, fill: 'none', stroke: '#fff', 'stroke-width': 1.2, opacity: .55}));
+const glassFront = pose => g({transform: place(GLASS, pose)},
+  path(`M${-GLASS.wb} -8Q0 -4 ${GLASS.wb} -8L${GLASS.wb - .5} -2Q0 3 ${-GLASS.wb + .5} -2Z`, {fill: '#e9f5fa', opacity: .5}),
+  path(outline(GLASS, 1), {fill: 'none', stroke: '#fff', 'stroke-width': 1.6, opacity: .8}),
+  path(`M${-GLASS.wt} ${-GLASS.h}Q0 ${-GLASS.h + 9} ${GLASS.wt} ${-GLASS.h}`, {fill: 'none', stroke: '#fff', 'stroke-width': 1.8, opacity: .9}),
+  path('M-21.5 -44L-18.5 -13', {stroke: '#fff', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .5}),
+  path('M22 -44L19.5 -20', {stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .5}));
+const shade = (x, w, o = .5) => n('ellipse', {cx: r1(x), cy: F + 1, rx: w, ry: 5, fill: '#000', opacity: r1(o)});
+
+/* ---------- hands ---------- */
+const SKIN = '#c98d68', SKIN_D = '#8d5638', SKIN_L = '#e2ad8a';
+// A hand holding something at (x, y), with the arm coming from (ax, ay). back goes behind the object, front over it.
+const hand = (x, y, ax, ay, {s = 1, reach = 16, fingers = 4, tilt = 0} = {}) => {
+  const left = ax < x ? -1 : 1, wx = x + left * 34 * s, wy = y + 4 * s, d = Math.hypot(ax - wx, ay - wy) || 1;
+  const on = k => [r1(wx + (ax - wx) / d * k), r1(wy + (ay - wy) / d * k)];
+  const cuff = on(34 * s), edge = on(41 * s);
+  const line = (a, b, w, c) => path(`M${a.join(' ')}L${b.join(' ')}`, {stroke: c, 'stroke-width': r1(w), 'stroke-linecap': 'butt', fill: 'none'});
+  const far = [r1(ax + (ax - wx) / d * 60), r1(ay + (ay - wy) / d * 60)];
+  const flip = `translate(${r1(x)} ${r1(y)}) rotate(${r1(tilt)}) scale(${left * s} ${s})`;
+  const F4 = Array.from({length: fingers}, (_, i) => ({y: (i - (fingers - 1) / 2) * 10.4, x: -reach + [3, 0, 1, 5][i % 4]}));
+  return {
+    back: g({},
+      path(`M${on(-8 * s).join(' ')}L${on(40 * s).join(' ')}`, {stroke: SKIN_D, 'stroke-width': r1(25 * s), 'stroke-linecap': 'round'}),
+      path(`M${on(-8 * s).join(' ')}L${on(40 * s).join(' ')}`, {stroke: 'url(#U-skin)', 'stroke-width': r1(22.5 * s), 'stroke-linecap': 'round'}),
+      line(cuff, far, 34 * s, '#0b0709'), line(cuff, far, 31 * s, '#2b2227'), line(cuff, edge, 35 * s, '#b3122b'),
+      g({transform: flip}, path('M10 -24Q30 -26 38 -10Q42 4 34 18Q24 28 10 23Q0 0 10 -24Z', {fill: SKIN, stroke: SKIN_D, 'stroke-width': 1.3}),
+        path(`M20 -20Q4 -34 ${-reach + 10} -${fingers * 5.2 + 7}`, {stroke: SKIN_D, 'stroke-width': 12, 'stroke-linecap': 'round', fill: 'none'}),
+        path(`M20 -20Q4 -34 ${-reach + 10} -${fingers * 5.2 + 7}`, {stroke: SKIN, 'stroke-width': 9.6, 'stroke-linecap': 'round', fill: 'none'}))),
+    front: g({transform: flip}, F4.map(f => g({},
+      path(`M27 ${r1(f.y * .9)}Q14 ${r1(f.y - 1.5)} ${f.x} ${r1(f.y)}`, {stroke: SKIN_D, 'stroke-width': 11.6, 'stroke-linecap': 'round', fill: 'none'}),
+      path(`M27 ${r1(f.y * .9)}Q14 ${r1(f.y - 1.5)} ${f.x} ${r1(f.y)}`, {stroke: SKIN, 'stroke-width': 9.2, 'stroke-linecap': 'round', fill: 'none'}),
+      path(`M20 ${r1(f.y - 3)}Q12 ${r1(f.y - 4)} ${f.x + 7} ${r1(f.y - 2.6)}`, {stroke: SKIN_L, 'stroke-width': 1.6, 'stroke-linecap': 'round', fill: 'none', opacity: .8}),
+      n('rect', {x: f.x - 4, y: r1(f.y - 3), width: 5.5, height: 6, rx: 2.6, fill: '#f0c9b0', opacity: .9}))))
+  };
+};
+
+/* ---------- pouring ---------- */
+// The front of a stream falls from the lip at t = a; the tail leaves the lip at t = b.
+const FALL = .22;
+const stream = (t, a, b, from, to, col, w = 4) => {
+  const head = lin(t, a, a + FALL), tail = lin(t, b, b + FALL);
+  if (head <= 0 || tail >= 1) return g({});
+  const P = k => [mix(from[0], to[0], 1 - (1 - k) ** 1.7) + Math.sin(t * 17 + k * 5) * .7 * k, mix(from[1], to[1], k * k * .55 + k * .45)];
+  const pts = Array.from({length: 9}, (_, i) => P(mix(tail, head, i / 8)));
+  const d = 'M' + pts.map(p => p.map(r1).join(' ')).join('L'), hit = head >= 1;
+  return g({}, path(d, {stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none'}),
+    path(d, {stroke: '#fff', 'stroke-width': w * .3, 'stroke-linecap': 'round', fill: 'none', opacity: .55}),
+    hit && [0, 1, 2].map(i => { const k = (t * 2.6 + i / 3) % 1; return n('circle', {cx: r1(to[0] + (i - 1) * 9 * k), cy: r1(to[1] - Math.sin(k * Math.PI) * 8), r: 1.4, fill: col, opacity: r1(1 - k)}); }),
+    hit && n('ellipse', {cx: r1(to[0]), cy: r1(to[1]), rx: r1(5 + Math.sin(t * 20) * 1.5), ry: 1.6, fill: '#fff', opacity: .5}));
+};
+
+/* ---------- things that stay the same all the way through ---------- */
+const JUICE = '#f1e08a', SYRUP = '#efd98f', SPIRIT = '#d98f2e', MIXED = '#e8b04a', SHAKEN = '#f0c25e';
+const X = {glass: 72, big: 176, small: 272};
+const IN_SMALL = .52, IN_BIG = .4, IN_GLASS = .74;
+const TIN_ICE = [[-9, -14, 8], [10, -13, -14], [-13, -31, -20], [5, -32, 12], [15, -46, 30], [-6, -49, 4], [-17, -62, 18], [7, -64, -12]];
+const GLASS_ICE = [[-10, -17, 10], [10, -18, -12], [-2, -36, 22]];
+const FROST = .5; // how frosted the tins are after the shake
+const CAP = {x: X.big + 4, y: F - BIG.h - 17, r: -174}; // the small tin sitting mouth down in the big one, at a slight angle
+const tinIce = (pose, k = 1, dx = () => 0, dy = () => 0) => TIN_ICE.map(([x, y, r], i) => { const p = at(BIG, pose, [x + dx(i), y + dy(i)]); return cube(p[0], p[1], r + pose.r + dx(i) * 4, 17, k); });
+const chip = (text, o = 1) => g({opacity: r1(o)}, n('rect', {x: 14, y: 14, width: text.length * 7.4 + 22, height: 26, rx: 13, fill: '#000', opacity: .45}), n('text', {x: 25, y: 31.5, fill: '#fff', 'font-size': 13.5, 'font-weight': 600, 'font-family': 'Inter,system-ui,sans-serif'}, text));
+const backdrop = () => [
+  n('rect', {x: -80, y: -80, width: W + 160, height: 270, fill: 'url(#U-wall)'}),
+  [[40, 50, 30], [118, 28, 20], [226, 46, 34], [318, 26, 24], [170, 92, 16], [338, 96, 20], [12, 116, 18]].map(([x, y, r]) => n('circle', {cx: x, cy: y, r, fill: 'url(#U-bokeh)'})),
+  n('rect', {x: -80, y: 178, width: W + 160, height: 160, fill: 'url(#U-bar)'}),
+  n('rect', {x: -80, y: 178, width: W + 160, height: 1.6, fill: '#f0b98a', opacity: .45})];
+const defs = () => {
+  const lg = (id, x2, y2, ...st) => n('linearGradient', {id: 'U-' + id, x1: 0, y1: 0, x2, y2}, st.map(([o, c, a = 1]) => n('stop', {offset: o, 'stop-color': c, 'stop-opacity': a})));
+  return n('defs', {},
+    lg('metal', 1, 0, [0, '#79828b'], [.18, '#eef2f5'], [.34, '#a9b2ba'], [.62, '#d8dee3'], [.82, '#7d8790'], [1, '#c6ced5']),
+    lg('ice', 1, 1, [0, '#ffffff', .85], [.5, '#cfeaf4', .5], [1, '#8fc4d8', .6]),
+    lg('frost', 0, 1, [0, '#e8f7fc', .25], [.5, '#e8f7fc', .75], [1, '#ffffff', .9]),
+    lg('wall', 0, 1, [0, '#241017'], [.6, '#3d1a22'], [1, '#54242a']),
+    lg('bar', 0, 1, [0, '#5b3325'], [.12, '#3f2119'], [.5, '#22110e']),
+    n('linearGradient', {id: 'U-skin', gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 0, y2: 240}, n('stop', {offset: 0, 'stop-color': SKIN_L}), n('stop', {offset: 1, 'stop-color': '#b97c58'})),
+    n('radialGradient', {id: 'U-bokeh'}, n('stop', {offset: 0, 'stop-color': '#ffb36b', 'stop-opacity': .34}), n('stop', {offset: .7, 'stop-color': '#ff9a56', 'stop-opacity': .16}), n('stop', {offset: 1, 'stop-color': '#ff9a56', 'stop-opacity': 0})));
+};
+
+const strainer = (T, lift = 0, o = 1) => g({transform: place(BIG, T) + ` translate(0 ${r1(lift - BIG.h)})`, opacity: r1(o)},
+  path('M-30 3' + Array.from({length: 10}, (_, i) => 'q3 7 6 0').join(''), {stroke: '#eef2f5', 'stroke-width': 1.8, fill: 'none'}),
+  n('ellipse', {cx: 0, cy: 0, rx: 34, ry: 5.5, fill: 'url(#U-metal)', stroke: '#fff', 'stroke-width': 1}),
+  [-14, -5, 5, 14].map(x => n('ellipse', {cx: x, cy: 0, rx: 2.4, ry: 1.2, fill: '#3a4047'})), path('M32 -1L62 -5', {stroke: '#c6ced5', 'stroke-width': 5.5, 'stroke-linecap': 'round'}));
+const emptyGlass = () => [shade(X.glass, 32), glassBack(standing(GLASS, X.glass)), glassFront(standing(GLASS, X.glass))];
+
+/* ---------- the six steps ---------- */
+// cam: [x, y, zoom] the view moves to during the step, starting at camAt seconds.
+const STEPS = [
+  {dur: 8, cam: [190, 122, 1.03], still: 6.1, draw: t => {
+    const POURS = [['Juice', JUICE, .17], ['Syrup', SYRUP, .1], ['Spirit', SPIRIT, IN_SMALL - .27]], L = 2.45;
+    const k = clamp(Math.floor(t / L), 0, 2), u = t - k * L, small = standing(SMALL, X.small), [name, col, amt] = POURS[k];
+    const inn = ease(u, .1, .6), tip = bump(u, .65, 1, 1.75, 2), out = ease(u, 1.95, 2.45);
+    const before = POURS.slice(0, k).reduce((s, p) => s + p[2], 0), v = before + amt * lin(u, 1.1, 1.95);
+    const cols = [JUICE, mixCol(JUICE, SYRUP, .5), MIXED], c = k ? (k === 2 ? mixCol('#f0dd8c', MIXED, lin(u, 1.1, 1.9)) : cols[1]) : JUICE;
+    const jx = mix(mix(410, 299, inn), 410, out), jy = mix(mix(40, 92, inn), 40, out), r = -82 * tip, f = fill(SMALL, small, v);
+    const cup = {h: 19, wt: 13, wb: 4}, jp = {x: jx + turn([0, -9.5], r)[0], y: jy + turn([0, -9.5], r)[1], r};
+    const h = hand(jx + 3, jy + 5, 420, 20, {s: .74, reach: 11, fingers: 2});
+    const lip = [jx + turn([-13, -19], r)[0], jy + turn([-13, -19], r)[1]];
+    return [emptyGlass(), shade(X.big, 34), tinBack(BIG, standing(BIG, X.big)), tinFront(BIG, standing(BIG, X.big)),
+      shade(X.small, 30), tinBack(SMALL, small), liquid(f, c), stream(u, 1, 1.72, lip, [X.small, f.y], col, 3.6), tinFront(SMALL, small), h.back,
+      liquid(fill(cup, jp, .86 * (1 - lin(u, .98, 1.75))), col),
+      g({transform: `translate(${r1(jx)} ${r1(jy)}) rotate(${r1(r)})`}, path('M-13 -19L-3.5 0L-11 19H11L3.5 0L13 -19Z', {fill: 'url(#U-metal)', opacity: .82}), path('M-13 -19H13M-11 19H11', {stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round'})), h.front,
+      {over: chip(`${k + 1}. ${name}`, bump(u, .1, .35, 2.2, 2.44))}];
+  }},
+  {dur: 6, cam: [186, 116, 1.06], still: 4.9, draw: t => {
+    const big = standing(BIG, X.big), small = standing(SMALL, X.small), inn = ease(t, .2, 1), out = ease(t, 4, 4.8), tip = bump(t, .9, 1.5, 3.7, 4.2);
+    const sx = mix(mix(420, 214, inn), 420, out), sy = mix(mix(20, 60, inn), 20, out), r = -46 * tip;
+    const hq = turn([50, -7], r), h = hand(sx + hq[0], sy + hq[1], 430, 10, {s: .8, reach: 9, fingers: 3, tilt: r * .4}), left = i => t < 1.3 + i * .28;
+    const scoop = p => { const q = turn(p, r); return [sx + q[0], sy + q[1]]; };
+    return [emptyGlass(), shade(X.small, 30), tinBack(SMALL, small), liquid(fill(SMALL, small, IN_SMALL), MIXED), tinFront(SMALL, small),
+      shade(X.big, 34), tinBack(BIG, big),
+      TIN_ICE.map(([x, y, a], i) => {
+        const t0 = 1.3 + i * .28, q = at(BIG, big, [x, y]), p = scoop([-20 + (i % 4) * 10, -6 - Math.floor(i / 4) * 9]);
+        if (left(i)) return inn > 0 && cube(p[0], p[1], a + r, 15);
+        const s = scoop([-30, -4]), k = lin(t, t0, t0 + .42), hop = k >= 1 ? Math.abs(Math.sin((t - t0 - .42) * 14)) * 5 * Math.exp(-(t - t0 - .42) * 7) : 0;
+        return cube(mix(s[0], q[0], Math.sqrt(k)), mix(s[1], q[1], k * k) - hop, a + (1 - k) * 150, 17);
+      }), tinFront(BIG, big), h.back,
+      g({transform: `translate(${r1(sx)} ${r1(sy)}) rotate(${r1(r)})`}, path('M-32 -8Q-30 13 -6 13H16Q24 11 24 -8Z', {fill: 'url(#U-metal)', opacity: .72, stroke: '#eef2f5', 'stroke-width': 1.3}), path('M23 -4L56 -8', {stroke: '#a9b2ba', 'stroke-width': 7, 'stroke-linecap': 'round'}), path('M-26 -3Q-22 8 -8 8', {stroke: '#fff', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round', opacity: .8})), h.front];
+  }},
+  {dur: 7, cam: [190, 112, 1.1], still: 5.3, draw: t => {
+    const big = standing(BIG, X.big), home = standing(SMALL, X.small), over = {x: 226, y: 66};
+    const lift = ease(t, .5, 1.3), pourR = -72 - 44 * ease(t, 1.6, 2.7), turnOver = ease(t, 2.8, 3.6), down = ease(t, 3.55, 4.1), knock = bump(t, 4.75, 4.86, 4.86, 5.05);
+    const poured = lin(t, 1.55, 2.75), S = {x: home.x, y: home.y, r: 0};
+    S.x = mix(mix(home.x, over.x, lift), CAP.x, turnOver); S.y = mix(mix(home.y, over.y, lift), mix(52, CAP.y - 1.5 * (1 - ease(t, 4.8, 4.88)), down), turnOver);
+    S.r = mix(mix(0, pourR, ease(t, .8, 1.5)), CAP.r, turnOver);
+    const f = fill(BIG, big, IN_BIG * poured), lip = at(SMALL, S, [-SMALL.wt, -SMALL.h]);
+    const away = ease(t, 5.3, 6), hx = mix(mix(440, S.x + 4, ease(t, 0, .5)), 440, away), hy = mix(S.y - 2, 20, away);
+    // The hand opens, then the heel of it comes down on top for the tap.
+    const tapY = -20 * bump(t, 4.2, 4.55, 4.7, 4.84) - 14 * ease(t, 4.2, 4.5), onTop = t > 4.2;
+    const h = hand(hx + (onTop ? 6 : 2), hy + (onTop ? tapY - 12 : 0), 430, mix(110, 40, ease(t, .5, 1.3)), {s: .92, reach: onTop ? 20 : 17});
+    const body = [tinBack(SMALL, S), liquid(fill(SMALL, S, IN_SMALL * (1 - poured)), MIXED), tinFront(SMALL, S)];
+    return [emptyGlass(), shade(X.small, 30, .5 * (1 - lift)), shade(X.big, 34), tinBack(BIG, big), liquid(f, MIXED), tinIce(big),
+      stream(t, 1.5, 2.6, lip, [X.big + 2, Math.min(f.y, F - 50)], MIXED, 4.4), h.back, body, tinFront(BIG, big), h.front,
+      g({opacity: r1(knock + bump(t, 4.8, 4.9, 5.1, 5.5))}, [[-44, -34, -56, -42], [-50, -20, -64, -21], [52, -30, 65, -37]].map(([a, b, c, d]) => path(`M${CAP.x + a} ${CAP.y + b}L${CAP.x + c} ${CAP.y + d}`, {stroke: '#ffcf3a', 'stroke-width': 3.2, 'stroke-linecap': 'round'})))];
+  }},
+  {dur: 7.5, cam: [180, 112, 1.06], still: 4.03, draw: t => {
+    const up = bump(t, .5, 1.3, 6.1, 7), go = bump(t, 1.2, 1.5, 5.8, 6.1), sh = Math.sin((t - 1.2) * 19) * go, frost = ease(t, 2, 5.6);
+    const axis = turn([0, 1], 62), c = {x: mix(X.big, 172, up) + axis[0] * -sh * 15, y: mix(F - BIG.h / 2, 122, up) + axis[1] * -sh * 15, r: 62 * up + sh * 5};
+    const cap = (() => { const q = turn([CAP.x - X.big, CAP.y - (F - BIG.h / 2)], c.r); return {x: c.x + q[0], y: c.y + q[1], r: CAP.r + c.r}; })();
+    const base = at(BIG, c, [0, -10]), top = turn([0, -18], c.r), slope = sh * .5;
+    const near = ease(t, .1, .55) - ease(t, 6.95, 7.4);
+    const L = hand(mix(-60, base[0] - 2, near), mix(150, base[1], near), -50, 190, {s: .95, reach: 19, tilt: -28 * up}), R = hand(mix(430, cap.x + top[0] + 2, near), mix(60, cap.y + top[1], near), 420, 20, {s: .95, reach: 18, tilt: -28 * up});
+    const jig = (i, a) => sh * a * (i % 2 ? 1 : .6);
+    const swish = (dx, o) => path(`M${124 + dx} ${66 + dx * .6}l34 -18`, {stroke: '#fff', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none', opacity: r1(o)});
+    return [emptyGlass(), shade(X.big, 34, .5 - .3 * up), L.back, R.back, tinBack(BIG, c),
+      liquid(fill(BIG, c, IN_BIG, slope), mixCol(MIXED, SHAKEN, ease(t, 1.4, 5)), slope), tinIce(c, 1, i => jig(i, 2.5), i => -Math.abs(jig(i, 9))), tinBack(SMALL, cap), tinFront(SMALL, cap, frost * FROST), tinFront(BIG, c, frost * FROST),
+      L.front, R.front, go > 0 && [swish(0, go * Math.abs(sh) * .6), swish(-11, go * Math.abs(sh) * .35)],
+      {over: [chip(`${Math.round(1 + 11 * lin(t, 1.3, 5.9))} sec`, bump(t, 1.1, 1.4, 6.3, 6.7))]}];
+  }},
+  {dur: 9, cam: [160, 118, 1.08], still: 5.2, draw: t => {
+    const home = standing(BIG, X.big), sHome = standing(SMALL, X.small), gl = standing(GLASS, X.glass);
+    // The small tin comes off and goes back to its place.
+    const a = ease(t, .3, .9), b = ease(t, .8, 1.6), S = {x: mix(CAP.x, X.small, b), y: mix(mix(CAP.y, 46, a), sHome.y, b), r: mix(CAP.r, 0, b)};
+    // The strainer drops on, then the tin lifts, tips and comes back. The lip stays over the glass while it pours.
+    const on = ease(t, 1.9, 2.5), over = bump(t, 2.7, 3.5, 7.3, 8.3), out = lin(t, 3.95, 6.7), tip = over * mix(62, 104, ease(t, 3.5, 6.8));
+    const lipHome = [X.big - BIG.wt, F - BIG.h], lip = mixPt(lipHome, [82, 104], over), q = turn([-BIG.wt, -BIG.h / 2], -tip), T = {x: lip[0] - q[0], y: lip[1] - q[1], r: -tip};
+    const f = fill(BIG, T, IN_BIG * (1 - out)), fg = fill(GLASS, gl, IN_GLASS * out);
+    const off = ease(t, 8.3, 8.9);
+    const h1 = hand(mix(mix(440, S.x + 2, ease(t, 0, .35)), 440, ease(t, 1.6, 2.2)), S.y, 430, 90, {s: .92, reach: 17}), grab = ease(t, 2.1, 2.7);
+    const hp = at(BIG, T, [2, -42]), h2 = hand(mix(mix(440, hp[0], grab), 440, off), mix(100, hp[1], grab), 430, 96, {s: .95, reach: 20, tilt: -tip * .35});
+    return [shade(X.big, 34, .5 - .35 * over), shade(X.glass, 32), glassBack(gl), liquid(fg, SHAKEN), GLASS_ICE.map(([x, y, r], i) => { const t0 = .5 + i * .35, k = lin(t, t0, t0 + .4), p = at(GLASS, gl, [x, y]); return k > 0 && cube(p[0], mix(-30, p[1], k * k), r + (1 - k) * 120, 18); }),
+      stream(t, 3.85, 6.55, lip, [X.glass + 2, Math.min(fg.y, F - 14)], SHAKEN, 4.6), glassFront(gl),
+      shade(X.small, 30, .5 * b), h2.back, tinBack(BIG, T), liquid(f, SHAKEN), tinIce(T), h1.back, tinBack(SMALL, S), tinFront(SMALL, S, FROST), tinFront(BIG, T, FROST), h1.front,
+      strainer(T, mix(-120, 0, on), on), h2.front];
+  }},
+  {dur: 7.5, cam: [180, 156, 1.5], camAt: 1.5, still: 6.4, draw: t => {
+    const clear = ease(t, 0, .9), nap = ease(t, .5, 1.2), slide = ease(t, 1.5, 2.3), x = mix(X.glass, 180, slide), lift = 16 * bump(t, 1.4, 1.7, 2.1, 2.4), gl = {...standing(GLASS, x), y: F - GLASS.h / 2 - lift};
+    const T = standing(BIG, X.big + clear * 270), S = standing(SMALL, X.small + clear * 240);
+    const h1in = ease(t, .8, 1.35), h1out = ease(t, 2.5, 3.1), h1 = hand(mix(mix(-80, x - 2, h1in), -110, h1out), gl.y + 17, -60, 236, {s: .8, reach: 13, fingers: 3});
+    const inn = ease(t, 3.1, 4.1), rest = ease(t, 4, 4.5), away = ease(t, 4.6, 5.3), rim = [x + 25, F - GLASS.h - 2], w = [mix(380, rim[0], inn), mix(40, rim[1] - 16 * (1 - rest), inn)];
+    const h2 = hand(mix(w[0] + 24, 420, away), mix(w[1] - 10, 20, away), 420, 10, {s: .7, reach: 13, fingers: 2});
+    const shine = bump(t, 5.2, 5.6, 6.2, 6.9);
+    return [shade(X.big + clear * 270, 34), shade(X.small + clear * 240, 30), tinBack(SMALL, S), tinFront(SMALL, S, FROST), tinBack(BIG, T), tinIce(T), tinFront(BIG, T, FROST), strainer(T),
+      g({transform: `translate(0 ${r1(60 * (1 - nap))})`, opacity: r1(nap)}, path(`M142 ${F - 5}L214 ${F - 7}L222 ${F + 11}L138 ${F + 13}Z`, {fill: '#f6ecee'}), path(`M147 ${F - 2}L211 ${F - 4}L217 ${F + 8}L144 ${F + 10}Z`, {fill: 'none', stroke: '#b3122b', 'stroke-width': 1, opacity: .6})),
+      shade(x, 29, .32), h1.back, glassBack(gl), liquid(fill(GLASS, gl, IN_GLASS), SHAKEN), GLASS_ICE.map(([a, b, r]) => { const p = at(GLASS, gl, [a, b]); return cube(p[0], p[1], r, 18); }), glassFront(gl), h1.front,
+      h2.back, inn > 0 && g({transform: `translate(${r1(w[0])} ${r1(w[1])}) rotate(${r1(mix(-20, 28, rest))})`}, path('M-15 -4A15 15 0 0 0 15 -4Z', {fill: '#6fae35', stroke: '#4b7d1f', 'stroke-width': 1}), path('M-12.5 -4A12.5 12.5 0 0 0 12.5 -4Z', {fill: '#eef7cf'}), path('M-10.5 -3.5A10.5 10.5 0 0 0 10.5 -3.5Z', {fill: '#b5dc6c'}), path('M0 -3.5V7M0 -3.5L-7.5 3.500M0 -3.5L7.5 3.500', {stroke: '#eef7cf', 'stroke-width': 1.3})),
+      h2.front, g({opacity: r1(shine)}, [[-38, -58, 7], [44, -34, 5], [-30, -14, 4]].map(([a, b, s]) => path(`M${x + a} ${F + b - s}Q${x + a} ${F + b} ${x + a + s} ${F + b}Q${x + a} ${F + b} ${x + a} ${F + b + s}Q${x + a} ${F + b} ${x + a - s} ${F + b}Q${x + a} ${F + b} ${x + a} ${F + b - s}Z`, {fill: '#fff3c9'})))];
+  }}
+];
+const frame = (i, t, loops = 0, chips = true) => {
+  const s = STEPS[i], from = STEPS[i ? i - 1 : 0].cam, k = ease(t, s.camAt || 0, (s.camAt || 0) + 1), [cx, cy, z] = s.cam.map((v, j) => mix(from[j], v, loops && !s.camAt ? 1 : k));
+  const kids = s.draw(t).flat(9), over = kids.filter(x => x?.over).map(x => x.over), body = kids.filter(x => x && !x.over);
+  return [defs(), g({transform: `translate(${W / 2} ${H / 2}) scale(${Math.round(z * 1000) / 1000}) translate(${r1(-cx)} ${r1(-cy)})`}, backdrop(), body), g({}, chips && over),
+    // a repeated step dips to dark instead of jumping back to its start
+    n('rect', {width: W, height: H, fill: '#1d0f13', opacity: loops ? r1(1 - lin(t, 0, .35)) : 0})];
+};
+let uid = 0;
+const own = (v, id) => typeof v !== 'object' ? v : {tag: v.tag, at: Object.fromEntries(Object.entries(v.at).map(([k, x]) => [k, typeof x === 'string' && (k === 'id' || x.startsWith('url(')) ? x.replace('U-', id) : x])), kids: v.kids.map(k => own(k, id))};
+const wrap = (kids, label) => n('svg', {class: 'gd-svg', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': label}, kids);
+window.BPArt = {...window.BPArt, shake: {
+  still: (i, label, t = STEPS[i].still) => str(own(wrap(frame(i, t, 0, false), label), `a${++uid}-`)),
+  live: (host, i, label) => {
+    const id = `a${++uid}-`;
+    let was = own(wrap(frame(i, 0), label), id);
+    const el = make(was); host.replaceChildren(el);
+    return {el, dur: STEPS[i].dur * 1000, t: 0, loops: 0, draw(ms, loops = 0) { const now = own(wrap(frame(i, ms / 1000, loops), label), id); patch(el, was, now); was = now; }};
+  }
+}};
+}
