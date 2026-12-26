@@ -84,6 +84,7 @@ const mlOf = i => {
   if (/dash|soak the cube/.test(a)) return /soak/.test(a) ? 1.6 : 0.8;
   if (/top|fill/.test(a)) return /prosecco|champagne|wine/i.test(i.n) ? 100 : 120;
   if (/^\s*50\s*%/.test(a)) return 75;                       // half of a 150ml flute (Mimosa)
+  if (/¾ of glass/.test(a)) return 90;                       // three quarters of a 120ml fill
   if (/shot glass/.test(a)) return 50;                       // the fizz on the side
   m = /(\d+)?\s*shot/.exec(a); if (m) return (+m[1] || 1) * 25; // espresso
   if (/juice from 1\/2/.test(a)) return 12.5;

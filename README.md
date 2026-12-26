@@ -14,6 +14,9 @@ entry: it keeps the house id (`h-…`) and section, and holds the spec-book spec
 is the book page). `DRINK_MOVED` maps each retired spec-book id to that entry, so old
 links, menus, prices and quiz scores still work.
 
+Entries marked `"from":"cheat"` come from the cocktail and mocktail cheat sheets, where 1 is a 25ml shot. Only drinks the
+app did not already have were added.
+
 ## Finding your way around (`home.js`, `home.css`, `shell.js`)
 
 - **Home** (`#home`) opens first in both apps: tonight's menu, checklist, drill and drink of the day for

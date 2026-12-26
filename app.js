@@ -31,7 +31,7 @@ const SPIRITS = [
   ['Vodka', /vodka|absolut|kurant/i],
   ['Rum', /\brum\b|havana|goslings|wray|old j|tiki fire|malibu|cacha|jaloviina/i],
   ['Tequila', /tequila|el jimador|olmeca/i],
-  ['Whisky', /whisk|bourbon|\brye\b|scotch|wild turkey|jack daniel|rittenhouse/i],
+  ['Whisky', /whisk|bourbon|\brye\b|\bscotch|wild turkey|jack daniel|rittenhouse/i],
   ['Brandy and cognac', /brandy|cognac|calvados|martell|pisco|xant/i],
   ['Prosecco and Champagne', /prosecco|champagne/i],
   ['Liqueur-led', /./]
@@ -64,11 +64,11 @@ D.forEach(prepD);
 const COLORS = [
   [/tomato/i, '#b8321f'], [/espresso|coffee|kahl|cola|jallu|black russian/i, '#3a1d12'],
   [/milk|cream|half|baileys|egg\b|ice cream|cacao blanc/i, '#efe1c6'],
-  [/menthe/i, '#7fd1a6'], [/midori|melon|sour apple|pisang|apple liqueur/i, '#93c83e'],
+  [/blue cura/i, '#3f9fd8'], [/menthe/i, '#7fd1a6'], [/midori|melon|sour apple|sourz|kiwi|pisang|apple liqueur/i, '#93c83e'],
   [/cranberry|grenadine|raspberr|strawberr|campari|cassis|hibiscus|chambord|framboise|blackberr|m[uû]re|cerise|heering|cherry brandy|lingonberry|coquelicot|blueberry/i, '#c4182f'],
   [/aperol|orange juice|blood/i, '#f2901d'], [/violette/i, '#b7a5dc'],
   [/pineapple|passion|peach|mango|banana|galliano|lemonade|ginger ale|ginger beer|pamplemousse/i, '#f1c84b'],
-  [/bourbon|rye|whisk|scotch|brandy|cognac|calvados|port|vermouth|punt|dark rum|goslings|amaretto|disaronno|drambuie|j.germeister|turkey|sherry|tea/i, '#b5651d'],
+  [/bourbon|rye|whisk|\bscotch|brandy|cognac|calvados|port|vermouth|punt|dark rum|goslings|amaretto|disaronno|drambuie|j.germeister|turkey|sherry|tea/i, '#b5651d'],
   [/chartreuse|lime cordial|st germain|elderflower/i, '#d9e27a']
 ];
 const liquid = d => {
@@ -332,7 +332,7 @@ const renderDrink = d => {
    ${d.prep.map(p => `<div class="note"><b>Prep.</b> ${esc(p)}</div>`).join('')}
    ${d.notes.map(p => `<div class="note"><b>Spec note.</b> ${esc(p)}</div>`).join('')}
    ${twin.length ? `<div class="note"><b>Also in the ${d.src === 'book' ? 'house menu' : 'spec book'}:</b> ${twin.map(t => `<a href="#${t.id}">${esc(t.name)}${t.page ? ' (p.' + t.page + ')' : ''}</a>`).join(', ')}. ${d.src === 'book' ? 'Behind the bar, serve the house spec.' : 'Compare the two so you know the difference.'}</div>` : ''}
-   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : 'From the house spec sheets (revised, with method from the Cardiff sheet).'}</p>
+   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : d.from === 'cheat' ? 'From the house cheat sheet (1 shot = 25ml).' : 'From the house spec sheets (revised, with method from the Cardiff sheet).'}</p>
   </div><div>
    <h3>Method</h3>
    <ol class="steps">${steps.map(s => `<li><span><b>${esc(s.s)}</b>${s.list ? `<br>${s.list.map(esc).join('<br>')}` : ''}${s.tip ? `<br><span class="muted">${esc(s.tip)}</span>` : ''}</span></li>`).join('')}</ol>
