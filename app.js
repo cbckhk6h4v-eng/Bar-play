@@ -77,7 +77,7 @@ const liquid = d => {
   return '#e7eef0';
 };
 const gtype = g => {
-  g = g.toLowerCase();
+  g = g.toLowerCase().split('+')[0]; // "Coupette + shot glass" is drawn as the coupette
   if (/teapot|teacup|cup and saucer|^cup/.test(g)) return 'cup';
   if (/pineapple/.test(g)) return 'pine';
   if (/flask/.test(g)) return 'flask';
@@ -290,17 +290,23 @@ secChips.innerHTML = SECTIONS.map(([k, l]) => `<button class="chip" type="button
 $('#fspirit').innerHTML += [...SPIRITS.map(s => s[0]), 'Alcohol-free'].map(s => `<option>${s}</option>`).join('');
 const sOrder = {Venue: -1, Mine: 6, Signature: 0, Prosecco: 1, 'House Classic': 2, Shot: 3, Mocktail: 4, 'Alcohol-free': 4.5, 'Spec book': 5};
 const secLabel = d => d.src === 'venue' ? 'Venue spec' : d.src === 'mine' ? 'My spec book' : d.src === 'zero' ? 'Alcohol-free' : d.src === 'book' ? `Spec book p.${d.page}` : ({Signature: 'House signature', Prosecco: 'House prosecco', 'House Classic': 'House classic', Shot: 'House shot', Mocktail: 'House mocktail'}[d.sec]);
-let shown = [];
+let shown = [], most = 24, asked = '';
+const PAGE = 24;
 const renderList = () => {
-  const q = $('#q').value.trim().toLowerCase(), sp = $('#fspirit').value, me = $('#fmethod').value;
+  const q = $('#q').value.trim(), sp = $('#fspirit').value, me = $('#fmethod').value;
   const f = (SECTIONS.find(s => s[0] === sec) || SECTIONS[0])[2];
-  const words = q.split(/\s+/).filter(Boolean);
   if (!SECTIONS.some(s => s[0] === sec)) sec = 'all';
-  shown = D.filter(d => f(d) && (!sp || d.sp.includes(sp)) && (!me || d.mt.includes(me)) && words.every(w => d.text.includes(w) || d.text.includes(fold(w))))
-    .sort((a, b) => (sOrder[a.sec] - sOrder[b.sec]) || (a.src === 'book' && b.src === 'book' ? a.page - b.page : 0));
-  $('#count').textContent = `${shown.length} drink${shown.length === 1 ? '' : 's'}`;
-  $('#list').innerHTML = shown.map(d => `<a class="card" href="#${d.id}">${pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[\/(,]/)[0].trim())} · ${esc(d.method)}</small><small>${esc(secLabel(d))}</small></span></a>`).join('') || '<p class="muted">Nothing matches. Try fewer words or another collection.</p>';
+  // Changing what is asked for goes back to the first page; anything else keeps the drinks already on screen.
+  const ask = [sec, q, sp, me].join('|'); if (ask !== asked) { asked = ask; most = PAGE; }
+  const found = window.BPFind.filter(D.filter(d => f(d) && (!sp || d.sp.includes(sp)) && (!me || d.mt.includes(me))), q, d => d.text);
+  shown = [...found.list].sort((a, b) => (sOrder[a.sec] - sOrder[b.sec]) || (a.src === 'book' && b.src === 'book' ? a.page - b.page : 0));
+  $('#count').textContent = `${shown.length} drink${shown.length === 1 ? '' : 's'}${found.close && shown.length ? ', closest matches' : ''}`;
+  $('#list').innerHTML = shown.slice(0, most).map(d => `<a class="card" href="#${d.id}">${pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[\/(,]/)[0].trim())} · ${esc(d.method)}</small><small>${esc(secLabel(d))}</small></span></a>`).join('') || '<p class="muted">Nothing matches. Try fewer words or another collection.</p>';
+  const left = shown.length - most;
+  $('#more').innerHTML = left > 0 ? `<button type="button" class="btn alt" id="showmore">Show ${Math.min(PAGE * 2, left)} more</button>` : '';
 };
+$('#list').insertAdjacentHTML('afterend', '<div id="more" class="more"></div>');
+$('#more').addEventListener('click', e => { if (!e.target.closest('button')) return; const from = most; most += PAGE * 2; renderList(); $('#list').children[from]?.focus({preventScroll: true}); });
 secChips.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; sec = b.dataset.s; store.set('sec', sec); secChips.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderList(); });
 ['#q', '#fspirit', '#fmethod'].forEach(s => $(s).addEventListener('input', renderList));
 {
@@ -311,6 +317,9 @@ secChips.addEventListener('click', e => { const b = e.target.closest('[data-s]')
 addEventListener('claude:export', e => e.detail.setRows('#list', D.map(d => ({Drink: d.name, Collection: secLabel(d), Glass: d.glass, Ice: d.ice, Method: d.method, Ingredients: d.ings.map(line).join('; '), Garnish: d.garnish, Notes: d.notes.join(' ')}))));
 
 let unit = store.get('unit', 'ml');
+// Notes comparing the two versions of the house spec sheets are for managers, not for service.
+const INTERNAL = /Cardiff|\brevised\b|the sheet (gives only|says)/i;
+const notesFor = d => document.documentElement.dataset.mode === 'manager' ? d.notes : d.notes.filter(n => !INTERNAL.test(n));
 const renderDrink = d => {
   const steps = stepsOf(d), techs = techFor(d);
   const twin = d.twin.map(id => byId[id]).filter(Boolean);
@@ -321,22 +330,24 @@ const renderDrink = d => {
    <div class="tag">${esc(secLabel(d))}</div>
    <h2>${esc(d.name)}</h2>
    <div class="facts"><div><span>Glass</span><b>${esc(d.glass)}</b></div><div><span>Ice</span><b>${esc(d.ice || 'None')}</b></div><div><span>Method</span><b>${esc(d.method)}</b></div><div><span>Garnish</span><b>${esc(d.garnish || 'None')}</b></div></div>
-   <div class="actions"><button class="btn" type="button" id="coachme">Coach me through it</button><a class="btn alt" href="#quiz-${d.id}">Quiz me on this</a>${window.SCX?.drinkActions(d) || ''}</div>
-   ${window.SCX?.drinkInfo(d) || ''}
-  </div></div></div>
-  <div class="wrap dbody"><div>
+   ${window.SCX?.drinkTop?.(d) || ''}
    <h3>Spec <span class="units" role="group" aria-label="Units">${units.map(u => `<button type="button" data-u="${u}" aria-pressed="${u === unit}">${u}</button>`).join('')}</span></h3>
    <table><tbody>${d.ings.map(i => `<tr><td class="num">${esc(amt(i, unit))}</td><td>${esc(i.n)}</td></tr>`).join('')}</tbody></table>
    ${d.src === 'house' && !d.page && unit === 'oz' ? '<p class="src">Ounces are rounded from the house ml spec; pour the ml.</p>' : ''}
-   ${d.optional ? `<div class="note"><b>Variations.</b> ${esc(d.optional)}</div>` : ''}
-   ${d.prep.map(p => `<div class="note"><b>Prep.</b> ${esc(p)}</div>`).join('')}
-   ${d.notes.map(p => `<div class="note"><b>Spec note.</b> ${esc(p)}</div>`).join('')}
-   ${twin.length ? `<div class="note"><b>Also in the ${d.src === 'book' ? 'house menu' : 'spec book'}:</b> ${twin.map(t => `<a href="#${t.id}">${esc(t.name)}${t.page ? ' (p.' + t.page + ')' : ''}</a>`).join(', ')}. ${d.src === 'book' ? 'Behind the bar, serve the house spec.' : 'Compare the two so you know the difference.'}</div>` : ''}
-   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : d.from === 'cheat' ? 'From the house cheat sheet (1 shot = 25ml).' : 'From the house spec sheets (revised, with method from the Cardiff sheet).'}</p>
-  </div><div>
+   <div class="actions"><button class="btn" type="button" id="coachme">Coach me through it</button><a class="btn alt" href="#quiz-${d.id}">Quiz me on this</a>${window.SCX?.drinkActions(d) || ''}</div>
+  </div></div></div>
+  <div class="wrap dbody"><div>
    <h3>Method</h3>
    <ol class="steps">${steps.map(s => `<li><span><b>${esc(s.s)}</b>${s.list ? `<br>${s.list.map(esc).join('<br>')}` : ''}${s.tip ? `<br><span class="muted">${esc(s.tip)}</span>` : ''}</span></li>`).join('')}</ol>
    ${techs.length ? `<div class="techs">${techs.map(k => `<a href="#tech-${k}">${esc(TECH[k].t)}</a>`).join('')}</div>` : ''}
+  </div><div>
+   ${window.SCX?.drinkInfo(d) || ''}
+   ${d.optional ? `<div class="note"><b>Variations.</b> ${esc(d.optional)}</div>` : ''}
+   ${d.prep.map(p => `<div class="note"><b>Prep.</b> ${esc(p)}</div>`).join('')}
+   ${notesFor(d).map(p => `<div class="note"><b>${INTERNAL.test(p) ? 'Spec history, managers only.' : 'Spec note.'}</b> ${esc(p)}</div>`).join('')}
+   ${twin.length ? `<div class="note"><b>Also in the ${d.src === 'book' ? 'house menu' : 'spec book'}:</b> ${twin.map(t => `<a href="#${t.id}">${esc(t.name)}${t.page ? ' (p.' + t.page + ')' : ''}</a>`).join(', ')}. ${d.src === 'book' ? 'Behind the bar, serve the house spec.' : 'Compare the two so you know the difference.'}</div>` : ''}
+   <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : d.from === 'cheat' ? 'From the house cheat sheet (1 shot = 25ml).' : 'From the house spec sheets.'}</p>
+   ${window.SCX?.drinkMore?.(d) || ''}
   </div></div>`;
   if (d.src === 'zero') v.querySelector('p.src:last-of-type').textContent = 'A suggested alcohol-free spec, written for Bar Play.';
   v.querySelector('#coachme').addEventListener('click', () => openCoach(d));
@@ -345,10 +356,43 @@ const renderDrink = d => {
 
 /* ---------- coach ---------- */
 let cs = null;
-const openCoach = d => { cs = {d, steps: stepsOf(d), i: 0}; $('#coach').classList.add('on'); $('#cname').textContent = d.name; drawCoach(); $('#cnext').focus(); };
-const closeCoach = () => { $('#coach').classList.remove('on'); stopTimer(); cs = null; };
+/* Opening the coach adds a step to the phone's history, so Back closes it and stays on the drink.
+   Everything behind it is inert while it is open: focus and screen readers stay in the coach. */
+const BEHIND = () => [...document.body.children].filter(e => e.id !== 'coach' && e.id !== 'toast' && !/^(SCRIPT|LINK|STYLE)$/.test(e.tagName));
+const openCoach = d => {
+  cs = {d, steps: stepsOf(d), i: 0}; $('#coach').classList.add('on'); $('#cname').textContent = d.name;
+  BEHIND().forEach(e => { if (!e.inert) { e.inert = true; e.dataset.coachInert = ''; } });
+  history.pushState({coach: true}, ''); drawCoach(); $('#cnext').focus();
+};
+const shutCoach = () => {
+  if (!cs) return;
+  $('#coach').classList.remove('on'); stopTimer(); cs = null;
+  document.querySelectorAll('[data-coach-inert]').forEach(e => { e.inert = false; delete e.dataset.coachInert; });
+  $('#coachme')?.focus({preventScroll: true});
+};
+const closeCoach = () => { if (!cs) return; shutCoach(); if (history.state?.coach) history.back(); };
+addEventListener('popstate', shutCoach);
+addEventListener('hashchange', shutCoach);
 let tick = null;
 const stopTimer = () => { clearInterval(tick); tick = null; };
+// Three short beeps and a buzz when the time is up. The sound has to be set up on a tap, or phones block it.
+// iPhones mute web sounds in silent mode unless the page asks to play like a music app. It can pause other
+// music, so ask only while the beeps play.
+let sound = null;
+const playAs = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
+const readySound = () => { try { sound ||= new (window.AudioContext || window.webkitAudioContext)(); if (sound.state !== 'running') sound.resume(); } catch (e) { sound = null; } };
+const chime = () => {
+  try { navigator.vibrate?.([200, 100, 200, 100, 400]); } catch (e) {}
+  if (!sound) return;
+  playAs('playback'); setTimeout(() => playAs('auto'), 1200);
+  if (sound.state !== 'running') sound.resume().catch(() => {});
+  [0, .25, .5].forEach((at, i) => {
+    const o = sound.createOscillator(), g = sound.createGain(), t = sound.currentTime + at;
+    o.frequency.value = i === 2 ? 1320 : 990; o.type = 'triangle';
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+    o.connect(g).connect(sound.destination); o.start(t); o.stop(t + .22);
+  });
+};
 const drawCoach = () => {
   stopTimer();
   const s = cs.steps[cs.i], n = cs.steps.length;
@@ -363,8 +407,12 @@ const drawCoach = () => {
 };
 $('#cgo').addEventListener('click', () => {
   const s = cs.steps[cs.i]; if (tick) { stopTimer(); $('#cgo').textContent = 'Start timer'; return; }
-  let left = s.t; $('#ct').textContent = left; $('#cgo').textContent = 'Stop';
-  tick = setInterval(() => { left--; $('#ct').textContent = Math.max(left, 0); if (left <= 0) { stopTimer(); $('#cgo').textContent = 'Again'; $('#ct').textContent = 'Done'; } }, 1000);
+  readySound();
+  const end = Date.now() + s.t * 1000; $('#ct').textContent = s.t; $('#cgo').textContent = 'Stop';
+  tick = setInterval(() => {
+    const left = Math.ceil((end - Date.now()) / 1000); $('#ct').textContent = Math.max(left, 0);
+    if (left <= 0) { stopTimer(); $('#cgo').textContent = 'Again'; $('#ct').textContent = 'Done'; chime(); }
+  }, 200);
 });
 $('#cnext').addEventListener('click', () => { if (cs.i < cs.steps.length - 1) { cs.i++; drawCoach(); } else closeCoach(); });
 $('#cprev').addEventListener('click', () => { if (cs.i > 0) { cs.i--; drawCoach(); } });
@@ -375,12 +423,12 @@ addEventListener('keydown', e => { if (!cs) return; if (e.key === 'ArrowRight') 
 const users = k => D.filter(d => techFor(d).includes(k));
 $('#tlist').innerHTML = Object.entries(TECH).map(([k, t]) => {
   const u = users(k), house = u.filter(d => d.src === 'house').slice(0, 6), more = u.length - house.length;
-  return `<article class="tcard" id="tech-${k}"><div class="pic">${techPic(k)}</div><div class="in"><h3>${esc(t.t)}</h3>
+  return `<details class="tcard" id="tech-${k}"><summary><span class="pic">${techPic(k)}</span><h3>${esc(t.t)}</h3></summary><div class="in">
   <ul>${t.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
   <p><b>Watch out:</b> ${t.miss.map(esc).join(' ')}</p>
-  <a class="watch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.q)}" target="_blank" rel="noopener">Watch video demos ›</a>
+  <a class="watch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(t.q)}" target="_blank" rel="noopener">Search YouTube for demos ›</a>
   ${u.length ? `<p class="muted" style="margin:6px 0 0">Used in ${house.map(d => `<a href="#${d.id}">${esc(d.name)}</a>`).join(', ')}${more > 0 ? `${house.length ? ' and ' : ''}${more} more` : ''}.</p>` : ''}
-  </div></article>`;
+  </div></details>`;
 }).join('');
 
 /* ---------- quiz ---------- */
@@ -480,8 +528,7 @@ const check = () => {
 $('#qarea').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'qcheck') return check();
-  if (t.id === 'qskip' || t.id === 'qnext') return newQ();
-  if (t.id === 'qagain') return newQ(Q.d);
+  if (t.id === 'qskip' || t.id === 'qnext' || t.id === 'qagain') { newQ(t.id === 'qagain' ? Q.d : undefined); if ($('#qarea').getBoundingClientRect().top < 0) $('#qarea').scrollIntoView(); return; }
   if (t.id === 'qflip') { Q.flip = !Q.flip; return flash(Q.d, true); }
   if (t.id === 'qknow' || t.id === 'qnot') { save(Q.d, t.id === 'qknow' ? 1 : 0); return newQ(); }
   if (t.dataset.qq !== undefined) return answerQuick(+t.dataset.qq);
@@ -520,6 +567,19 @@ $('#qstart').addEventListener('click', () => newQ());
 $('#qmode').addEventListener('change', () => newQ());
 $('#qdeck').addEventListener('change', () => newQ());
 
+/* ---------- keep the place ----------
+   Quizzes and drills redraw after every tap, which drops keyboard and screen reader focus to the
+   top of the page. Put it back on the same button, or on the next thing to press. */
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('main button'), sec = b?.closest('main>section'); if (!sec) return;
+  const same = b.id ? '#' + CSS.escape(b.id) : [...b.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+  setTimeout(() => {
+    if (b.isConnected || sec.hidden || (document.activeElement && document.activeElement !== document.body)) return;
+    const to = (same && sec.querySelector(`button${same}:not(:disabled)`)) || sec.querySelector('#qnext,[data-dr=next],.qcard button:not(:disabled),.panel button:not(:disabled)');
+    to?.focus({preventScroll: true});
+  }, 0);
+}, true);
+
 /* ---------- routing ---------- */
 const VIEWS = ['drinks', 'drink', 'techniques', 'quiz', ...(window.SCX?.views || [])];
 const route = () => {
@@ -533,7 +593,7 @@ const route = () => {
   VIEWS.forEach(x => $('#v-' + x).hidden = x !== v);
   window.SCX?.nav(v);
   document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.v === (v === 'drink' ? 'drinks' : v) ? 'page' : 'false'));
-  if (h.startsWith('tech-')) setTimeout(() => document.getElementById(h)?.scrollIntoView(), 0); else scrollTo(0, 0);
+  if (h.startsWith('tech-')) { const t = document.getElementById(h); if (t) { t.open = true; setTimeout(() => t.scrollIntoView(), 0); } } else scrollTo(0, 0);
 };
 addEventListener('hashchange', route);
 window.SC = {isZero, D, byId, esc, store, amt, line, pic, glassSVG, prepD, renderList, route, secLabel, techFor, TECH, shuffle, norm, fold, choices, QUICK, qamt, amtChoices, specTable, save, hist: () => hist, MYSTERY, SECTIONS};

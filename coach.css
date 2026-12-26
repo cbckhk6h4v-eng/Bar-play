@@ -71,7 +71,7 @@ nav a.cx-due::after{content:"";width:8px;height:8px;border-radius:50%;background
 /* pour log */
 .cx-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
 .cx-chart{margin:0 0 18px}
-.cx-chart svg{width:100%;height:auto;display:block;font:11px Inter,sans-serif;fill:var(--mute)}
+.cx-chart svg{width:100%;height:auto;display:block;font:12px Inter,sans-serif;fill:var(--mute)}
 .cx-chart{max-width:720px}
 .cx-chart .band{fill:color-mix(in srgb,var(--ok) 12%,transparent)}
 .cx-chart .grid{stroke:var(--line);stroke-width:1}

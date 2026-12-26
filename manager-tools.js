@@ -59,7 +59,7 @@ const teamReport = (ps, md) => `
   <p class="muted">✓ Signed = the manager has signed the drink off. A percentage is the person's best full spec test; Practising means quick questions only; – means not tried yet.</p>`;
 const personReport = (p, md) => {
   const s = personSummary(p, md), c = p.course, sig = dso[p.id] || {};
-  const steps = [['Glassware', c.glass], ['Techniques', c.tech], ['Menu mastered', md.length && s.mast / md.length >= .9], ['Speed round 15+', (c.speed || 0) >= 15], ['Ticket rush 80%+', (c.rush?.acc || 0) >= 80], ['Manager sign-off', !!s.overall]];
+  const steps = [['First week', A.weekDone(c)], ['Menu mastered', md.length && s.mast / md.length >= .9], ['Speed round 15+', (c.speed || 0) >= 15], ['Rush hour 80%+', (c.rush?.acc || 0) >= 80], ['Manager sign-off', !!s.overall]];
   return `
   <div class="panel">
    <h3>${esc(p.name)}</h3>
@@ -83,7 +83,7 @@ const reports = () => {
   h.innerHTML = A.head('Training reports', `Who has signed off which drinks on the ${esc(A.menuLabel()).toLowerCase()}. Export a report as a PDF for audits or a new starter's file.`, `<p class="muted noprint">${esc(A.status)}</p>`) + `<div class="wrap pad">
    <div class="panel noprint f3">
     <label>Report for<select id="rp-who"><option value="">Whole team</option>${ps.map(x => `<option value="${esc(x.id)}" ${x.id === rpWho ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-    <label>Your name, shown as trainer<input id="rp-me" value="${esc(myName())}" placeholder="Manager" autocomplete="name"></label>
+    ${myName() ? '' : '<label>Your name, shown as trainer<input id="rp-me" placeholder="Manager" autocomplete="name"></label>'}
     <div class="actions">${pdfBtn('rp-pdf')}<button type="button" class="btn alt" id="rp-addbtn">Add a person</button></div>
    </div>
    ${rpAdd ? `<form class="panel noprint f3" id="rp-addform"><label>Name<input id="rp-name" required autocomplete="off"></label><label>Start date<input id="rp-start" type="date"></label><div class="actions"><button class="btn" type="submit">Add</button></div><p class="muted">For people who train on paper or on a shared phone. Staff who use the bartender app appear here on their own.</p></form>` : ''}
@@ -170,7 +170,7 @@ const unread = () => { const r = reads[whoAmI()]?.ids || {}; return annList().fi
 const news = () => {
   const h = A.host('news'), list = annList(), r = reads[whoAmI()]?.ids || {};
   h.innerHTML = A.head('News', 'Spec changes and menu news from your manager. Tap Got it once you have read each one, so they know.') + `<div class="wrap pad">
-   ${!A.me ? `<div class="panel"><label>Your name, so your manager knows who has read it<input id="nw-name" value="${esc(myName())}" placeholder="First and last name" autocomplete="name"></label></div>` : ''}
+   ${!A.me && !myName() ? `<div class="panel"><label>Your name, so your manager knows who has read it<input id="nw-name" value="${esc(myName())}" placeholder="First and last name" autocomplete="name"></label></div>` : ''}
    ${list.length ? list.map(a => { const d = a.drink && SC().byId[a.drink], seen = r[a.id]; return `<article class="panel ann ${seen ? '' : 'unread'}">
      <small class="muted">${esc(dstr(a.at))}${a.by ? ' · ' + esc(a.by) : ''}${seen ? '' : ' · <b class="newtag">New</b>'}</small>
      <h3>${esc(a.title)}</h3>${a.body ? `<p class="pre">${esc(a.body)}</p>` : ''}${d ? `<p><a class="btn alt sm" href="#${esc(d.id)}">Open the ${esc(d.name)} spec</a></p>` : ''}
@@ -240,13 +240,19 @@ const orderRows = W => {
   return rows.sort((a, b) => CATS.indexOf(a.cat) - CATS.indexOf(b.cat) || b.use - a.use);
 };
 const unitTxt = (r, q) => r.unit === 'fruit' ? `${Math.ceil(q)}` : `${(Math.round(q * 10) / 10).toFixed(1)} × ${r.size >= 1000 ? r.size / 1000 + 'L' : r.size + 'ml'}`;
+// Categories fold away so the page stays short. All of them open for printing.
+const skOpen = new Set(['Spirits']);
+document.addEventListener('toggle', e => { const c = e.target.dataset?.skcat; if (c && !printing) e.target.open ? skOpen.add(c) : skOpen.delete(c); }, true);
+let printing = false;
+addEventListener('beforeprint', () => { printing = true; document.querySelectorAll('.skcat:not([open])').forEach(d => { d.open = true; d.dataset.shut = ''; }); });
+addEventListener('afterprint', () => { document.querySelectorAll('.skcat[data-shut]').forEach(d => { d.open = false; delete d.dataset.shut; }); setTimeout(() => { printing = false; }, 100); });
 const stock = () => {
   const h = A.host('stock');
   if (!A.isManager()) return h.innerHTML = A.gateMsg();
   const W = weekly(), st = W.st, rows = orderRows(W), total = rows.reduce((a, r) => a + (r.cost || 0), 0), unpriced = rows.filter(r => r.order && r.cost == null && r.unit !== 'fruit').length;
   const perDay = 1 / Math.max(1, st.days);
   const servesWk = Math.round(st.covers * st.dpc);
-  h.innerHTML = A.head('Order stock', `Order sheets and a daily prep list for the ${esc(A.menuLabel()).toLowerCase()}, built from the covers you expect. Pars and counts save for next time.`) + `<div class="wrap pad">
+  h.innerHTML = A.head('Order stock', `An order sheet for the ${esc(A.menuLabel()).toLowerCase()}, built from the covers you expect. Pars and counts save for next time.`) + `<div class="wrap pad">
    <div class="panel f3 noprint">
     <label>Covers a week<input id="sk-covers" type="number" min="0" value="${st.covers}"></label>
     <label>Cocktails per cover<input id="sk-dpc" type="number" min="0" step="0.1" value="${st.dpc}"></label>
@@ -260,16 +266,13 @@ const stock = () => {
    </details>
 
    <div class="prtop"><h3 id="sk-order-h">Order sheet</h3><div class="actions noprint"><button type="button" class="btn alt sm" id="sk-copy" data-label="Copy order">Copy order</button>${pdfBtn('sk-pdf', 'Export PDF')}<button type="button" class="link" id="sk-clear">Clear counts</button></div></div>
-   ${printHead('Order sheet and prep list')}
+   ${printHead('Order sheet')}
    <p class="muted">Par = what you want on the shelf at the start of the week. Count what you have, and Order fills the gap. Pars start at one week's use plus safety stock until you set your own.</p>
-   <table class="stack cpt order"><thead><tr><th>Item</th><th>Use a week</th><th>Par</th><th>On hand</th><th>Order</th><th>Cost</th></tr></thead><tbody>${CATS.map(c => { const rs = rows.filter(r => r.cat === c); return rs.length ? `<tr class="cathead"><th colspan="6">${esc(c)}</th></tr>` + rs.map(r => `<tr><td>${esc(r.name)}</td><td>${unitTxt(r, r.use)}</td><td><input class="pin" type="number" min="0" step="1" data-skpar="${esc(r.k)}" value="${r.parSet ? r.par : ''}" placeholder="${r.par}" aria-label="Par for ${esc(r.name)}"></td><td><input class="pin" type="number" min="0" step="0.5" data-skon="${esc(r.k)}" value="${r.on ?? ''}" placeholder="0" aria-label="On hand ${esc(r.name)}"></td><td><b>${r.order}</b> ${r.unit === 'fruit' ? '' : '<small class="muted">bottles</small>'}</td><td>${r.cost == null ? '' : money(r.cost)}</td></tr>`).join('') : ''; }).join('')}</tbody>
-    <tfoot><tr><th colspan="5">Order total ex VAT${unpriced ? ` <small class="muted">(${unpriced} item${unpriced > 1 ? 's' : ''} not priced)</small>` : ''}</th><th>${money(total)}</th></tr></tfoot></table>
+   ${CATS.map(c => { const rs = rows.filter(r => r.cat === c); if (!rs.length) return ''; const n = rs.filter(r => r.order > 0).length; return `<details class="skcat" data-skcat="${esc(c)}" ${skOpen.has(c) ? 'open' : ''}><summary><b>${esc(c)}</b><span>${n ? `${n} to order` : 'Nothing to order'}</span></summary>
+   <table class="stack cpt order"><thead><tr><th>Item</th><th>Use a week</th><th>Par</th><th>On hand</th><th>Order</th><th>Cost</th></tr></thead><tbody>${rs.map(r => `<tr><td>${esc(r.name)}</td><td>${unitTxt(r, r.use)}</td><td><input class="pin" type="number" min="0" step="1" data-skpar="${esc(r.k)}" value="${r.parSet ? r.par : ''}" placeholder="${r.par}" aria-label="Par for ${esc(r.name)}"></td><td><input class="pin" type="number" min="0" step="0.5" data-skon="${esc(r.k)}" value="${r.on ?? ''}" placeholder="0" aria-label="On hand ${esc(r.name)}"></td><td><b>${r.order}</b> ${r.unit === 'fruit' ? '' : '<small class="muted">bottles</small>'}</td><td>${r.cost == null ? '' : money(r.cost)}</td></tr>`).join('')}</tbody></table></details>`; }).join('')}
+   <p class="sktotal"><span>Order total ex VAT${unpriced ? ` <small class="muted">(${unpriced} item${unpriced > 1 ? 's' : ''} not priced)</small>` : ''}</span><b>${money(total)}</b></p>
 
-   <h3>Daily prep list</h3>
-   <p class="muted">For one day of ${Math.round(servesWk * perDay)} cocktails, plus 10%. Fresh citrus juice keeps one shift. For batching a spec, use <a href="#prep">Prep</a>.</p>
-   <table class="stack"><thead><tr><th>Make</th><th>Amount</th></tr></thead><tbody>${Object.entries(W.prep).sort((a, b) => b[1] - a[1]).map(([n, ml]) => { const v = ml * perDay * 1.1; return `<tr><td>${esc(n)}</td><td><b>${v >= 1000 ? (v / 1000).toFixed(2) + ' L' : Math.ceil(v / 10) * 10 + 'ml'}</b></td></tr>`; }).join('') || '<tr><td colspan="2" class="muted">Nothing to prep for this menu.</td></tr>'}</tbody></table>
-   <h3>Garnish for the day</h3>
-   <table class="stack"><thead><tr><th>Garnish</th><th>Pieces</th></tr></thead><tbody>${Object.entries(W.garn).sort((a, b) => b[1] - a[1]).map(([n, q]) => `<tr><td>${esc(n)}</td><td><b>${Math.ceil(q * perDay * 1.1)}</b></td></tr>`).join('') || '<tr><td colspan="2" class="muted">No garnishes on this menu.</td></tr>'}</tbody></table>
+   <p>Need the prep for the day? <a href="#prep">Open the prep list</a>. It uses these covers, and can go straight onto the shift sheet.</p>
    ${pdfHint}
   </div>`;
 };
