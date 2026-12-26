@@ -235,7 +235,8 @@ const genSteps = d => {
   const m = d.method.toLowerCase(), g = glassWord(d.glass), ice = d.ice.toLowerCase();
   const up = /^none|^-/.test(ice) || !ice;
   const S = [];
-  S.push(up ? {s: `Chill the ${g}`, tip: 'Fill it with ice and water while you build, then tip it out just before you pour.'} : {s: `Grab a ${g}`, tip: `It will be served on ${ice.split('/')[0].trim()} ice.`});
+  const hot = up && /mug/.test(g);
+  S.push(hot ? {s: `Warm the ${g}`, tip: 'Fill it with hot water while you get the rest ready, then tip it out just before you pour.'} : up ? {s: `Chill the ${g}`, tip: 'Fill it with ice and water while you build, then tip it out just before you pour.'} : {s: `Grab a ${g}`, tip: `It will be served on ${ice.split('/')[0].trim()} ice.`});
   const base = d.ings.filter(i => !isTop(i));
   const tops = d.ings.filter(isTop);
   if (/soak/.test(m)) { S.push({s: 'Soak the sugar cube with the bitters', tip: 'On a napkin, until it is soaked through.', tech: 'soak'}); }
@@ -265,7 +266,7 @@ const genSteps = d => {
     if (/layer/.test(m)) S.push({s: 'Layer in this order', list: base.map(line), tip: 'Over the back of a barspoon, slowly.', tech: 'float'});
     else S.push({s: 'Pour into the glass', list: base.map(line)});
     if (/churn/.test(m)) S.push({s: 'Churn', tip: 'Spin the barspoon from the bottom up, then cap with crushed ice.', tech: 'churn'});
-    if (/stir/.test(m)) S.push({s: /gently|slowly/.test(m) ? 'Stir gently' : 'Stir', tip: 'A few turns to mix and chill.', tech: 'stir'});
+    if (/stir/.test(m)) S.push({s: /gently|slowly/.test(m) ? 'Stir gently' : 'Stir', tip: hot ? 'A few turns to mix.' : 'A few turns to mix and chill.', tech: 'stir'});
   }
   tops.forEach(i => {
     const fl = /float|crown/i.test(i.n + i.a), sk = /sink/i.test(i.n + i.a);
