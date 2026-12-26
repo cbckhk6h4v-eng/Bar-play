@@ -43,7 +43,7 @@ const frost = (x, y) => `<g class="g-frost">${[0, 1, 2, 3].map(i => `<circle cx=
 const SCENES = {
   chill: () => floor + coupe(100, 70, `<g class="g-drop">${ice(86, 66, 10)}${ice(100, 64, 10)}</g>`) + `<g class="g-twinkle">${frost(60, 60)}${frost(118, 52)}</g>`,
   measure: (col = '#e9a23b') => floor + smallTin(126, 104, '', liquidRect(114, 122, 24, 24, col)) + jigger(98, 40, 'g-jig') + stream('M120 67q6 3 6 16v60', col),
-  iceTin: () => floor + smallTin(48, 104, '', liquidRect(36, 122, 24, 24, '#e9a23b', '')) + tin(112, 66, 82) + `<g class="g-drop">${ice(97, 130)}${ice(113, 131)}${ice(104, 115)}${ice(94, 101)}${ice(114, 102)}</g>`,
+  iceTin: () => floor + tin(64, 66, 82) + smallTin(136, 104, '', liquidRect(124, 114, 24, 32, '#e9a23b', '')) + `<g class="g-drop">${ice(125, 133, 11)}${ice(137, 134, 11)}${ice(130, 121, 11)}${ice(122, 108, 11)}${ice(138, 109, 11)}</g>`,
   iceIn: () => floor + tin(100, 66, 82, liquidRect(80, 124, 40, 22, '#e9a23b', '')) + `<g class="g-drop">${ice(84, 124)}${ice(102, 128)}${ice(92, 108)}${ice(83, 94)}${ice(103, 95)}</g>`,
   seal: () => floor + tin(100, 76, 72) + `<g class="g-seal">${smallTinDown(100, 38)}</g>` + '<path class="g-tap" d="M150 58l12-6M150 66h14" stroke="#ffcf3a" stroke-width="3" stroke-linecap="round"/>',
   shake: (noIce) => `<g class="g-shake"><g transform="rotate(-70 100 80)">${smallTinDown(100, 32)}${tin(100, 70, 62)}</g></g>` + (noIce ? '<text x="100" y="150" text-anchor="middle" class="gd-tag">no ice</text>' : `<g class="g-twinkle">${frost(140, 110)}${frost(40, 40)}</g>`),
@@ -69,15 +69,15 @@ const S = (k, t, d, ...a) => ({k, t, d, a});
 const GUIDES = [
   {id: 'shake', t: 'Shake and strain', tech: ['shake', 'strain', 'dirty'], blurb: 'For drinks with citrus, syrup or liqueur that need chilling, diluting and air.', steps: [
     S('measure', 'Measure into the small tin', 'Jigger each ingredient in, cheapest first (juice, syrup), spirits last, so a mistake costs less.'),
-    S('iceTin', 'Fill the big tin with ice', 'Two-thirds full of fresh, hard cubed ice. More ice means colder and less watery, not more.'),
-    S('seal', 'Seal at a slight angle', 'Small tin in at an angle, one firm tap on top. One side of the tins should run in a straight line.'),
+    S('iceTin', 'Fill the small tin with ice', 'Straight onto the ingredients, full of fresh, hard cubed ice. More ice means colder and less watery, not more.'),
+    S('seal', 'Seal at a slight angle', 'Big tin over the top at an angle, one firm tap, then turn them over. One side of the tins should run in a straight line.'),
     S('shake', 'Shake hard, 10 to 12 seconds', 'Small tin towards you, over the shoulder, long hard strokes. Stop when the tin frosts.'),
     S('strain', 'Break the seal and strain', 'Tap the big tin where the two tins meet. Hawthorne on, strain onto fresh ice, never the shaking ice.'),
     S('wedge', 'Garnish and serve', 'Garnish as the spec says, napkin down, glass by the base.')]},
   {id: 'fine', t: 'Double (fine) strain', tech: ['fine'], blurb: 'Every drink served up in a coupe or martini glass: no ice chips, no pulp.', steps: [
     S('chill', 'Chill the glass first', 'Fill the coupe with ice and water while you build. Tip it out just before you strain.'),
     S('measure', 'Build in the small tin', 'Measure each ingredient into the small tin.', '#f0b6c0'),
-    S('iceTin', 'Ice and seal', 'Two-thirds ice in the big tin, seal at an angle.'),
+    S('iceTin', 'Ice and seal', 'Fill the small tin with ice, then seal the big tin over it at an angle.'),
     S('shake', 'Shake hard', '10 to 12 seconds, until the tin is too cold to hold for long.'),
     S('fine', 'Strain through both', 'Hawthorne on the tin, fine tea strainer over the glass. Tap the strainer to clear it as you pour.')]},
   {id: 'dry', t: 'Dry shake for egg white', tech: ['dry'], blurb: 'A thick, stable foam on sours, Clover Club and Pisco Sour.', steps: [
