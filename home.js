@@ -31,7 +31,7 @@ const firstName = () => (window.SpecSync?.team?.()?.name || A.P.profile?.name ||
 const tile = (go, ic, title, sub, cls = '', bar = null) => `<a class="hm-tile ${cls}" href="#${go}"><span class="hm-ic">${icon(ic, 24)}</span><b>${title}</b><small>${sub}</small>${bar == null ? '' : `<span class="hm-bar"><i style="width:${Math.round(bar * 100)}%"></i></span>`}</a>`;
 const row = (go, ic, title, sub, badge = '') => `<a class="hb-row" href="#${go}"><span class="hb-ic">${icon(ic, 22)}</span><span class="hb-tx"><b>${title}</b><small>${sub}</small></span>${badge ? `<span class="hb-badge">${badge}</span>` : ''}<span class="hb-go" aria-hidden="true">›</span></a>`;
 const strip = (title, ds) => ds.length ? `<h3 class="hm-h">${title}</h3><div class="hm-strip">${ds.map(d => `<a href="#${esc(d.id)}">${A.SC.pic(d)}<span>${esc(d.name)}</span></a>`).join('')}</div>` : '';
-const outs = () => (CS.get('shift', {}).out || []);
+const outs = () => window.BPIng.liveOut(CS.get('shift', {}));
 const outPanel = () => { const o = outs(); return o.length ? `<a class="hm-out" href="#tonight"><b>86'd tonight</b><span>${o.map(x => esc(x.item)).join(', ')}</span></a>` : ''; };
 const checkTile = () => { const c = window.BPChecks?.(); return c && c.total ? tile('checklists', 'check', `${c.name} list`, c.done === c.total ? 'All done' : `${c.done} of ${c.total} done`, '', c.done / c.total) : ''; };
 const searchBox = ph => `<button type="button" class="hm-search" data-bpsearch>${icon('search', 20)}<span>${ph}</span></button>`;

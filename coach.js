@@ -85,10 +85,10 @@ const watchFor = (view, sel, add) => {
 };
 X.drinkInfo = d => {
   let s = orig.drinkInfo ? orig.drinkInfo(d) : '';
-  const sh = shift(), plain = s => SC.fold(SC.norm(s)), name = plain(d.name);
-  const out = sh.out.find(o => plain(o.item) === name || name.includes(plain(o.item)) && plain(o.item).length > 3);
+  const sh = shift(), hit = window.BPIng.outFor(d, sh.out), out = hit && (hit.drink || hit.ing);
+  const outText = hit?.drink ? "86'd this shift" : hit ? `Out of ${hit.ing.item}${hit.garnish ? ' for the garnish' : hit.prep ? ' for the prep' : ''}` : '';
   const sp = sh.specials.find(o => o.drink === d.id);
-  if (out || sp) s += `<p class="cx-flags">${out ? `<a class="cx-flag out" href="#shift">86'd this shift${out.note ? ': ' + esc(out.note) : ''}</a>` : ''}${sp ? `<a class="cx-flag sp" href="#shift">Special this week${sp.note ? ': ' + esc(sp.note) : ''}</a>` : ''}</p>`;
+  if (out || sp) s += `<p class="cx-flags">${out ? `<a class="cx-flag out" href="#shift">${esc(outText)}${out.note ? ': ' + esc(out.note) : ''}</a>` : ''}${sp ? `<a class="cx-flag sp" href="#shift">Special this week${sp.note ? ': ' + esc(sp.note) : ''}</a>` : ''}</p>`;
   s += `<div class="cx-dvid"><h3>Video</h3>${slotHTML('drink:' + d.id, d.name)}</div>`;
   setTimeout(hydrateSlots, 0);
   return s;
@@ -227,7 +227,9 @@ const nextCard = () => {
 const grade = (d, ok, retry) => {
   CS.update('drill', drill(), st => {
     const today = dayKey(), c = st.cards[d.id] || {box: 0, right: 0, wrong: 0};
-    if (!retry) { if (ok) { c.box = Math.min(GAPS.length - 1, (c.box || 0) + 1); c.right++; } else { c.box = 1; c.wrong++; } c.due = addDays(today, ok ? GAPS[c.box] : 1); c.last = today; }
+    // SC.save has already counted the miss (tonight.js), so only the box and the date change here.
+    if (!ok) { c.box = 1; c.due = addDays(today, 1); c.last = today; }
+    else if (!retry) { c.box = Math.min(GAPS.length - 1, (c.box || 0) + 1); c.right++; c.due = addDays(today, GAPS[c.box]); c.last = today; }
     st.cards[d.id] = c; return st;
   });
 };
@@ -322,8 +324,8 @@ const stopRush = () => { clearInterval(rushIv); rushIv = null; if (RH && !RH.end
 const ingNames = d => [...new Set(d.ings.filter(i => !/garnish/i.test(i.n)).map(i => i.n))];
 const makeTicket = (d, pool, i, L) => {
   const right = ingNames(d), set = new Set(right.map(SC.norm));
-  const extra = SC.shuffle([...new Set(pool.filter(x => x !== d).flatMap(ingNames))].filter(n => !set.has(SC.norm(n)))).slice(0, Math.max(3, Math.min(5, 9 - right.length)));
-  return {d, no: 101 + i, at: i * L.gap * 1000, glass: SC.choices(d.glass, pool.map(x => x.glass)), ice: SC.choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', ...pool.map(x => x.ice)]), method: SC.choices(d.method, pool.map(x => x.method)), ingOpts: SC.shuffle([...right, ...extra]), ans: {}, picked: new Set(), status: 'waiting'};
+  const extra = SC.shuffle([...new Set(pool.filter(x => x !== d).flatMap(ingNames))].filter(n => !set.has(SC.norm(n)) && !right.some(x => window.BPIng.same.ing(x, n)))).slice(0, Math.max(3, Math.min(5, 9 - right.length)));
+  return {d, no: 101 + i, at: i * L.gap * 1000, glass: SC.choices(d.glass, pool.map(x => x.glass), 4, 'glass'), ice: SC.choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', ...pool.map(x => x.ice)], 4, 'ice'), method: SC.choices(d.method, pool.map(x => x.method), 4, 'method'), ingOpts: SC.shuffle([...right, ...extra]), ans: {}, picked: new Set(), status: 'waiting'};
 };
 const startRush = lv => {
   const L = LEVELS[lv] || LEVELS.busy, pool = menuDrinks().length >= 4 ? menuDrinks() : SC.D;
@@ -452,7 +454,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-pdel
 /* =================================================================
    Shift cheat sheet: specials, 86'd items, prep and notes
    ================================================================= */
-const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: s.out || [], prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
+const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: window.BPIng.liveOut(s), prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
 const saveShift = fn => CS.update('shift', shift(), s => { fn(s); s.updated = Date.now(); return s; });
 const canEdit = teamEdit;
 VR.shift = () => {
@@ -464,7 +466,7 @@ VR.shift = () => {
     ${ed ? `<form class="cx-add" data-sadd="specials"><select name="drink" aria-label="Drink"><option value="">Pick a drink…</option>${opts}</select><input name="note" placeholder="Price or note, e.g. £8 all week" aria-label="Note"><button class="btn" type="submit">Add</button></form>` : ''}</section>
    <section class="panel cx-86"><h3>86'd: we're out of</h3>
     ${s.out.length ? `<ul class="cx-list">${s.out.map(x => `<li><span><b>${esc(x.item)}</b>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}</span>${ed ? `<button type="button" class="cx-x" data-sdel="out:${esc(x.id)}" aria-label="Back in stock">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">Nothing 86\'d. Everything is on.</p>'}
-    ${ed ? `<form class="cx-add" data-sadd="out"><input name="item" list="cx-items" placeholder="Drink or ingredient, e.g. Passoã" aria-label="Item" required><input name="note" placeholder="Swap or note, e.g. offer the Pornstar instead" aria-label="Note"><button class="btn" type="submit">86 it</button></form><datalist id="cx-items">${SC.D.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist>` : ''}</section>
+    ${ed ? `<form class="cx-add" data-sadd="out"><input name="item" list="cx-items" placeholder="Drink or ingredient, e.g. Passoã" aria-label="Item" required><input name="note" placeholder="Swap or note, e.g. offer the Pornstar instead" aria-label="Note"><button class="btn" type="submit">86 it</button></form><datalist id="cx-items">${window.BPIng.pickList(SC.D).map(n => `<option value="${esc(n)}">`).join('')}</datalist>${window.BPOut?.last() || ''}` : ''}</section>
    <section class="panel"><h3>Prep and batch list <small class="muted">${prepDone}/${s.prep.length} done</small></h3>
     ${s.prep.length ? `<ul class="cx-list cx-prep">${s.prep.map(x => `<li><label><input type="checkbox" data-sprep="${esc(x.id)}" ${x.done ? "checked" : ""} ${ed ? "" : "disabled"}> <span>${esc(x.task)}</span></label>${ed ? `<button type="button" class="cx-x" data-sdel="prep:${esc(x.id)}" aria-label="Remove">✕</button>` : ''}</li>`).join('')}</ul>` : '<p class="muted">No prep listed.</p>'}
     ${ed ? `<form class="cx-add" data-sadd="prep"><input name="task" placeholder="e.g. Batch 2L sugar syrup, juice 30 limes" aria-label="Prep task" required><button class="btn" type="submit">Add</button></form>` : ''}</section>

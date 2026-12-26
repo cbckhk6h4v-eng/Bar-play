@@ -4,13 +4,14 @@
    signal (falling back to the saved copy after a short wait); photos and fonts come
    from the saved copy first. Bump VERSION when files are removed or renamed,
    or when a photo changes under the same name. */
-const VERSION = 'spec-v10';
+const VERSION = 'spec-v11';
 const CORE = [
   './',
   'index.html',
   'boot.js',
   'manager.html',
   'app.js',
+  'ingredients.js',
   'team.js',
   'data.js',
   'photos.js',

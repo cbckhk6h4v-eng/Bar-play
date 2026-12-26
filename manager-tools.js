@@ -44,7 +44,7 @@ const printHead = title => `<div class="printonly phead"><b>${esc(A.S.venue || '
 let rpWho = '', rpAdd = false;
 const drinkState = (p, d) => {
   const h = p.hist[d.id], s = dso[p.id]?.[d.id];
-  return {h, s, mastered: h?.best >= .9};
+  return {h, s, mastered: h?.full >= .9};
 };
 const personSummary = (p, md) => {
   let signed = 0, mast = 0, tried = 0, sum = 0;
@@ -53,10 +53,10 @@ const personSummary = (p, md) => {
 };
 const teamReport = (ps, md) => `
   <div class="stats"><div><b>${ps.length}</b><span>people</span></div><div><b>${ps.filter(p => A.signoffs[p.id]).length}</b><span>fully signed off</span></div><div><b>${md.length}</b><span>drinks on the ${esc(A.menuLabel()).toLowerCase()}</span></div></div>
-  <table class="stack"><thead><tr><th>Name</th><th>Drinks signed off</th><th>Mastered (90%+)</th><th>Average last score</th><th>Menu sign-off</th><th>Last trained</th></tr></thead><tbody>${ps.map(p => { const s = personSummary(p, md); return `<tr><td><button type="button" class="link" data-rpwho="${esc(p.id)}">${esc(p.name)}</button>${p.start ? `<br><small class="muted">Started ${esc(dstr(p.start))}</small>` : ''}</td><td>${s.signed}/${md.length}</td><td>${s.mast}/${md.length}</td><td>${s.avg == null ? '<span class="muted">Not started</span>' : pct(s.avg)}</td><td>${s.overall ? 'Yes, ' + dstr(s.overall.at) : 'Not yet'}</td><td>${dstr(p.at)}</td></tr>`; }).join('')}</tbody></table>
+  <table class="stack"><thead><tr><th>Name</th><th>Drinks signed off</th><th>Mastered (90%+ on a full test)</th><th>Average last score</th><th>Menu sign-off</th><th>Last trained</th></tr></thead><tbody>${ps.map(p => { const s = personSummary(p, md); return `<tr><td><button type="button" class="link" data-rpwho="${esc(p.id)}">${esc(p.name)}</button>${p.start ? `<br><small class="muted">Started ${esc(dstr(p.start))}</small>` : ''}</td><td>${s.signed}/${md.length}</td><td>${s.mast}/${md.length}</td><td>${s.avg == null ? '<span class="muted">Not started</span>' : pct(s.avg)}</td><td>${s.overall ? 'Yes, ' + dstr(s.overall.at) : 'Not yet'}</td><td>${dstr(p.at)}</td></tr>`; }).join('')}</tbody></table>
   <h3>Sign-offs by drink</h3>
-  <div class="scroll"><table class="matrix"><thead><tr><th>Drink</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${md.map(d => `<tr><td><a href="#${esc(d.id)}">${esc(d.name)}</a></td>${ps.map(p => { const x = drinkState(p, d); return `<td class="${x.s ? 'ms' : ''}">${x.s ? '✓ Signed' : x.h ? pct(x.h.best) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="muted">✓ Signed = the manager has signed the drink off. A percentage is the person's best quiz score so far; – means not tried yet.</p>`;
+  <div class="scroll"><table class="matrix"><thead><tr><th>Drink</th>${ps.map(p => `<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${md.map(d => `<tr><td><a href="#${esc(d.id)}">${esc(d.name)}</a></td>${ps.map(p => { const x = drinkState(p, d); return `<td class="${x.s ? 'ms' : ''}">${x.s ? '✓ Signed' : x.h?.full != null ? pct(x.h.full) : x.h ? 'Practising' : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="muted">✓ Signed = the manager has signed the drink off. A percentage is the person's best full spec test; Practising means quick questions only; – means not tried yet.</p>`;
 const personReport = (p, md) => {
   const s = personSummary(p, md), c = p.course, sig = dso[p.id] || {};
   const steps = [['Glassware', c.glass], ['Techniques', c.tech], ['Menu mastered', md.length && s.mast / md.length >= .9], ['Speed round 15+', (c.speed || 0) >= 15], ['Ticket rush 80%+', (c.rush?.acc || 0) >= 80], ['Manager sign-off', !!s.overall]];
@@ -72,7 +72,7 @@ const personReport = (p, md) => {
     ${trainees[p.id] ? `<button type="button" class="link" data-rpdel="${esc(p.id)}">Remove ${esc(p.name)}</button>` : ''}
    </div>
   </div>
-  <table class="stack"><thead><tr><th>Drink</th><th>Best score</th><th>Last score</th><th>Attempts</th><th>Signed off</th></tr></thead><tbody>${md.map(d => { const x = drinkState(p, d), so = sig[d.id]; return `<tr><td><a href="#${esc(d.id)}">${esc(d.name)}</a></td><td>${x.h ? pct(x.h.best) : '–'}</td><td>${x.h ? pct(x.h.last) : '–'}</td><td>${x.h?.n || 0}</td><td>${so ? `✓ ${esc(dstr(so.at))}${so.by ? ' by ' + esc(so.by) : ''} <button type="button" class="link noprint" data-rpun="${esc(p.id)}|${esc(d.id)}">Undo</button>` : `<button type="button" class="btn sm noprint" data-rpsign="${esc(p.id)}|${esc(d.id)}">Sign off</button><span class="printonly">Not yet</span>`}</td></tr>`; }).join('')}</tbody></table>
+  <table class="stack"><thead><tr><th>Drink</th><th>Best full test</th><th>Last score</th><th>Attempts</th><th>Signed off</th></tr></thead><tbody>${md.map(d => { const x = drinkState(p, d), so = sig[d.id]; return `<tr><td><a href="#${esc(d.id)}">${esc(d.name)}</a></td><td>${x.h?.full != null ? pct(x.h.full) : '–'}</td><td>${x.h ? pct(x.h.last) : '–'}</td><td>${x.h?.n || 0}</td><td>${so ? `✓ ${esc(dstr(so.at))}${so.by ? ' by ' + esc(so.by) : ''} <button type="button" class="link noprint" data-rpun="${esc(p.id)}|${esc(d.id)}">Undo</button>` : `<button type="button" class="btn sm noprint" data-rpsign="${esc(p.id)}|${esc(d.id)}">Sign off</button><span class="printonly">Not yet</span>`}</td></tr>`; }).join('')}</tbody></table>
   <div class="sigs"><div><span>Trainer</span><i></i><span>Date</span><i></i></div><div><span>Team member</span><i></i><span>Date</span><i></i></div></div>`;
 };
 const reports = () => {
@@ -117,7 +117,7 @@ document.addEventListener('click', e => {
   const u = t.closest('[data-rpun]'); if (u) { const [p, d] = u.dataset.rpun.split('|'); signDrink(p, d, false); }
   const b = t.closest('[data-rpbulk]'); if (b) {
     const p = people().find(x => x.id === b.dataset.rpbulk), m = {...(dso[p.id] || {})}; let n = 0;
-    A.menuDrinks().forEach(d => { if (p.hist[d.id]?.best >= .9 && !m[d.id]) { m[d.id] = {at: Date.now(), by: myName() || 'Manager'}; n++; } });
+    A.menuDrinks().forEach(d => { if (p.hist[d.id]?.full >= .9 && !m[d.id]) { m[d.id] = {at: Date.now(), by: myName() || 'Manager'}; n++; } });
     if (!n) { A.flash('No new mastered drinks to sign off.'); return; }
     dso = {...dso, [p.id]: m}; TS.drinkSignoffs.save(p.id, m).catch(fail('Sign-off')); A.flash(`Signed off ${n} drink${n > 1 ? 's' : ''}.`); reports();
   }
@@ -224,7 +224,7 @@ const weekly = () => {
       const ml = A.mlOf(i); if (!ml) return;
       if (freshJuice(i.n)) { const f = fruitOf(i.n); if (f) fruit[f[0]] = (fruit[f[0]] || 0) + ml * n / f[2]; prep[i.n] = (prep[i.n] || 0) + ml * n; return; }
       if ((A.PREPRE.test(i.n) && !/juice|monin|giffard|grenadine|rose's|bottled/i.test(i.n)) || /house|homemade|infus/i.test(i.n)) prep[i.n] = (prep[i.n] || 0) + ml * n;
-      else { const k = A.pkey(i.n); items[k] = items[k] || {name: i.n, ml: 0}; items[k].ml += ml * n; }
+      else { const k = A.pkey(i.n); items[k] = items[k] || {name: A.ingName(i.n), ml: 0}; items[k].ml += ml * n; }
     });
     if (d.garnish && !/^none/i.test(d.garnish)) { garn[d.garnish] = (garn[d.garnish] || 0) + n; const f = fruitOf(d.garnish); if (f) fruit[f[0]] = (fruit[f[0]] || 0) + n / f[3]; }
   });
@@ -297,7 +297,7 @@ const gpRows = () => {
   const W = weekly(), S = A.S;
   return A.menuDrinks().map(d => {
     const c = A.costOf(d, A.prices), sell = +S.sell?.[d.id] || 0, gp = A.gpAt(c.cost, sell), net = sell / (1 + S.vat / 100);
-    return {d, cost: c.cost, missing: c.missing, sell, gp, cash: sell ? net - c.cost : null, sug: nicePrice(A.suggested(c.cost)), wk: W.serves[d.id] || 0};
+    return {d, cost: c.cost, missing: c.missing, loose: c.loose, sell, gp, cash: sell ? net - c.cost : null, sug: nicePrice(A.suggested(c.cost)), wk: W.serves[d.id] || 0};
   });
 };
 const advice = r => {
@@ -336,7 +336,7 @@ const gp = () => {
    </div>` : `<div class="panel"><h3>Nothing to chart yet</h3><p>Enter bottle prices and your sale prices in <a href="#costing">Costing</a> and this page fills in.</p></div>`}
    ${rows.some(r => r.cost) ? `<h3>Price suggestions</h3>
    ${rows.some(r => !r.cost) ? `<p class="muted">${rows.filter(r => !r.cost).length === 1 ? '1 drink is left out until its' : rows.filter(r => !r.cost).length + ' drinks are left out until their'} bottles are priced.</p>` : ''}
-   <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.filter(r => r.cost).sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
+   <table class="stack"><thead><tr><th>Drink</th><th>Cost</th><th>Price now</th><th>GP</th><th>Margin a drink</th><th>Suggestion</th></tr></thead><tbody>${rows.filter(r => r.cost).sort((a, b) => (a.gp ?? -1) - (b.gp ?? -1)).map(r => { const a = advice(r); return `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length && r.cost ? `<br><small class="muted">Some bottle prices missing</small>` : ''}${r.loose.length ? `<br><small class="muted">Without ${esc(r.loose.join(', ').toLowerCase())}</small>` : ''}</td><td>${r.cost ? money(r.cost) : ''}</td><td>${r.sell ? money(r.sell) : ''}</td><td>${r.gp == null || !r.cost ? '' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td><td>${r.cash == null || !r.cost ? '' : money(r.cash)}</td><td>${esc(a.t)}${a.p && a.p !== r.sell ? ` <button type="button" class="btn sm alt" data-gpset="${esc(r.d.id)}" data-p="${a.p}">Use ${money(a.p)}</button>` : ''}</td></tr>`; }).join('')}</tbody></table>` : ''}
    ${Object.values(A.prices).some(p => p?.est) ? '<p class="muted"><b class="estt">Some bottle costs are wholesaler estimates.</b> Check them in <a href="#costing">Costing</a> before you change menu prices.</p>' : ''}
    <p class="muted">Suggested prices round up to the next 25p (50p above £10) and include ${S.vat}% VAT. Weekly figures use the covers and sales mix from <a href="#stock">Stock</a>.</p>
   </div>`;

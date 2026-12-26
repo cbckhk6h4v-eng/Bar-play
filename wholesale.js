@@ -73,7 +73,7 @@ const quote = (row, sup) => {
 const match = name => { const n = name.toLowerCase().trim(); if (/fudge|tiki|infused|damson|sloe|syrup \(|cherry juice|orange bitters|pear vodka/.test(n)) return null; return LIST.find(([re]) => re.test(n)) || null; };
 
 /* Ingredients the Costing tab is asking about, keyed the same way it keys prices. */
-const needed = () => { const need = {}; A.menuDrinks().forEach(d => d.ings.forEach(i => { if (A.mlOf(i)) { const k = A.pkey(i.n); need[k] = need[k] || i.n; } })); return need; };
+const needed = () => { const need = {}; A.menuDrinks().forEach(d => d.ings.forEach(i => { if (A.mlOf(i)) { const k = A.pkey(i.n); need[k] = need[k] || A.ingName(i.n); } })); return need; };
 
 let sup = (() => { try { return localStorage.getItem('spec-wholesaler') || 'inn'; } catch (e) { return 'inn'; } })();
 const fill = all => {

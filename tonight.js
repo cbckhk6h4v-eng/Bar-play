@@ -29,21 +29,23 @@ const teamEdit = () => !window.SpecSync?.joined || mode() === 'manager';
 const menu = () => { const a = A(); if (a.menuDrinks && SC()) try { return a.menuDrinks(); } catch (e) {} const ids = X.menuIds?.() || []; return ids.map(id => SC().byId[id]).filter(Boolean); };
 const menuName = () => { try { return A().menuLabel?.() || 'House menu'; } catch (e) { return 'House menu'; } };
 const priceOf = d => +(A().S?.sell?.[d.id]) || 0;
-const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: s.out || [], prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
+const shift = () => { const s = CS.get('shift', {}); return {specials: s.specials || [], out: window.BPIng.liveOut(s), prep: s.prep || [], notes: s.notes || '', updated: s.updated || 0}; };
 const saveShift = fn => CS.update('shift', shift(), s => { s.specials ||= []; s.out ||= []; s.prep ||= []; fn(s); s.updated = Date.now(); return s; });
 const norm = s => (SC()?.norm ? SC().fold(SC().norm(s)) : String(s).toLowerCase()).trim();
-// Is this drink 86'd, or does it use something that is? Returns {drink: entry} or {ing: entry, name} or null.
-const outFor = (d, out = shift().out) => {
-  const n = norm(d.name);
-  const whole = out.find(o => norm(o.item) === n || o.drink === d.id);
-  if (whole) return {drink: whole};
-  for (const o of out) {
-    const k = norm(o.item); if (k.length < 3) continue;
-    const i = d.ings.find(i => norm(i.n).includes(k) || k.includes(norm(i.n)) && norm(i.n).length > 3);
-    if (i) return {ing: o, name: i.n};
-  }
-  return null;
+// Is this drink 86'd, or does it use something that is? Ingredients are matched in ingredients.js.
+const outFor = (d, out = shift().out) => window.BPIng.outFor(d, out);
+const noText = o => `No ${esc(o.ing.item)}${o.garnish ? ' for garnish' : o.prep ? ' for the prep' : ''}`;
+/* The 86 list clears at 5am. What was on it last shift is offered back, so nothing that is still out gets forgotten. */
+const lastOut = () => {
+  const l = window.BPIng.lastOut(CS.get('shift', {})); if (!l.length) return '';
+  return `<div class="panel tn-last"><b>86'd last shift. Still out?</b><ul>${l.map(o => `<li><span>${esc(o.item)}</span><button type="button" class="btn sm alt" data-stillout="${esc(o.id)}" aria-label="${esc(o.item)} is still out">Still out</button></li>`).join('')}</ul><button type="button" class="link" data-allback>Everything is back in</button></div>`;
 };
+window.BPOut = {last: lastOut};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-stillout]');
+  if (b) saveShift(s => { const o = s.out.find(x => x.id === b.dataset.stillout); if (o) o.at = Date.now(); });
+  else if (e.target.closest('[data-allback]')) saveShift(s => { s.out = window.BPIng.liveOut(s); });
+});
 const specialFor = (d, sp = shift().specials) => sp.find(x => x.drink === d.id);
 const thumb = d => { try { return SC().pic(d); } catch (e) { return ''; } };
 const ml = i => { const f = A().mlOf; if (f) return f(i); const m = /(\d+(?:\.\d+)?)\s*ml/i.exec(i.a || ''); return m ? +m[1] : 0; };
@@ -93,7 +95,7 @@ CS.onChange(key => { if (key === 'shift' || key === '*') rerender(); });
 let tonightQ = '';
 const tRow = (d, sp, out, ed) => {
   const p = priceOf(d);
-  const flag = out ? (out.drink ? `<span class="tn-flag out">86'd${out.drink.note ? ': ' + esc(out.drink.note) : ''}</span>` : `<span class="tn-flag low">No ${esc(out.ing.item)}${out.ing.note ? ': ' + esc(out.ing.note) : ''}</span>`) : '';
+  const flag = out ? (out.drink ? `<span class="tn-flag out">86'd${out.drink.note ? ': ' + esc(out.drink.note) : ''}</span>` : `<span class="tn-flag low">${noText(out)}${out.ing.note ? ': ' + esc(out.ing.note) : ''}</span>`) : '';
   return `<li class="tn-row${out?.drink ? ' is-out' : ''}">
    <a class="tn-main" href="#${esc(d.id)}"><span class="tn-pic">${thumb(d)}</span>
     <span class="tn-txt"><b>${esc(d.name)}</b><small>${esc([d.glass, d.method].filter(Boolean).join(' · '))}</small>${sp ? `<span class="tn-flag sp">Special${sp.note ? ': ' + esc(sp.note) : ''}</span>` : ''}${flag}</span>
@@ -113,6 +115,7 @@ VR.tonight = () => {
     `<div class="actions"><a class="btn" href="#shiftmode">Open shift mode</a>${mode() === 'bar' ? '<a class="btn alt" href="#drill">Drill this menu</a>' : '<a class="btn alt" href="#menu">Change the menu</a>'}</div>`) + `<div class="wrap pad tn">
    <input class="tn-search" type="search" placeholder="Find a drink or ingredient" aria-label="Find a drink on tonight's menu" value="${esc(tonightQ)}" data-tq>
    ${ingOuts.length ? `<div class="panel tn-outs"><b>86'd tonight:</b> ${ingOuts.map(o => `<span class="tn-flag out">${esc(o.item)}${o.note ? ': ' + esc(o.note) : ''}</span>`).join(' ')}</div>` : ''}
+   ${ed ? lastOut() : ''}
    ${specials.length ? `<h3>Specials</h3><ul class="tn-list">${list(specials)}</ul>` : ''}
    <h3>${specials.length ? 'Menu' : 'Drinks'}</h3><ul class="tn-list">${list(on) || '<li class="muted">No drinks match.</li>'}</ul>
    ${off.length ? `<h3>86'd</h3><ul class="tn-list">${list(off)}</ul>` : ''}
@@ -151,7 +154,7 @@ VR.shiftmode = () => {
 const smMenu = () => {
   const s = shift(), ds = menu(), sp = s.specials.map(x => SC().byId[x.drink]).filter(Boolean);
   const all = [...sp, ...ds.filter(d => !sp.includes(d))];
-  return `<div class="sm-grid">${all.map(d => { const o = outFor(d, s.out); return `<button type="button" class="sm-tile${o?.drink ? ' out' : o ? ' low' : ''}${sp.includes(d) ? ' sp' : ''}" data-smd="${esc(d.id)}"><b>${esc(d.name)}</b><small>${o?.drink ? "86'd" : o ? 'No ' + esc(o.ing.item) : esc(d.glass || '')}</small></button>`; }).join('')}</div>`;
+  return `<div class="sm-grid">${all.map(d => { const o = outFor(d, s.out); return `<button type="button" class="sm-tile${o?.drink ? ' out' : o ? ' low' : ''}${sp.includes(d) ? ' sp' : ''}" data-smd="${esc(d.id)}"><b>${esc(d.name)}</b><small>${o?.drink ? "86'd" : o ? noText(o) : esc(d.glass || '')}</small></button>`; }).join('')}</div>`;
 };
 const smSpec = d => {
   if (!d) { SMdrink = null; return smMenu(); }
@@ -159,7 +162,7 @@ const smSpec = d => {
   const steps = (d.steps || []).length ? d.steps : [];
   return `<button type="button" class="sm-back" data-smback>‹ All drinks</button>
    <h2 class="sm-name">${esc(d.name)}</h2>
-   ${o ? `<p class="sm-warn">${o.drink ? "86'd tonight" : 'Out of ' + esc(o.ing.item)}${(o.drink || o.ing).note ? ': ' + esc((o.drink || o.ing).note) : ''}</p>` : ''}
+   ${o ? `<p class="sm-warn">${o.drink ? "86'd tonight" : noText(o)}${(o.drink || o.ing).note ? ': ' + esc((o.drink || o.ing).note) : ''}</p>` : ''}
    <div class="sm-facts"><span><small>Glass</small>${esc(d.glass || '-')}</span><span><small>Ice</small>${esc(d.ice || '-')}</span><span><small>Method</small>${esc(d.method || '-')}</span></div>
    <ul class="sm-ings">${d.ings.map(i => `<li><b>${esc(SC().amt(i, 'ml'))}</b><span>${esc(i.n)}</span></li>`).join('')}</ul>
    <p class="sm-garnish"><small>Garnish</small>${esc(d.garnish || 'None')}</p>
@@ -218,7 +221,7 @@ const smSyrup = () => {
 const smOut = () => {
   const s = shift(), ed = teamEdit();
   return `<h3>86'd tonight</h3>${s.out.length ? `<ul class="sm-outs">${s.out.map(o => `<li><span><b>${esc(o.item)}</b>${o.note ? `<small>${esc(o.note)}</small>` : ''}</span>${ed ? `<button type="button" class="sm-btn alt" data-smon="${esc(o.id)}">Back on</button>` : ''}</li>`).join('')}</ul>` : '<p class="sm-big">Nothing 86\'d. Everything is on.</p>'}
-   ${ed ? `<form class="sm-add" data-smadd><input name="item" list="sm-items" placeholder="What ran out?" aria-label="What ran out" required><button class="sm-btn" type="submit">86 it</button></form><datalist id="sm-items">${menu().map(d => `<option value="${esc(d.name)}">`).join('')}</datalist>` : '<p class="muted">Only your manager can change the 86 list once you are on a team. Shout it, and they will add it.</p>'}`;
+   ${ed ? `<form class="sm-add" data-smadd><input name="item" list="sm-items" placeholder="Drink or ingredient" aria-label="What ran out" required><button class="sm-btn" type="submit">86 it</button></form><datalist id="sm-items">${window.BPIng.pickList(menu()).map(n => `<option value="${esc(n)}">`).join('')}</datalist>${lastOut()}` : '<p class="muted">Only your manager can change the 86 list once you are on a team. Shout it, and they will add it.</p>'}`;
 };
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-t86],[data-smtab],[data-smd],[data-smback],[data-smstep],[data-btbottle],[data-sy],[data-systep],[data-smon]'); if (!t) return;
@@ -239,7 +242,7 @@ document.addEventListener('submit', e => {
   const f = e.target.closest('[data-smadd]'); if (!f) return; e.preventDefault();
   const item = f.item.value.trim(); if (!item) return;
   const d = SC().D.find(x => norm(x.name) === norm(item));
-  saveShift(s => { s.out.push({id: uid('o'), item, drink: d?.id, note: '', at: Date.now()}); });
+  saveShift(s => { s.out.push({id: uid('o'), item: d?.name || item, drink: d?.id, note: '', at: Date.now()}); });
   toast(`${item} is 86'd.`);
 });
 
