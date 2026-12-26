@@ -165,7 +165,7 @@ const amt = (i, u) => {
 /* ---------- techniques ---------- */
 const TECH = {
   shake: {t:'Shake', how:['Build in the small tin, cheapest ingredients first, spirits last.','Fill the small tin with fresh cubed ice, then seal the big tin over it at a slight angle.','Shake hard over your shoulder for 10 to 12 seconds, until the tin frosts.','Break the seal with the heel of your hand where the tins meet.'], miss:['Shaking with too little ice gives a watery drink.','Never shake fizz: top it after straining.'], q:'how to shake a cocktail boston shaker', pic:'shake'},
-  dry: {t:'Dry shake and blitz', how:['Used for egg white drinks to build a thick foam.','Dry shake: shake hard with no ice for about 10 seconds, then add ice and shake again.','Blitz (house way): blend everything for 3 seconds, pour into the tin, then shake on ice.','Fine strain so the foam sits smooth and tight.'], miss:['Use pasteurised egg white and check guest allergies.','Ice in the first shake kills the foam.'], q:'dry shake egg white cocktail technique', pic:'shake'},
+  dry: {t:'Dry shake and blitz', how:['Used for egg white drinks to build a thick foam.','Dry shake: shake hard with no ice for about 10 seconds, then add ice to the small tin and shake again.','Blitz (house way): blend everything for 3 seconds, pour into the small tin, add ice to it, then shake.','Fine strain so the foam sits smooth and tight.'], miss:['Use pasteurised egg white and check guest allergies.','Ice in the first shake kills the foam.'], q:'dry shake egg white cocktail technique', pic:'shake'},
   stir: {t:'Stir', how:['For spirit-only drinks you want silky and clear.','Add ingredients to a chilled mixing glass and fill with cubed ice.','Hold the barspoon between your fingers and spin it around the inside edge; the ice should turn, not splash.','20 to 30 seconds is usual; the house short stirs (Negroni, Godfather) stop at 5 seconds over an ice ball.'], miss:['Over-stirring drowns the drink: it should keep a bite.','Never shake a drink the spec says to stir.'], q:'how to stir a cocktail barspoon technique', pic:'stir'},
   julep: {t:'Julep strain', how:['Sit the julep strainer, bowl down, inside the mixing glass.','Hold it in with your index finger and pour in one smooth stream.'], miss:['Tipping too fast lets ice slip past.'], q:'julep strainer how to use', pic:'strain'},
   fine: {t:'Fine strain', how:['Hawthorne strainer on the tin, a fine tea strainer held over the glass.','Catches ice shards, pulp, herbs and fruit seeds.','Used for every drink served up in a coupe or martini glass.'], miss:['Forgetting it leaves ice chips floating on the surface.'], q:'double strain fine strain cocktail', pic:'strain'},
@@ -250,9 +250,9 @@ const genSteps = d => {
     S.push({s: 'Blend until smooth', tip: 'Cover the liquid with crushed ice and blend about 15 seconds.', t: 15, tech: 'blend'});
     S.push({s: `Pour into the ${g}`});
   } else if (/shake/.test(m)) {
-    S.push({s: 'Build in the tin', list: base.map(line), tip: 'Cheapest first, spirits last, so a mistake costs less.'});
+    S.push({s: 'Build in the small tin', list: base.map(line), tip: 'Cheapest first, spirits last, so a mistake costs less.'});
     if (/dry shake|blitz/.test(m)) S.push({s: 'Dry shake, no ice', tip: 'About 10 seconds to whip the egg white. House way: blitz 3 seconds in the blender.', t: 10, tech: 'dry'});
-    S.push({s: 'Add ice and shake hard', tip: 'Fill two-thirds with cubed ice. Shake until the tin frosts.', t: 12, tech: 'shake'});
+    S.push({s: 'Add ice to the small tin and shake hard', tip: 'Fill the small tin with cubed ice, seal the big tin over it, then shake until the tin frosts.', t: 12, tech: 'shake'});
     if (/dirty/.test(m)) S.push({s: 'Dirty pour everything into the glass', tip: 'Ice and all, then top with fresh ice.', tech: 'dirty'});
     else if (/fine strain/.test(m)) S.push({s: up ? 'Fine strain into the chilled glass' : 'Fine strain over fresh ice', tip: 'Hawthorne on the tin, tea strainer over the glass.', tech: 'fine'});
     else S.push({s: up ? 'Strain into the chilled glass' : 'Strain over fresh ice', tech: 'strain'});
@@ -279,7 +279,7 @@ const genSteps = d => {
 };
 const sheetSteps = d => {
   const parts = d.steps.join(' ').split(/(?<=\.)\s+/).filter(Boolean);
-  return [{s: 'Gather the spec', list: d.ings.map(line)}, ...parts.map(p => ({s: p.replace(/\.$/, ''), t: secsFor(p), tech: techFor({method: p, ings: [], garnish: '', prep: []})[0] || ''}))];
+  return [{s: 'Gather the spec', list: d.ings.map(line)}, ...parts.map(p => ({s: p.replace(/\.$/, ''), tip: /\bshake\b/i.test(p) ? 'Ice goes in the small tin with the ingredients. Seal the big tin over it.' : '', t: secsFor(p), tech: techFor({method: p, ings: [], garnish: '', prep: []})[0] || ''}))];
 };
 const stepsOf = d => d.steps.length ? sheetSteps(d) : genSteps(d);
 
