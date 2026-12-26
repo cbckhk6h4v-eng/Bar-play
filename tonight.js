@@ -16,7 +16,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const mode = () => document.documentElement.dataset.mode || 'bar';
 const pad2 = n => String(n).padStart(2, '0');
-const dayKey = (t = new Date()) => `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+const dayKey = (t = new Date(Date.now() - 5 * 36e5)) => // the day rolls over at 5am, as in coach.js
+  `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
 const head = (t, p, extra = '') => `<div class="hero"><div class="wrap"><h2>${t}</h2><p>${p}</p>${extra}</div></div>`;
 const toast = msg => { const t = $('#toast'); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 3000); };
 const A = () => X.api || {};
@@ -58,7 +59,7 @@ const main = document.querySelector('main');
 for (const v of ['tonight', 'shiftmode']) {
   if (!host(v)) { const s = document.createElement('section'); s.id = 'v-' + v; s.hidden = true; main.appendChild(s); }
 }
-const orig = {route: X.route, nav: X.nav, drinkInfo: X.drinkInfo, onScore: X.onScore};
+const orig = {route: X.route, nav: X.nav, drinkTop: X.drinkTop, onScore: X.onScore};
 X.views = [...(X.views || []), 'tonight', 'shiftmode'];
 X.route = h => {
   if (h !== 'shiftmode') leaveShiftMode();
@@ -103,8 +104,9 @@ const tRow = (d, sp, out, ed) => {
    ${ed ? `<button type="button" class="tn-86${out?.drink ? ' on' : ''}" data-t86="${esc(d.id)}" aria-pressed="${!!out?.drink}" aria-label="${out?.drink ? `Put ${esc(d.name)} back on` : `86 ${esc(d.name)}`}">${out?.drink ? 'Back on' : '86'}</button>` : ''}</li>`;
 };
 VR.tonight = () => {
-  const s = shift(), ed = teamEdit(), all = menu(), q = norm(tonightQ);
-  const match = d => !q || norm(d.name).includes(q) || d.ings.some(i => norm(i.n).includes(q));
+  const s = shift(), ed = teamEdit(), all = menu();
+  const found = tonightQ.trim() && new Set(window.BPFind.filter([...all, ...s.specials.map(x => SC().byId[x.drink]).filter(Boolean)], tonightQ, d => d.text).list);
+  const match = d => !found || found.has(d);
   const specials = s.specials.map(x => SC().byId[x.drink]).filter(Boolean);
   const rest = all.filter(d => !specials.includes(d));
   const on = rest.filter(d => !outFor(d, s.out)?.drink), off = rest.filter(d => outFor(d, s.out)?.drink);
@@ -153,9 +155,24 @@ VR.shiftmode = () => {
 };
 const smMenu = () => {
   const s = shift(), ds = menu(), sp = s.specials.map(x => SC().byId[x.drink]).filter(Boolean);
-  const all = [...sp, ...ds.filter(d => !sp.includes(d))];
-  return `<div class="sm-grid">${all.map(d => { const o = outFor(d, s.out); return `<button type="button" class="sm-tile${o?.drink ? ' out' : o ? ' low' : ''}${sp.includes(d) ? ' sp' : ''}" data-smd="${esc(d.id)}"><b>${esc(d.name)}</b><small>${o?.drink ? "86'd" : o ? noText(o) : esc(d.glass || '')}</small></button>`; }).join('')}</div>`;
+  const all = [...sp, ...ds.filter(d => !sp.includes(d)).sort((a, b) => a.name.localeCompare(b.name))];
+  const cats = [...new Set(all.flatMap(d => d.sp || []))].sort((a, b) => all.filter(d => d.sp.includes(b)).length - all.filter(d => d.sp.includes(a)).length);
+  if (SMcat && !cats.includes(SMcat)) SMcat = '';
+  return `<input class="sm-find" type="search" data-smq placeholder="Find a drink" aria-label="Find a drink or ingredient" value="${esc(SMq)}" autocomplete="off" autocorrect="off" spellcheck="false">
+   <div class="sm-cats" role="group" aria-label="Spirit">${['', ...cats].map(c => `<button type="button" data-smcat="${esc(c)}" aria-pressed="${SMcat === c}">${esc(c ? c.replace(' and Champagne', '').replace(' and cognac', '') : 'All')}</button>`).join('')}</div>
+   <div id="sm-list">${smTiles(all, s, sp)}</div>`;
 };
+let SMq = '', SMcat = '';
+const smTiles = (all, s, sp) => {
+  const f = window.BPFind.filter(all.filter(d => !SMcat || d.sp.includes(SMcat)), SMq, d => d.text), list = f.list;
+  if (!list.length) return `<p class="sm-big">No match on tonight's menu${SMcat ? ` under ${esc(SMcat)}` : ''}.</p>`;
+  return `<div class="sm-grid">${list.map(d => { const o = outFor(d, s.out); return `<button type="button" class="sm-tile${o?.drink ? ' out' : o ? ' low' : ''}${sp.includes(d) ? ' sp' : ''}" data-smd="${esc(d.id)}"><b>${esc(d.name)}</b><small>${o?.drink ? "86'd" : o ? noText(o) : esc(d.glass || '')}</small></button>`; }).join('')}</div>`;
+};
+const smRedraw = () => {
+  const s = shift(), sp = s.specials.map(x => SC().byId[x.drink]).filter(Boolean), l = $('#sm-list'); if (!l) return;
+  l.innerHTML = smTiles([...sp, ...menu().filter(d => !sp.includes(d)).sort((a, b) => a.name.localeCompare(b.name))], s, sp);
+};
+document.addEventListener('input', e => { if (e.target.matches?.('[data-smq]')) { SMq = e.target.value; smRedraw(); } });
 const smSpec = d => {
   if (!d) { SMdrink = null; return smMenu(); }
   const o = outFor(d);
@@ -224,10 +241,11 @@ const smOut = () => {
    ${ed ? `<form class="sm-add" data-smadd><input name="item" list="sm-items" placeholder="Drink or ingredient" aria-label="What ran out" required><button class="sm-btn" type="submit">86 it</button></form><datalist id="sm-items">${window.BPIng.pickList(menu()).map(n => `<option value="${esc(n)}">`).join('')}</datalist>${lastOut()}` : '<p class="muted">Only your manager can change the 86 list once you are on a team. Shout it, and they will add it.</p>'}`;
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-t86],[data-smtab],[data-smd],[data-smback],[data-smstep],[data-btbottle],[data-sy],[data-systep],[data-smon]'); if (!t) return;
+  const t = e.target.closest('[data-t86],[data-smcat],[data-smtab],[data-smd],[data-smback],[data-smstep],[data-btbottle],[data-sy],[data-systep],[data-smon]'); if (!t) return;
   const ds = t.dataset;
   if (ds.t86) return toggle86(ds.t86);
-  if (ds.smtab) { SMtab = ds.smtab; SMdrink = null; }
+  if ('smcat' in ds) { SMcat = SMcat === ds.smcat ? '' : ds.smcat; document.querySelectorAll('[data-smcat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.smcat === SMcat)); smRedraw(); return; }
+  if (ds.smtab) { SMtab = ds.smtab; SMdrink = null; SMq = ''; SMcat = ''; }
   else if (ds.smd) { SMdrink = ds.smd; }
   else if ('smback' in ds) SMdrink = null;
   else if (ds.smstep) { const [k, n] = ds.smstep.split(':'); BT[k] = Math.max(k === 'dil' ? 0 : 1, Math.min(k === 'dil' ? 40 : 500, BT[k] + +n)); }
@@ -247,8 +265,8 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- drink page: a link to tonight's price ---------- */
-X.drinkInfo = d => {
-  let s = orig.drinkInfo ? orig.drinkInfo(d) : '';
+X.drinkTop = d => {
+  let s = orig.drinkTop ? orig.drinkTop(d) : '';
   const p = priceOf(d);
   if (p && menu().includes(d)) s = `<p class="tn-onmenu">On tonight's menu at <b>${money(p)}</b></p>` + s;
   return s;

@@ -91,9 +91,9 @@ document.addEventListener('change', e => {
 });
 
 /* ---------- on the drink page ---------- */
-const oInfo = X.drinkInfo, oAct = X.drinkActions;
-X.drinkInfo = d => (d.src !== 'zero' ? '' : okd(d) ? '<p class="fl-note ok">✓ Checked by your manager</p>'
-  : `<p class="fl-note"><b>Suggested spec.</b> ${mgr() ? 'Make it and taste it, then mark it as checked.' : 'Check with your manager before you serve it.'}</p>`) + oInfo.call(X, d);
+const oTop = X.drinkTop, oAct = X.drinkActions;
+X.drinkTop = d => (d.src !== 'zero' ? '' : okd(d) ? '<p class="fl-note ok">✓ Checked by your manager</p>'
+  : `<p class="fl-note"><b>Suggested spec.</b> ${mgr() ? 'Make it and taste it, then mark it as checked.' : 'Check with your manager before you serve it.'}</p>`) + oTop.call(X, d);
 X.drinkActions = d => (mgr() && d.src === 'zero' ? `<button type="button" class="btn alt" data-zok="${esc(d.id)}">${okd(d) ? 'Undo check' : 'Mark as checked'}</button><a class="btn alt" href="#menu-copy-${esc(d.id)}">Make our version</a>` : '') + oAct.call(X, d);
 }
 }

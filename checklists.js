@@ -40,8 +40,8 @@ const ticks = (day, k) => {
   Object.entries(checks).forEach(([pid, c]) => Object.entries(c?.days?.[day]?.[k] || {}).forEach(([id, x]) => { if (!out[id] || x.at < out[id].at) out[id] = {...x, pid}; }));
   return out;
 };
-const teamName = () => window.SpecSync?.team?.()?.name || '';
-const tickName = () => { if (teamName()) return teamName(); try { return localStorage.getItem('bp-tick-name') ?? A.P.profile?.name ?? ''; } catch (e) { return A.P.profile?.name || ''; } };
+// The name from the profile. An older version kept its own, which still counts until a profile name is set.
+const tickName = () => { if (A.myName()) return A.myName(); try { return localStorage.getItem('bp-tick-name') || ''; } catch (e) { return ''; } };
 const groups = l => [...new Set(l.map(i => i.g || ''))];
 const typing = h => { const a = document.activeElement; return !!(a && h.contains(a) && a.type === 'text'); };
 
@@ -49,7 +49,7 @@ const listHTML = () => {
   const l = items(tab), t = ticks(dayOf(), tab), n = l.filter(i => t[i.id]).length, last = Math.max(0, ...l.map(i => t[i.id]?.at || 0));
   if (!l.length) return `<div class="panel"><p>Nothing on this list yet.${canEdit() ? ' Tap <b>Change this list</b> to add jobs.' : ''}</p></div>`;
   return `<div class="panel"><div class="prtop"><h3>${n === l.length ? `${NAMES[tab]} done at ${time(last)} ✓` : `${n} of ${l.length} done`}</h3></div><div class="pbar"><i style="width:${n / l.length * 100}%"></i></div>
-   ${teamName() ? '' : `<label class="fl-gap">Your name, shown on what you tick<input type="text" id="cl-name" value="${esc(tickName())}" autocomplete="name" maxlength="60"></label>`}
+   ${tickName() ? '' : `<label class="fl-gap">Your name, shown on what you tick<input type="text" id="cl-name" value="${esc(tickName())}" autocomplete="name" maxlength="60"></label>`}
    ${groups(l).map(g => `${g ? `<h4>${esc(g)}</h4>` : ''}<div class="fl-checks">${l.filter(i => (i.g || '') === g).map(i => { const x = t[i.id], lock = x && x.pid !== me() && !canEdit(); return `<label class="tick ${x ? 'on' : ''}"><input type="checkbox" data-cl="${esc(i.id)}" ${x ? 'checked' : ''} ${lock ? 'disabled' : ''}> <span>${esc(i.t)}${x ? ` <small>${esc(x.by || 'Someone')}, ${time(x.at)}</small>` : ''}</span></label>`; }).join('')}</div>`).join('')}
    <p class="muted">Ticks clear at ${NEWDAY}am for the new day.${joined() && !mgr() ? ' Ticked by someone else? Only they or a manager can untick it.' : ''}</p></div>`;
 };
@@ -105,7 +105,7 @@ document.addEventListener('change', e => {
   }
   if (t.dataset?.cltext) { const v = t.value.trim(), id = t.dataset.cltext; if (!v) { t.value = t.defaultValue; return; } t.defaultValue = t.value; saveList(l => l.map(i => i.id === id ? {...i, t: v} : i)); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'cl-name') try { localStorage.setItem('bp-tick-name', e.target.value.trim()); } catch (er) {} });
+document.addEventListener('change', e => { if (e.target.id === 'cl-name' && e.target.value.trim()) A.setName(e.target.value); });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'cl-add') return; e.preventDefault();
   const t = A.$('#cl-new').value.trim(), g = A.$('#cl-newg').value.trim(); if (!t) return;

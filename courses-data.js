@@ -39,15 +39,23 @@ window.BP_COURSES = [
       'Each council publishes a statement of licensing policy, reviewed at least every five years.'
      ],
      q: [
-      ['Which of these is one of the four licensing objectives?', 'Protection of children from harm', 'Promotion of local business', 'Reducing alcohol prices', 'Encouraging tourism', 'The four objectives are crime and disorder, public safety, public nuisance and protection of children from harm.'],
+      ['Which of these is one of the four licensing objectives?', 'Protection of children from harm', 'Promotion of responsible local business', 'Reduction of alcohol consumption', 'Encouragement of tourism and events', 'The four objectives are crime and disorder, public safety, public nuisance and protection of children from harm.'],
       ['Which is NOT one of the four licensing objectives?', 'Promotion of responsible pricing', 'Public safety', 'Prevention of public nuisance', 'Prevention of crime and disorder', 'Pricing is not a licensing objective, although some promotions are banned by the mandatory conditions.'],
-      ['Who is the licensing authority for a pub?', 'The local council where the pub is', 'The police', 'HM Revenue and Customs', 'The magistrates\' court', 'Councils took over licensing from the magistrates\' courts under the 2003 Act.'],
+      ['Who is the licensing authority for a pub?', 'The local council where the pub is', 'The police force for the area', 'HM Revenue and Customs', 'The local magistrates\' court', 'Councils took over licensing from the magistrates\' courts under the 2003 Act.'],
       ['Which of these is a licensable activity?', 'Selling hot food to the public at midnight', 'Selling cold sandwiches at midnight', 'Selling soft drinks at 3pm', 'Playing recorded music in a staff room', 'Hot food or hot drink between 11pm and 5am is late night refreshment.'],
       ['Late night refreshment covers hot food or drink supplied between which times?', '11pm and 5am', '10pm and 6am', 'Midnight and 6am', '11pm and 7am', 'It runs from 11pm to 5am.'],
-      ['What are the standard permitted opening hours for selling alcohol?', 'There are none: each licence sets its own hours', '11am to 11pm', '10am to midnight', '9am to 2am', 'The 2003 Act removed standard hours. Hours are set in the operating schedule.'],
+      ['What are the standard permitted opening hours for selling alcohol?', 'There are none: each licence sets its own hours', '11am to 11pm, with later hours by application', '10am to midnight on every day but Sunday', 'There are none for pubs, only for shops', 'The 2003 Act removed standard hours. Hours are set in the operating schedule.'],
       ['Which area does the Licensing Act 2003 cover?', 'England and Wales', 'The whole of the UK', 'England only', 'Great Britain', 'Scotland and Northern Ireland have separate licensing laws.'],
       ['How often must a council review its statement of licensing policy?', 'At least every five years', 'Every year', 'Every ten years', 'Only when the law changes', 'The policy is reviewed and published at least every five years.'],
-      ['Supplying alcohol to members in a qualifying club is authorised by a…', 'Club premises certificate', 'Personal licence', 'Temporary event notice', 'Late night levy', 'Qualifying clubs use a club premises certificate instead of a premises licence.']
+      ['Supplying alcohol to members in a qualifying club is authorised by a…', 'Club premises certificate', 'Personal licence held by a member', 'Members\' temporary event notice', 'Late night levy exemption', 'Qualifying clubs use a club premises certificate instead of a premises licence.'],
+      ['Which of these covers playing amplified live or recorded music to an audience?', 'Regulated entertainment', 'Late night refreshment', 'Club supply', 'Retail sale', 'Regulated entertainment is one of the four licensable activities, though many small events are exempt.'],
+      ['A takeaway wants to sell hot kebabs until 1am. What does it need?', 'A licence for late night refreshment', 'A licence only if it sells alcohol too', 'Nothing, as food is not licensable', 'A personal licence for each cook', 'Hot food or hot drink supplied to the public between 11pm and 5am is licensable.'],
+      ['A bar\'s smokers are shouting under a neighbour\'s window at midnight. Which objective is most at risk?', 'Prevention of public nuisance', 'Protection of children from harm', 'Public safety', 'Fair trading', 'Noise and disturbance to people nearby is public nuisance.'],
+      ['Blocked fire exits put which licensing objective most at risk?', 'Public safety', 'Prevention of public nuisance', 'Protection of children from harm', 'Prevention of crime and disorder', 'Public safety is about the physical safety of people using the premises.'],
+      ['What does a council publish to show how it will make licensing decisions?', 'A statement of licensing policy', 'An operating schedule', 'A premises licence summary', 'A cumulative event notice', 'Each council reviews and publishes its statement of licensing policy at least every five years.'],
+      ['How are the four licensing objectives ranked?', 'They all have equal importance', 'Crime and disorder comes first', 'Children come first', 'Each council sets its own order', 'No objective outranks another.'],
+      ['Which of these is NOT a licensable activity?', 'Selling soft drinks at 3pm', 'Selling alcohol by retail', 'Supplying alcohol in a club to its members', 'Selling hot food to the public at 1am', 'Soft drinks are not licensable.'],
+      ['A pub in Edinburgh is licensed under which law?', 'Scotland\'s own licensing law', 'The Licensing Act 2003', 'No licensing law', 'The law of Northern Ireland', 'The 2003 Act covers England and Wales only.']
      ]},
     {id: 'licences', title: 'Personal licences, premises licences and the DPS', weight: 10,
      points: [
@@ -64,17 +72,25 @@ window.BP_COURSES = [
      q: [
       ['Which council issues a personal licence?', 'The council where the applicant lives', 'The council where the applicant works', 'Any council the applicant chooses', 'The council where the premises are', 'You apply to the council for the area where you live.'],
       ['What is the minimum age to hold a personal licence?', '18', '16', '21', '25', 'Applicants must be 18 or over.'],
-      ['How long does a personal licence last?', 'Indefinitely, unless it is suspended or revoked', '5 years', '10 years', '1 year', 'Since the Deregulation Act 2015, personal licences no longer expire.'],
-      ['Who must be named on a premises licence that allows alcohol sales?', 'A Designated Premises Supervisor', 'Every member of bar staff', 'A local police officer', 'The brewery owner', 'The DPS is named on the licence and must hold a personal licence.'],
+      ['How long does a personal licence last?', 'Indefinitely, unless it is suspended or revoked', '5 years, then it must be renewed in person', '10 years, unless the holder changes address', 'As long as the holder works at the same premises', 'Since the Deregulation Act 2015, personal licences no longer expire.'],
+      ['Who must be named on a premises licence that allows alcohol sales?', 'A Designated Premises Supervisor', 'Every personal licence holder on staff', 'A named officer from the local police', 'The brewery or freeholder of the building', 'The DPS is named on the licence and must hold a personal licence.'],
       ['Must a DPS hold a personal licence?', 'Yes, always', 'Only at premises open after midnight', 'No, it is optional', 'Only if they are the owner', 'A DPS must hold a personal licence.'],
       ['How many DPSs can one premises have at a time?', 'One', 'Two', 'One per bar inside the premises', 'As many as the owner wants', 'Each premises licence names one DPS.'],
-      ['Every sale of alcohol under a premises licence must be…', 'Made or authorised by a personal licence holder', 'Made by the DPS in person', 'Recorded in a refusals book', 'Approved by the police', 'This is a mandatory condition. The personal licence holder need not be behind the bar for every sale.'],
-      ['Who issues a premises licence?', 'The council where the premises are', 'The police', 'The council where the owner lives', 'The magistrates\' court', 'Premises licences come from the council for the area where the premises are.'],
-      ['What must you do if you change your address while holding a personal licence?', 'Tell the council that issued your licence', 'Nothing', 'Reapply for a new licence', 'Tell the police only', 'Notify the issuing licensing authority of changes to name or address.'],
-      ['If charged with a relevant offence, what must a personal licence holder do?', 'Tell the court that they hold a personal licence', 'Hand the licence to their employer', 'Stop working in licensed premises', 'Nothing until convicted', 'The court must be told so it can consider suspending or forfeiting the licence.'],
-      ['Who can apply for a review of a premises licence?', 'Responsible authorities and other persons such as residents', 'Only the police', 'Only the licence holder', 'Only the council', 'Any responsible authority or other person can apply for a review.'],
+      ['Every sale of alcohol under a premises licence must be…', 'Made or authorised by a personal licence holder', 'Made in person by the DPS on duty', 'Recorded in a book kept at the bar', 'Made by someone who is over the age of 21', 'This is a mandatory condition. The personal licence holder need not be behind the bar for every sale.'],
+      ['Who issues a premises licence?', 'The council where the premises are', 'The police for the area', 'The council where the owner lives', 'The nearest magistrates\' court', 'Premises licences come from the council for the area where the premises are.'],
+      ['What must you do if you change your address while holding a personal licence?', 'Tell the council that issued your licence', 'Nothing, as the licence covers all of England', 'Reapply for a new licence at your new council', 'Tell the DPS where you work, in writing', 'Notify the issuing licensing authority of changes to name or address.'],
+      ['If charged with a relevant offence, what must a personal licence holder do?', 'Tell the court that they hold a personal licence', 'Hand the licence to their employer that day', 'Stop working in licensed premises until the trial', 'Nothing, unless the court convicts them', 'The court must be told so it can consider suspending or forfeiting the licence.'],
+      ['Who can apply for a review of a premises licence?', 'Responsible authorities and other persons such as residents', 'Only the police and the fire service', 'Only the DPS and the licence holder', 'Only people who live next door to the premises', 'Any responsible authority or other person can apply for a review.'],
       ['Which of these is a responsible authority?', 'Environmental health', 'The local newspaper', 'A brewery', 'The Chamber of Commerce', 'Responsible authorities include police, fire, environmental health, trading standards, planning and child protection.'],
-      ['The document that sets out how a premises will promote the licensing objectives is the…', 'Operating schedule', 'Refusals log', 'Statement of licensing policy', 'Personal licence', 'Applicants submit an operating schedule with their premises licence application.']
+      ['The document that sets out how a premises will promote the licensing objectives is the…', 'Operating schedule', 'Refusals log', 'Statement of licensing policy', 'Personal licence', 'Applicants submit an operating schedule with their premises licence application.'],
+      ['Which of these must you hold to apply for a personal licence?', 'An accredited licensing qualification', 'A premises licence in your name', 'Five years of bar experience', 'A food hygiene certificate', 'The APLH is one of the accredited qualifications.'],
+      ['Who can object when a personal licence applicant has an unspent relevant offence?', 'The police', 'The brewery', 'The applicant\'s employer', 'The planning officer', 'The council tells the police, who can object on crime prevention grounds.'],
+      ['Can one person be the DPS at more than one premises?', 'Yes, the law does not forbid it', 'No, one person, one premises', 'Only if the premises are next door', 'Only with permission from the court', 'Each premises has one DPS, but the same person can be named at more than one.'],
+      ['Must the DPS be on the premises whenever alcohol is sold?', 'No, but sales must still be authorised', 'Yes, at all times', 'Yes, after 11pm', 'Only on Fridays and Saturdays', 'The DPS is in day-to-day charge, but need not be there for every sale.'],
+      ['The DPS leaves and nobody is named in their place. What happens to alcohol sales?', 'They must stop until there is a new DPS', 'They can go on for 28 days', 'They can go on if the owner is there', 'Nothing changes until the licence is renewed', 'A mandatory condition bans sales when no DPS is named.'],
+      ['A personal licence belongs to…', 'A person', 'A building', 'A company', 'A brewery', 'The premises licence covers the place; the personal licence covers the person.'],
+      ['Which document sets the hours a pub may sell alcohol?', 'Its premises licence', 'The DPS\'s personal licence', 'Its insurance policy', 'The Licensing Act itself', 'Hours are set licence by licence.'],
+      ['What must a personal licence applicant prove about working in the UK?', 'That they have the right to work here', 'That they have worked here for a year', 'That they were born here', 'That they pay business rates', 'The right to work is one of the conditions for applying.']
      ]},
     {id: 'children', title: 'Age-restricted sales and protecting children', weight: 8,
      points: [
@@ -84,19 +100,28 @@ window.BP_COURSES = [
       'Under-16s may not be in premises used exclusively or mainly for selling alcohol while they are open for that, unless an adult is with them.',
       'Every premises must have an age verification policy, a mandatory condition. Most use Challenge 25: anyone who looks under 25 is asked for ID.',
       'Accepted ID: a photo card with the PASS hologram, a passport or a photocard driving licence. Military ID (MOD Form 90) is usually accepted too.',
+      'Since 15 September 2026, premises can also accept digital proof of age from a certified service on the government register. It is up to each business, so follow your venue\'s policy.',
       'Trading standards and the police run test purchases with young volunteers.',
       'Record refusals in a refusals log: it shows the policy is being followed.'
      ],
      q: [
       ['What is the minimum age to buy alcohol in a pub?', '18', '16', '21', '17', 'Selling alcohol to anyone under 18 is an offence.'],
       ['A 16-year-old is eating a table meal with their parents. Which drink may they have?', 'A glass of wine bought by their parent', 'A vodka and Coke bought by their parent', 'A glass of wine they buy themselves', 'Nothing alcoholic at all', 'Beer, wine or cider only, with a table meal, bought by an accompanying adult.'],
-      ['An adult buys a pint for their 17-year-old friend at the bar. What is this?', 'An offence: buying alcohol for a child', 'Legal, as the adult paid', 'Legal, if it is with food', 'Only an offence after 10pm', 'This is a proxy purchase. Only beer, wine or cider with a table meal is allowed for 16- and 17-year-olds.'],
-      ['What does a Challenge 25 policy mean?', 'Anyone who looks under 25 is asked for ID', 'Nobody under 25 can be served', 'Only people over 25 can buy spirits', 'ID is checked every 25 minutes', 'Staff ask for ID from anyone who looks under 25, so under-18s are not served by mistake.'],
+      ['An adult buys a pint for their 17-year-old friend at the bar. What is this?', 'An offence: buying alcohol for a child', 'Legal, as the adult paid for the drink', 'Legal, as the friend is over the age of 16', 'An offence only if it is after 10pm', 'This is a proxy purchase. Only beer, wine or cider with a table meal is allowed for 16- and 17-year-olds.'],
+      ['What does a Challenge 25 policy mean?', 'Anyone who looks under 25 is asked for ID', 'Nobody under 25 can be served alcohol', 'Only people over 25 can buy spirits or shots', 'Everyone must show ID when they come in', 'Staff ask for ID from anyone who looks under 25, so under-18s are not served by mistake.'],
       ['Which of these is an accepted form of ID?', 'A PASS hologram card', 'A student union card with no hologram', 'A bank card', 'A birth certificate photocopy', 'PASS cards, passports and photocard driving licences are the standard accepted IDs.'],
-      ['What must every premises licence include about age checks?', 'An age verification policy', 'A ban on anyone under 25', 'A doorman at all times', 'CCTV at the till', 'An age verification policy is a mandatory condition.'],
-      ['Under-16s without an adult may not be in which premises while open for alcohol sales?', 'Premises used exclusively or mainly for supplying alcohol', 'Any restaurant', 'Any premises with a licence', 'Hotels', 'This applies to premises used exclusively or primarily for supplying alcohol, such as most pubs and bars.'],
-      ['Why keep a refusals log?', 'To show the age verification policy is being followed', 'It is needed to renew a personal licence', 'To report customers to the police', 'To track stock', 'A log is good evidence of due diligence if an under-age sale is alleged.'],
-      ['Who usually carries out test purchases of alcohol?', 'Trading standards or the police, with young volunteers', 'The brewery', 'The DPS', 'HMRC', 'Test purchases check that premises refuse sales to under-18s.']
+      ['What must every premises licence include about age checks?', 'An age verification policy', 'A ban on anyone under 25', 'A door supervisor at all times', 'A camera that covers the till', 'An age verification policy is a mandatory condition.'],
+      ['Under-16s without an adult may not be in which premises while open for alcohol sales?', 'Premises used exclusively or mainly for supplying alcohol', 'Any restaurant that serves wine with a meal', 'Any shop or supermarket with a premises licence', 'Hotels, theatres and other places with a bar', 'This applies to premises used exclusively or primarily for supplying alcohol, such as most pubs and bars.'],
+      ['Why keep a refusals log?', 'To show the age verification policy is being followed', 'It is needed to renew a personal licence', 'To report customers to the police each month', 'To claim the tax back on lost sales', 'A log is good evidence of due diligence if an under-age sale is alleged.'],
+      ['Who usually carries out test purchases of alcohol?', 'Trading standards or the police, with young volunteers', 'The brewery or drinks supplier, once a year', 'The DPS, using regular customers', 'The licensing court, before each renewal', 'Test purchases check that premises refuse sales to under-18s.'],
+      ['Which law change in September 2026 affects checking ID for alcohol?', 'Certified digital proof of age can be accepted', 'Paper ID can no longer be accepted', 'Everyone must show digital ID', 'The age for buying alcohol became 21', 'From 15 September 2026, premises in England and Wales can accept digital proof of age from a certified service. They do not have to.'],
+      ['A guest shows proof of age in a phone app. When may you accept it?', 'When it is from a certified service and your policy allows it', 'Whenever the photo looks like the guest', 'Never, as only cards and passports are allowed', 'Only if the guest also shows a bank card', 'Only services on the government register count, and each business chooses whether to take them. Follow your venue\'s policy.'],
+      ['Who commits an offence when a 16-year-old is sold a pint at the bar?', 'The person who sold it', 'Only the DPS', 'Only the 16-year-old\'s parents', 'Nobody, if they looked 18', 'The seller commits an offence, and the premises can be prosecuted too.'],
+      ['Which drinks can a 17-year-old have with a table meal when an adult buys them?', 'Beer, wine or cider', 'Any drink under 40% ABV', 'Any cocktail', 'Spirits with a mixer', 'Spirits are never allowed, even with a meal.'],
+      ['A 17-year-old orders a beer with their meal and pays for it. Is that legal?', 'No, an adult must buy it', 'Yes, because it is with food', 'Yes, if it is a half', 'Yes, before 9pm', 'The adult with them has to buy the drink.'],
+      ['A guest looks about 22 at a Challenge 25 venue. What do you do?', 'Ask for ID', 'Serve them, as they look over 18', 'Refuse them outright', 'Ask a friend to vouch for them', 'They look under 25, so they need ID.'],
+      ['A guest who looks 20 has no ID but is with friends in their 30s. What do you do?', 'Refuse the sale politely', 'Serve if a friend promises they are 18', 'Serve a low-alcohol beer', 'Let the friend order it instead', 'No ID means no sale, and selling to the friend could be a proxy purchase.'],
+      ['What should you write in a refusals log?', 'The date, time and reason for the refusal', 'The guest\'s bank details', 'The guest\'s home address', 'Only refusals made by the DPS', 'Short, dated entries show your policy is being used.']
      ]},
     {id: 'conduct', title: 'Drunkenness, disorder and responsible retailing', weight: 7,
      points: [
@@ -112,16 +137,23 @@ window.BP_COURSES = [
       'A UK unit is 10ml of pure alcohol. Units = ABV % × volume in ml ÷ 1000. The low-risk guideline is no more than 14 units a week.'
      ],
      q: [
-      ['A customer is slurring and unsteady and asks for another pint. What should you do?', 'Refuse politely and offer water or a soft drink', 'Serve a half pint instead', 'Serve them if their friend pays', 'Serve them, as they are a regular', 'Selling alcohol to someone who is drunk is an offence.'],
+      ['A customer is slurring and unsteady and asks for another pint. What should you do?', 'Refuse politely and offer water or a soft drink', 'Serve a half pint and keep an eye on them', 'Serve them if a friend agrees to look after them', 'Serve them, but ask them to drink it outside', 'Selling alcohol to someone who is drunk is an offence.'],
       ['Is it an offence to buy a drink for someone who is drunk?', 'Yes', 'No, only the seller is liable', 'Only after 11pm', 'Only in a nightclub', 'Obtaining alcohol for a person who is drunk is an offence.'],
-      ['A customer refuses to leave after being asked because they are disorderly. What is true?', 'They commit an offence, and the police must help remove them if asked', 'Staff must let them stay until closing', 'Only the DPS may ask them to leave', 'They can stay if they stop drinking', 'Failing to leave licensed premises when asked is an offence.'],
+      ['A customer refuses to leave after being asked because they are disorderly. What is true?', 'They commit an offence, and the police must help remove them if asked', 'They may stay until closing time if they have paid for a drink', 'Only the DPS may ask them to leave, and only in writing', 'They commit an offence only if they damage something', 'Failing to leave licensed premises when asked is an offence.'],
       ['Which promotion is banned as irresponsible?', 'All you can drink for a fixed price', 'A cocktail of the week', 'Two-course meal with a glass of wine', 'Half-price soft drinks', 'Unlimited drinking for a fixed price is an irresponsible promotion.'],
       ['What must premises provide free of charge on request?', 'Tap water', 'Soft drinks', 'Snacks', 'Taxi numbers', 'Free tap water is a mandatory condition.'],
       ['Which small measure must be available for still wine?', '125ml', '100ml', '150ml', '175ml', 'Still wine must be available in 125ml.'],
       ['How much pure alcohol is one UK unit?', '10ml', '8ml', '12ml', '25ml', 'One unit is 10ml (8g) of pure alcohol.'],
       ['How many units are in a 250ml glass of 12% wine?', '3', '2', '1.5', '4', '12 × 250 ÷ 1000 = 3 units.'],
       ['What is the UK low-risk drinking guideline?', 'No more than 14 units a week', 'No more than 21 units a week', 'No more than 4 units a day', 'No more than 28 units a week', 'The Chief Medical Officers\' guideline is 14 units a week for men and women.'],
-      ['What is the lowest price alcohol can be sold for in England?', 'The cost of duty plus VAT', 'Any price the DPS sets', 'Cost price', '£1 a unit', 'The mandatory condition bans selling below duty plus VAT.']
+      ['What is the lowest price alcohol can be sold for in England?', 'The cost of duty plus VAT', 'The cost price plus 10%', '50p for each unit of alcohol', 'Any price the DPS chooses', 'The mandatory condition bans selling below duty plus VAT.'],
+      ['Which of these is a common sign that someone is drunk?', 'Glazed eyes and slurred speech', 'Paying by card', 'Ordering water', 'Asking for the bill', 'Look for changes in speech, balance, behaviour and eyes.'],
+      ['How many units are in a 50ml measure of 40% vodka?', '2', '1', '1.5', '4', '40 × 50 ÷ 1000 = 2 units.'],
+      ['How many units are in a pint (568ml) of 4% beer, to the nearest half?', '2.5', '1.5', '3', '4', '4 × 568 ÷ 1000 = 2.3 units, which is 2.5 to the nearest half.'],
+      ['Which of these breaks the mandatory conditions?', 'Pouring spirits straight into guests\' mouths', 'Serving cocktails in jugs', 'Offering 125ml of wine', 'Selling alcohol-free beer', 'Dispensing alcohol directly into the mouth is banned, apart from for someone who cannot drink unaided because of a disability.'],
+      ['What is the best way to refuse a drunk guest?', 'Calmly, quietly and offering water', 'Loudly, so that others hear', 'By ignoring them', 'By serving a weaker drink in secret', 'Keep it calm and private, and tell a colleague.'],
+      ['Which measures of gin must be available?', '25ml or 35ml', '50ml only', '30ml', 'Any size', 'Small measures must be available and guests told about them.'],
+      ['Which beer measure must be available to guests?', 'A half pint', 'A quarter pint', 'A two-pint jug', 'A litre', 'Half pints of beer and cider must be available.']
      ]},
     {id: 'police', title: 'Enforcement, temporary events and closures', weight: 7,
      points: [
@@ -137,13 +169,21 @@ window.BP_COURSES = [
      ],
      q: [
       ['What is the maximum number of people allowed at a TEN at any one time?', '499', '500', '250', '1,000', 'A TEN covers up to 499 people at any one time, staff included.'],
-      ['What is the longest a single TEN can last?', '168 hours (7 days)', '24 hours', '96 hours', '14 days', 'Each TEN can last up to 168 hours.'],
+      ['What is the longest a single TEN can last?', '168 hours (7 days)', '24 hours (1 day)', '96 hours (4 days)', '336 hours (14 days)', 'Each TEN can last up to 168 hours.'],
       ['How many TENs can one premises have in a year?', '15', '12', '5', '50', 'Up to 15 a year, covering no more than 21 days in total.'],
       ['How many TENs can a personal licence holder give in a year?', '50', '15', '5', '12', 'Personal licence holders can give up to 50, of which 10 can be late TENs.'],
-      ['How much notice is needed for a standard TEN?', 'At least 10 working days', 'At least 5 working days', '24 hours', '28 days', 'Late TENs can be given 5 to 9 working days before the event.'],
-      ['Who can object to a TEN?', 'The police and environmental health', 'Any customer', 'Only the licensing authority', 'Neighbouring pubs', 'Only the police and environmental health can object.'],
-      ['Under which law can police or the council issue a closure notice for nuisance or disorder?', 'The Anti-social Behaviour, Crime and Policing Act 2014', 'The Weights and Measures Act 1985', 'The Food Safety Act 1990', 'The Gambling Act 2005', 'The 2014 Act gives closure powers to the police and councils.'],
-      ['What can a court do to a personal licence holder convicted of a relevant offence?', 'Suspend the licence or order it forfeited', 'Nothing, licences cannot be removed', 'Only issue a warning', 'Transfer the licence to the DPS', 'Courts can suspend for up to six months or order forfeiture.']
+      ['How much notice is needed for a standard TEN?', 'At least 10 working days', 'At least 5 working days', 'At least 28 calendar days', 'At least 24 hours beforehand', 'Late TENs can be given 5 to 9 working days before the event.'],
+      ['Who can object to a TEN?', 'The police and environmental health', 'Any customer or neighbour', 'The nearest licensed premises', 'The fire service and trading standards', 'Only the police and environmental health can object.'],
+      ['Under which law can police or the council issue a closure notice for nuisance or disorder?', 'The Anti-social Behaviour, Crime and Policing Act 2014', 'The Health and Safety at Work etc. Act 1974 and its regulations', 'The Weights and Measures (Intoxicating Liquor) Order 1988', 'The Food Safety and Hygiene (England) Regulations 2013', 'The 2014 Act gives closure powers to the police and councils.'],
+      ['What can a court do to a personal licence holder convicted of a relevant offence?', 'Suspend the licence or order it forfeited', 'Issue a warning, but not touch the licence', 'Transfer the licence to the DPS or the owner', 'Order them to retake the APLH exam', 'Courts can suspend for up to six months or order forfeiture.'],
+      ['How many days in a year can one premises use TENs for, in total?', '21', '15', '12', '50', 'Up to 15 notices, covering no more than 21 days.'],
+      ['How many TENs a year can someone without a personal licence give?', '5', '2', '15', '50', 'Five a year, of which two can be late.'],
+      ['How early must a late TEN be given?', '5 to 9 working days before', '24 hours before', '2 to 3 working days before', '28 days before', 'Less than five working days is too late.'],
+      ['Does the 499-person limit for a TEN include staff and performers?', 'Yes, everyone on the premises counts', 'No, only paying guests count', 'Only staff count', 'Only people drinking alcohol count', 'The limit is everyone there at any one time.'],
+      ['Who can turn a closure notice into a longer closure order?', 'A court', 'The DPS', 'The brewery', 'The fire service', 'The police or council issue the notice, then a court can make the order.'],
+      ['An authorised council officer asks to check your premises licence during service. What do you do?', 'Let them in and fetch the licence', 'Ask them to come back when it is quiet', 'Refuse unless the police are there', 'Tell them to email the owner', 'Authorised officers can enter to check that licensable activities follow the licence.'],
+      ['Who other than a court can suspend or revoke a personal licence after a conviction?', 'The council that issued it', 'The DPS', 'The holder\'s employer', 'Trading standards', 'The licensing authority can now do this too.'],
+      ['What does a TEN allow?', 'A short event with licensable activities', 'A permanent change to opening hours', 'A pub to run without a DPS all year', 'Sales of alcohol to under-18s', 'It covers a short event of up to 168 hours.']
      ]}
   ]
 },
@@ -185,12 +225,19 @@ window.BP_COURSES = [
      ],
      q: [
       ['Which strainer is used with a mixing glass for a stirred drink?', 'Julep strainer', 'Hawthorne strainer', 'Tea strainer', 'Cobbler cap', 'The julep strainer sits inside the mixing glass.'],
-      ['What is double straining for?', 'To catch ice shards and pulp', 'To make the drink colder', 'To add more dilution', 'To measure the drink', 'A fine strainer under the Hawthorne catches small ice and fruit bits.'],
-      ['Why must you never scoop ice with a glass?', 'The glass can chip or break into the ice', 'It melts the ice', 'It is too slow', 'It is fine to do', 'Broken glass in the ice well means emptying and cleaning the whole well.'],
+      ['What is double straining for?', 'To catch ice shards and pulp', 'To make the drink much colder', 'To add a little more dilution', 'To mix in the egg white', 'A fine strainer under the Hawthorne catches small ice and fruit bits.'],
+      ['Why must you never scoop ice with a glass?', 'The glass can chip or break into the ice', 'The warm glass melts the ice too quickly', 'It leaves the glass too cold to serve in', 'It gives the guest too much ice in the drink', 'Broken glass in the ice well means emptying and cleaning the whole well.'],
       ['Which glass suits a drink served "up" without ice?', 'Coupe', 'Highball', 'Rocks', 'Pint', 'Drinks served up go in a stemmed coupe or martini glass so hands do not warm them.'],
-      ['What is a muddler used for?', 'Crushing fruit, herbs and sugar', 'Stirring', 'Measuring', 'Straining', 'Muddle to release oils and juice before adding spirit and ice.'],
+      ['What is a muddler used for?', 'Crushing fruit, herbs and sugar', 'Stirring drinks in a mixing glass', 'Measuring spirits and syrups', 'Straining fine pulp from juice', 'Muddle to release oils and juice before adding spirit and ice.'],
       ['Which ice is usual for a julep?', 'Crushed', 'Large block', 'No ice', 'Cracked cubes only', 'Juleps and swizzles use crushed ice.'],
-      ['A three-piece shaker with a built-in strainer is a…', 'Cobbler shaker', 'Boston shaker', 'French shaker', 'Mixing glass', 'The cobbler has a tin, a strainer top and a cap.']
+      ['A three-piece shaker with a built-in strainer is a…', 'Cobbler shaker', 'Parisian shaker', 'Boston shaker', 'Tin-on-tin shaker', 'The cobbler has a tin, a strainer top and a cap.'],
+      ['Which strainer has a spring around its edge?', 'Hawthorne', 'Julep', 'Fine', 'Tea', 'The spring sits snugly in a shaker tin.'],
+      ['Which glass suits a sparkling cocktail such as a French 75?', 'Flute', 'Rocks', 'Highball', 'Shot glass', 'A narrow flute keeps the bubbles longer.'],
+      ['What is a jigger for?', 'Measuring', 'Crushing ice', 'Straining', 'Opening bottles', 'A jigger is the bar\'s measure.'],
+      ['Why use one large block of ice in a spirit-forward drink?', 'It melts slowly', 'It adds flavour', 'It makes the drink fizz', 'It warms the glass', 'Less surface for its size means slower dilution.'],
+      ['Which two parts make a Boston shaker?', 'A large tin and a smaller tin or glass', 'A tin, a strainer and a cap', 'A jug and a lid', 'Two mixing glasses', 'It has no built-in strainer, so you use a Hawthorne.'],
+      ['Which tool would you use to layer a B52?', 'Bar spoon', 'Muddler', 'Jigger alone', 'Ice tongs', 'Pour slowly over the back of the spoon.'],
+      ['Which glass is usual for an Old Fashioned?', 'Rocks', 'Coupe', 'Flute', 'Highball', 'Short spirit drinks over ice go in a rocks glass.']
      ]},
     {id: 'methods', title: 'Cocktail methods and balance', weight: 8,
      points: [
@@ -207,12 +254,21 @@ window.BP_COURSES = [
       ['Which drink should be stirred, not shaken?', 'Manhattan', 'Whisky Sour', 'Daiquiri', 'Margarita', 'All-spirit drinks are stirred to keep them clear and silky.'],
       ['Which drink should be shaken?', 'A drink with fresh lemon juice', 'A Negroni', 'An Old Fashioned', 'A Martini', 'Citrus needs shaking to mix and aerate.'],
       ['When building a highball, what goes in last?', 'The mixer', 'The spirit', 'The ice', 'The garnish', 'Ice, spirit, then top with the mixer, then garnish.'],
-      ['What is a dry shake?', 'Shaking without ice, usually to foam egg white', 'Shaking with crushed ice', 'Shaking a drink with no juice', 'Stirring then shaking', 'Dry shake first, then shake again with ice.'],
-      ['When layering, which liquid goes in first?', 'The densest, usually the sweetest', 'The strongest spirit', 'The lightest', 'Cream', 'Heavier, sugary liquids sink, so they go in first.'],
-      ['Which four parts make a balanced cocktail?', 'Strong, weak, sweet and sour or bitter', 'Spirit, ice, glass and garnish', 'Hot, cold, sweet and salty', 'Base, modifier, garnish and glass', 'Spirit, dilution, sweetness and acidity or bitterness.'],
+      ['What is a dry shake?', 'Shaking without ice, usually to foam egg white', 'Shaking with crushed ice, then straining over cubes', 'Shaking a drink that has no juice or syrup in it', 'Shaking with ice, then wiping the tin dry', 'Dry shake first, then shake again with ice.'],
+      ['When layering, which liquid goes in first?', 'The densest, usually the sweetest', 'The strongest, usually the base spirit', 'The lightest, usually the cream', 'The coldest, straight from the fridge', 'Heavier, sugary liquids sink, so they go in first.'],
+      ['Which four parts make a balanced cocktail?', 'Strong, weak, sweet and sour or bitter', 'Spirit, liqueur, garnish and glass', 'Hot, cold, sweet and salty or savoury', 'Base, mixer, ice and presentation', 'Spirit, dilution, sweetness and acidity or bitterness.'],
       ['Which family is spirit, citrus and sugar?', 'Sours', 'Highballs', 'Fizzes without citrus', 'Old fashioneds', 'Sours balance spirit with citrus and sugar.'],
-      ['Why does a shaken drink need enough ice?', 'More ice chills faster with controlled dilution', 'Less ice makes it stronger and better', 'Ice adds flavour', 'It does not matter', 'A full tin chills quickly; too little ice melts fast and over-dilutes.'],
-      ['How long should a typical cocktail be shaken?', 'About 10 to 15 seconds, hard', '2 seconds', '1 minute', 'Until the tin is warm', 'Long enough to chill and dilute, usually until the tin frosts.']
+      ['Why does a shaken drink need enough ice?', 'More ice chills faster with controlled dilution', 'Less ice makes a stronger, better-balanced drink', 'More ice adds flavour as it breaks up in the tin', 'It stops the tins sticking together', 'A full tin chills quickly; too little ice melts fast and over-dilutes.'],
+      ['How long should a typical cocktail be shaken?', 'About 10 to 15 seconds, hard', 'About 2 to 3 seconds, gently', 'About 45 to 60 seconds, slowly', 'Until the outside of the tin feels warm', 'Long enough to chill and dilute, usually until the tin frosts.'],
+      ['Which drink is built in the glass?', 'Gin and tonic', 'Daiquiri', 'Manhattan', 'Whisky Sour', 'Spirit and mixer over ice, built in order.'],
+      ['Why are Martinis usually stirred?', 'To keep them clear and silky', 'To make them frothy', 'To add air', 'To warm them', 'Stirring chills and dilutes with no bubbles or cloudiness.'],
+      ['What does egg white do for a sour?', 'It gives a smooth foam', 'It makes it stronger', 'It makes it sweeter', 'It keeps it cold', 'It adds texture, not flavour. Tell guests, as egg is an allergen.'],
+      ['A drink tastes too sharp. What is the usual fix?', 'A little more sugar syrup', 'More lemon juice', 'More ice in the glass', 'A longer garnish', 'Sweet balances sour.'],
+      ['When making a Mojito, when do you muddle the mint?', 'Before adding the spirit and ice', 'After topping with soda', 'After the garnish', 'Once the ice has melted', 'Muddle first, and gently, so the mint does not turn bitter.'],
+      ['Which family does an Old Fashioned belong to?', 'Spirit, sugar and bitters', 'Spirit, citrus and sugar', 'Spirit and mixer', 'Wine and soda', 'It gives the family its name.'],
+      ['About how much water does shaking add to a drink?', 'About a quarter of its volume', 'None at all', 'About twice its volume', 'About 1ml', 'Dilution is part of the recipe.'],
+      ['Which of these is a highball?', 'Spirit topped with a mixer over ice', 'Spirit, vermouth and bitters, served up', 'Spirit, citrus and egg white', 'Three liqueurs in layers', 'Highballs are long, simple and built.'],
+      ['Which method suits a frozen Margarita?', 'Blending with crushed ice', 'Stirring over cubed ice', 'Layering over a spoon', 'Building in the glass', 'Frozen drinks go in the blender.']
      ]},
     {id: 'drinks', title: 'Spirits, beer and wine service', weight: 8,
      points: [
@@ -225,14 +281,22 @@ window.BP_COURSES = [
       'Check every bottle and keg for date and condition. Rotate stock: first in, first out.'
      ],
      q: [
-      ['Which spirit measures are legal in the UK for gin, rum, vodka and whisky?', '25ml or 35ml, or multiples', '20ml or 40ml', '30ml or 50ml', 'Any measure', 'The Weights and Measures order sets 25ml or 35ml for these four spirits.'],
-      ['Draught beer can be sold in which measures?', 'A third, half or two-thirds of a pint, or multiples of half a pint', 'Any size', '330ml or 500ml', 'Only pints', 'These are the legal draught beer and cider measures.'],
+      ['Which spirit measures are legal in the UK for gin, rum, vodka and whisky?', '25ml or 35ml, or multiples', '20ml or 40ml, or multiples', '30ml or 50ml, or multiples', 'Any size, if it is on the menu', 'The Weights and Measures order sets 25ml or 35ml for these four spirits.'],
+      ['Draught beer can be sold in which measures?', 'A third, half or two-thirds of a pint, or multiples of half a pint', 'Any size the premises shows clearly on its menu or price list', '330ml or 500ml, or multiples of 100ml up to one litre', 'A quarter, half or three-quarters of a pint, or a full pint', 'These are the legal draught beer and cider measures.'],
       ['Which wine glass size must be available?', '125ml', '150ml', '175ml', '250ml', '125ml of still wine must be on offer.'],
-      ['How should you hold a glass when pouring lager?', 'At about 45 degrees, then upright to form the head', 'Upright the whole time', 'Upside down first', 'Tilted all the way', 'Tilting reduces fobbing; straightening builds the head.'],
+      ['How should you hold a glass when pouring lager?', 'At about 45 degrees, then upright to form the head', 'Upright the whole time, close under the nozzle', 'At about 45 degrees until the glass is full', 'Upright at first, then tilted to stop the head', 'Tilting reduces fobbing; straightening builds the head.'],
       ['At what temperature is white wine usually served?', 'About 6 to 10°C', 'About 18°C', 'Below 0°C', 'At body temperature', 'Chill whites, rosés and sparkling wine.'],
-      ['What does "first in, first out" mean?', 'Use older stock before newer stock', 'Serve the first customer first', 'Open new bottles first', 'Bin the oldest stock', 'Stock rotation keeps everything in date.'],
-      ['A liqueur is a spirit that has been…', 'Sweetened and flavoured', 'Aged for 10 years', 'Distilled three times', 'Mixed with beer', 'Liqueurs must be sweetened.'],
-      ['Which is a juniper-flavoured spirit?', 'Gin', 'Rum', 'Tequila', 'Brandy', 'Juniper must be the main flavour in gin.']
+      ['What does "first in, first out" mean?', 'Use older stock before newer stock', 'Serve guests in the order they came', 'Open new bottles before old ones', 'Clean the first glass used first', 'Stock rotation keeps everything in date.'],
+      ['A liqueur is a spirit that has been…', 'Sweetened and flavoured', 'Aged for ten years in oak', 'Distilled three times or more', 'Mixed with beer or cider', 'Liqueurs must be sweetened.'],
+      ['Which is a juniper-flavoured spirit?', 'Gin', 'Rum', 'Tequila', 'Brandy', 'Juniper must be the main flavour in gin.'],
+      ['Where must a premises show which spirit measure it uses?', 'Where guests can see it', 'In the staff room', 'On the premises licence only', 'On each bottle', 'Guests must be able to see whether it is 25ml or 35ml.'],
+      ['Can one bar serve gin in 25ml and whisky in 35ml?', 'No, it picks one size for all four spirits', 'Yes, any mix is fine', 'Yes, if the whisky is a malt', 'Only during happy hour', 'Gin, rum, vodka and whisky share one measure at a premises.'],
+      ['Which is brandy made from?', 'Wine or fruit', 'Barley', 'Molasses', 'Agave', 'Cognac, for example, is made from grapes.'],
+      ['At what temperature is most red wine served?', 'Cool room temperature', 'Straight from the freezer', 'About 6°C', 'Hot', 'Too warm and it tastes heavy and alcoholic.'],
+      ['A new keg pours flat and smells sour. What do you do?', 'Stop serving it and tell a manager', 'Serve it with a slice of lemon', 'Top it up with fresh beer', 'Sell it at half price', 'Check date and condition, and never serve a drink you doubt.'],
+      ['Which of these is a liqueur?', 'Cointreau', 'Beefeater', 'Absolut', 'Wray & Nephew', 'Cointreau is a sweetened orange liqueur.'],
+      ['Why pour lager into a clean glass?', 'Grease and dirt kill the head', 'It makes the beer stronger', 'It is quicker to pour', 'Cold beer needs a wet glass', 'A clean glass keeps the head and shows the bubbles.'],
+      ['Which is NOT a usual size for wine by the glass?', '200ml', '125ml', '175ml', '250ml', 'Wine by the glass is sold in 125ml, 175ml and multiples of them.']
      ]},
     {id: 'safety', title: 'Hygiene, safety and responsible service', weight: 8,
      points: [
@@ -250,10 +314,18 @@ window.BP_COURSES = [
       ['How should you carry a clean glass to a guest?', 'By the base or stem', 'With fingers inside the rim', 'By the rim', 'Stacked inside another glass', 'Never touch where the guest drinks.'],
       ['How many allergens must food businesses declare in the UK?', '14', '8', '10', '20', 'There are 14 declarable allergens.'],
       ['Which of these is one of the 14 allergens?', 'Sulphites', 'Sugar', 'Citric acid', 'Caffeine', 'Sulphites (in wine and some cordials) are an allergen to declare.'],
-      ['When must you wash your hands?', 'After handling waste or money, and after breaks', 'Only at the start of a shift', 'Only after using the toilet', 'Only when they look dirty', 'Wash often, and always after anything dirty.'],
-      ['Why keep separate cloths for the bar top and glasses?', 'To stop dirt and bacteria spreading to glasses', 'To save cloths', 'It is a style choice', 'So they dry faster', 'Cross-contamination is the risk.'],
+      ['When must you wash your hands?', 'After handling waste or money, and after breaks', 'Only at the start and end of each shift', 'Only after using the toilet or smoking', 'Whenever they look or feel dirty', 'Wash often, and always after anything dirty.'],
+      ['Why keep separate cloths for the bar top and glasses?', 'To stop dirt and bacteria spreading to glasses', 'To save money on washing the cloths', 'So that the glasses dry more quickly', 'To stop the bar top being scratched', 'Cross-contamination is the risk.'],
       ['A guest who is clearly drunk orders a cocktail. You should…', 'Refuse politely, offer water and tell your manager', 'Serve a weaker version', 'Serve it and say nothing', 'Ask their friend to order it', 'Selling to a drunk person is an offence.'],
-      ['How should cut garnishes be stored during service?', 'Covered, dated and chilled where needed', 'Uncovered on the bar top', 'In the ice well', 'In a warm spot so they release aroma', 'Cover them to keep out dust and flies, and date them.']
+      ['How should cut garnishes be stored during service?', 'Covered, dated and chilled where needed', 'Uncovered on the bar, within easy reach', 'In the ice well, where they stay cold', 'In warm water, so they keep their aroma', 'Cover them to keep out dust and flies, and date them.'],
+      ['A guest asks if a cocktail contains nuts and you are not sure. What do you do?', 'Check the allergen information before you answer', 'Say it should be fine', 'Tell them to try a sip', 'Suggest they take a tablet first', 'Never guess about an allergen.'],
+      ['Which cocktail ingredient usually contains nuts or almond flavouring?', 'Orgeat', 'Grenadine', 'Sugar syrup', 'Lime cordial', 'Orgeat is an almond syrup.'],
+      ['A guest with an egg allergy wants a sour. What could you offer?', 'The same sour made without egg white', 'The same sour with less egg white', 'The sour, strained twice', 'The sour with the foam scooped off', 'Leave the egg out, and use clean equipment.'],
+      ['You spill syrup on the floor behind the bar. What do you do first?', 'Clean it up straight away', 'Put a glass over it', 'Leave it until closing', 'Wait for it to dry', 'Spills are the main cause of slips.'],
+      ['Where should opened fruit juice be kept?', 'In the fridge, dated', 'On the back bar', 'In the speed rail', 'Beside the glasswasher', 'Chill it and date it, and throw it away on time.'],
+      ['Which part of the glass should you never touch?', 'The rim', 'The base', 'The stem', 'The foot', 'It is where the guest drinks.'],
+      ['Two guests are arguing loudly. What is the safest first step?', 'Tell your manager and stay calm', 'Join in to settle it', 'Give them both a free drink', 'Ignore it until closing', 'Get support early, before it grows.'],
+      ['Which of these is a declarable allergen?', 'Celery', 'Mint', 'Ginger', 'Cinnamon', 'Celery is one of the 14, and it is in many Bloody Marys.']
      ]}
   ]
 },
@@ -277,13 +349,19 @@ window.BP_COURSES = [
       'Sweetness comes from added sugar. Colour comes from oak, caramel or other colourings.'
      ],
      q: [
-      ['What does yeast produce during fermentation?', 'Alcohol and carbon dioxide', 'Sugar and water', 'Oak flavours', 'Starch', 'Yeast eats sugar and makes alcohol and CO2.'],
+      ['What does yeast produce during fermentation?', 'Alcohol and carbon dioxide', 'Sugar and carbon dioxide', 'Oak and vanilla flavours', 'Water and starch', 'Yeast eats sugar and makes alcohol and CO2.'],
       ['Why does distillation work?', 'Alcohol boils at a lower temperature than water', 'Water boils at a lower temperature than alcohol', 'Yeast is removed by heat', 'Sugar evaporates first', 'Heating vaporises the alcohol first so it can be collected.'],
       ['Which still gives a more flavoursome spirit at a lower strength?', 'Pot still', 'Column still', 'Both equally', 'Neither', 'Pot stills give more pronounced flavour.'],
       ['Which still works continuously?', 'Column still', 'Pot still', 'Alembic', 'Batch still', 'Column stills run without stopping.'],
-      ['What does ageing in new oak usually add?', 'Colour and vanilla or toasty flavours', 'Sweetness from sugar', 'Juniper', 'Higher alcohol', 'Oak adds colour and flavour; new oak adds more than old.'],
-      ['Which is the correct order of production?', 'Raw material, fermentation, distillation, post-distillation', 'Distillation, fermentation, raw material, ageing', 'Fermentation, raw material, ageing, distillation', 'Ageing, fermentation, distillation, bottling', 'Fermentation must come before distillation.'],
-      ['Grain must be converted into what before it can be fermented?', 'Sugar', 'Alcohol', 'Water', 'Oak', 'Yeast can only ferment sugar.']
+      ['What does ageing in new oak usually add?', 'Colour and vanilla or toasty flavours', 'Sweetness from sugar in the wood', 'Juniper and other botanical notes', 'A higher strength, with no colour', 'Oak adds colour and flavour; new oak adds more than old.'],
+      ['Which is the correct order of production?', 'Raw material, fermentation, distillation, post-distillation', 'Raw material, distillation, fermentation, post-distillation', 'Fermentation, raw material, distillation, ageing in oak', 'Distillation, raw material, post-distillation, fermentation', 'Fermentation must come before distillation.'],
+      ['Grain must be converted into what before it can be fermented?', 'Sugar', 'Alcohol', 'Water', 'Oak', 'Yeast can only ferment sugar.'],
+      ['What is added to most spirits after distilling to bring them to bottling strength?', 'Water', 'Sugar', 'Yeast', 'Oak chips', 'Spirits leave the still stronger than they are bottled.'],
+      ['Where does the colour of an unaged, uncoloured spirit come from?', 'It has none: it is clear', 'The yeast', 'The copper still', 'The raw material', 'Colour comes from oak, caramel or other colouring.'],
+      ['Which still works in batches?', 'Pot still', 'Column still', 'Continuous still', 'Vacuum pump', 'It is filled, run and emptied each time.'],
+      ['Which step comes straight after fermentation?', 'Distillation', 'Ageing', 'Bottling', 'Milling', 'The fermented liquid is distilled to concentrate the alcohol.'],
+      ['What usually makes a spirit taste sweet?', 'Sugar added after distilling', 'Sugar left over from fermentation', 'A long, slow distillation', 'A high strength', 'Sugar does not pass through the still.'],
+      ['Which gives more flavour to a spirit?', 'New oak', 'Old oak', 'Stainless steel', 'Glass', 'New oak has more to give than a cask that has been used before.']
      ]},
     {id: 'brown', title: 'Brandy, whisky and rum', weight: 10,
      points: [
@@ -299,13 +377,23 @@ window.BP_COURSES = [
       ['What is the minimum age of a VSOP Cognac?', '4 years', '2 years', '6 years', '10 years', 'VS is at least 2 years and VSOP at least 4.'],
       ['What is the minimum time Scotch whisky must be aged?', '3 years', '2 years', '5 years', '12 years', 'The minimum is three years in oak in Scotland.'],
       ['What is single malt Scotch made from?', 'Malted barley', 'Corn', 'Rye', 'A mix of grains and potatoes', 'Malted barley, in pot stills, at one distillery.'],
-      ['A smoky flavour in some Scotch comes from…', 'Peat smoke used to dry the barley', 'Charred new oak', 'Added flavourings', 'Column stills', 'Peat fires dry the malted barley.'],
+      ['A smoky flavour in some Scotch comes from…', 'Peat smoke used to dry the barley', 'Charred new oak used to age the spirit', 'Smoke flavouring added when bottling', 'The column stills it is distilled in', 'Peat fires dry the malted barley.'],
       ['Bourbon must be made from at least 51% of which grain?', 'Corn', 'Rye', 'Barley', 'Wheat', 'Corn (maize) gives bourbon its sweetness.'],
       ['What kind of barrel must bourbon be aged in?', 'New charred oak', 'Old sherry casks', 'Steel tanks', 'Used bourbon barrels', 'New oak gives bourbon its vanilla and colour.'],
-      ['What makes Tennessee whiskey different from bourbon?', 'It is filtered through charcoal and made in Tennessee', 'It is made from rye', 'It is aged in old oak', 'It is unaged', 'Charcoal filtering before ageing is the key step.'],
+      ['What makes Tennessee whiskey different from bourbon?', 'It is filtered through charcoal and made in Tennessee', 'It is made mostly from rye and aged in old oak casks', 'It must be aged at least ten years before bottling', 'It is distilled three times and bottled without ageing', 'Charcoal filtering before ageing is the key step.'],
       ['Rum is made from…', 'Sugar cane juice or molasses', 'Grapes', 'Agave', 'Potatoes', 'Sugar cane products are the raw material.'],
       ['Which rum style is usually lightest in flavour and colour?', 'White rum', 'Dark rum', 'Spiced rum', 'Golden rum', 'White rums are often column distilled and filtered.'],
-      ['Which country is NOT one of the main whisky producers named on the course?', 'Mexico', 'Ireland', 'Japan', 'Canada', 'Scotland, the USA, Ireland, Canada and Japan are the key whisky countries.']
+      ['Which country is NOT one of the main whisky producers named on the course?', 'Mexico', 'Ireland', 'Japan', 'Canada', 'Scotland, the USA, Ireland, Canada and Japan are the key whisky countries.'],
+      ['What does VS mean on a Cognac label?', 'Aged at least 2 years', 'Aged at least 4 years', 'Aged at least 10 years', 'Not aged', 'VS is the youngest of the main Cognac styles.'],
+      ['Which of these Cognacs is aged longest?', 'XO', 'VS', 'VSOP', 'They are all the same', 'XO is the oldest of the three.'],
+      ['Where must Scotch whisky be aged?', 'In Scotland', 'Anywhere in the UK', 'Anywhere in Europe', 'In the country it is sold in', 'It must be distilled and aged in Scotland.'],
+      ['What is blended Scotch?', 'A mix of malt and grain whisky', 'A mix of Scotch and bourbon', 'Whisky mixed with water', 'Whisky from two countries', 'Most Scotch sold is blended.'],
+      ['Rye whiskey in the USA must be made from at least how much rye?', '51%', '25%', '75%', '100%', 'The same share that bourbon needs of corn.'],
+      ['Where can bourbon be made?', 'Anywhere in the USA', 'Only in Kentucky', 'Only in Tennessee', 'Anywhere in the world', 'Most is from Kentucky, but it does not have to be.'],
+      ['Molasses is a by-product of making what?', 'Sugar', 'Beer', 'Wine', 'Flour', 'It is the main raw material for rum.'],
+      ['Which country does Cognac come from?', 'France', 'Spain', 'Italy', 'Portugal', 'It comes from a defined area of France.'],
+      ['Dark rum often gets part of its colour from…', 'Caramel or oak', 'Red grapes', 'Burnt agave', 'Coffee beans', 'Dark rums are often coloured and may be sweetened.'],
+      ['Which still is used to make Cognac?', 'Pot still', 'Column still', 'No still is used', 'Steam oven', 'Cognac is distilled twice in pot stills.']
      ]},
     {id: 'clear', title: 'Vodka, tequila, gin and liqueurs', weight: 10,
      points: [
@@ -319,14 +407,24 @@ window.BP_COURSES = [
      q: [
       ['What is the main flavour that must lead in gin?', 'Juniper', 'Citrus', 'Coriander', 'Cucumber', 'Juniper must be the predominant flavour.'],
       ['Tequila is made from which plant?', 'Blue agave', 'Sugar cane', 'Cactus', 'Corn', 'Only blue agave can be used for tequila.'],
-      ['What does "100% agave" on a tequila label mean?', 'No sugars other than agave were used', 'It is aged 100 days', 'It is 100 proof', 'It is made in one distillery', 'Other tequilas may use some other sugars.'],
+      ['What does "100% agave" on a tequila label mean?', 'No sugars other than agave were used', 'The tequila was aged for at least 100 days', 'It was made from one farm\'s plants', 'It was bottled without adding any water', 'Other tequilas may use some other sugars.'],
       ['Which tequila style is unaged?', 'Blanco', 'Reposado', 'Añejo', 'Extra añejo', 'Blanco or silver is bottled without ageing.'],
       ['Which tequila is rested in oak for a short time?', 'Reposado', 'Blanco', 'Oro', 'Mezcal', 'Reposado means rested.'],
       ['Vodka is usually distilled to about what strength?', '95 to 96% ABV', '40% ABV', '60% ABV', '70% ABV', 'High-strength distillation makes it neutral; it is diluted before bottling.'],
-      ['Which raw material can vodka be made from?', 'Any agricultural raw material', 'Only potatoes', 'Only grapes', 'Only rye', 'Grain and potato are traditional, but any raw material can be used.'],
+      ['Which raw material can vodka be made from?', 'Any agricultural raw material', 'Only potatoes and other root crops', 'Only grain, such as wheat or rye', 'Only fruit, such as grapes or apples', 'Grain and potato are traditional, but any raw material can be used.'],
       ['What must a liqueur have?', 'Added sweetness', 'At least 3 years of ageing', 'Juniper', 'Agave', 'Liqueurs are sweetened spirits.'],
-      ['London Dry gin may have nothing added after distillation except…', 'A small amount of sugar', 'Colouring', 'Fruit juice', 'Flavourings', 'Flavour must come from botanicals during distillation.'],
-      ['Agave is cooked before fermentation to…', 'Turn its starches into sugar', 'Add a smoky flavour only', 'Kill the yeast', 'Add colour', 'Cooking converts starch to fermentable sugar.']
+      ['London Dry gin may have nothing added after distillation except…', 'A small amount of sugar', 'A small amount of citrus oil', 'Natural botanical flavourings', 'Colouring from oak casks', 'Flavour must come from botanicals during distillation.'],
+      ['Agave is cooked before fermentation to…', 'Turn its starches into sugar', 'Give it a smoky flavour', 'Kill any wild yeast on it', 'Darken the colour of the spirit', 'Cooking converts starch to fermentable sugar.'],
+      ['What does reposado mean?', 'Rested', 'Young', 'Extra strong', 'Smoked', 'Reposado tequila rests in oak for a short time.'],
+      ['Which tequila is aged longer than reposado?', 'Añejo', 'Blanco', 'Silver', 'Joven', 'Añejo means aged.'],
+      ['Which country does tequila come from?', 'Mexico', 'Spain', 'Peru', 'Cuba', 'It comes from a defined area of Mexico.'],
+      ['What are botanicals?', 'Plants that flavour gin', 'Types of grain', 'Stills used for vodka', 'Oak casks', 'Juniper, coriander and citrus peel are common ones.'],
+      ['Why does most vodka taste neutral?', 'It is distilled to a very high strength', 'It is aged in old oak', 'It is flavoured with juniper', 'It is made from grapes', 'High-strength distillation strips out most flavour.'],
+      ['Which of these is a flavoured spirit rather than a liqueur?', 'Spiced rum', 'Triple sec', 'Coffee liqueur', 'Amaretto', 'Liqueurs are always sweetened.'],
+      ['Which of these is flavoured mainly with orange?', 'Triple sec', 'Kahlúa', 'Amaretto', 'Limoncello', 'Triple sec and curaçao are orange liqueurs.'],
+      ['Vodka was traditionally made from grain or…', 'Potato', 'Grape', 'Sugar cane', 'Agave', 'Any raw material is allowed today.'],
+      ['What is gin\'s base?', 'A neutral spirit', 'Aged rum', 'Grape brandy', 'Malt whisky', 'The base is neutral so the botanicals lead.'],
+      ['Gold (oro) tequila often gets its colour from…', 'Added colouring', 'Ripe agave', 'The still', 'Orange peel', 'It is often coloured, not aged for long.']
      ]},
     {id: 'serve', title: 'Storage, service and cocktails', weight: 5,
      points: [
@@ -338,12 +436,18 @@ window.BP_COURSES = [
       'Tasting: look (appearance), smell (nose), taste (palate: flavours, sweetness, texture) and the finish (how long it lasts).'
      ],
      q: [
-      ['How should opened spirits be stored?', 'Upright, sealed, cool and out of sunlight', 'On their side in the sun', 'Open to breathe', 'In the freezer only', 'Light and heat dull a spirit.'],
+      ['How should opened spirits be stored?', 'Upright, sealed, cool and out of sunlight', 'On their side, so the cork stays damp', 'In the freezer, with the cap left off', 'Upright on a bright, sunny shelf', 'Light and heat dull a spirit.'],
       ['Which is a key cocktail ingredient on the course?', 'Cocktail bitters', 'Table salt', 'Milk powder', 'Tonic syrup only', 'Juices, simple syrups and bitters are the three named.'],
       ['Which glass is a highball also called?', 'Collins', 'Coupe', 'Snifter', 'Rocks', 'Highball and collins glasses are both tall.'],
-      ['What is a bottle pourer?', 'A spout fitted to the bottle to control the pour', 'A jug', 'A type of shaker', 'A strainer', 'Pourers give a steady flow for jiggering or free pouring.'],
-      ['The finish of a spirit describes…', 'How long the flavour lasts after swallowing', 'Its colour', 'The bottle label', 'Its price', 'Length and complexity of the finish are part of tasting.'],
-      ['Which is NOT one of the four balance factors?', 'Salty', 'Strong', 'Sweet', 'Sour or bitter', 'Strong, weak, sweet and sour or bitter.']
+      ['What is a bottle pourer?', 'A spout fitted to the bottle to control the pour', 'A small jug used to measure out syrups', 'A type of shaker with a built-in strainer', 'A stand that holds bottles over the bar', 'Pourers give a steady flow for jiggering or free pouring.'],
+      ['The finish of a spirit describes…', 'How long the flavour lasts after swallowing', 'The colour left on the side of the glass', 'The strength printed on the label', 'How the spirit smells before you taste it', 'Length and complexity of the finish are part of tasting.'],
+      ['Which is NOT one of the four balance factors?', 'Salty', 'Strong', 'Sweet', 'Sour or bitter', 'Strong, weak, sweet and sour or bitter.'],
+      ['Which strainer do you use with a mixing glass?', 'Julep strainer', 'Tea strainer', 'Hawthorne strainer', 'Colander', 'It sits bowl down inside the glass.'],
+      ['What do cocktail bitters do?', 'Add concentrated flavour', 'Make the drink fizzy', 'Chill the drink', 'Thicken the drink', 'A dash or two adds depth and balance.'],
+      ['When tasting, what do you judge first?', 'How it looks', 'How it finishes', 'How it tastes', 'What it costs', 'Look, smell, taste, then the finish.'],
+      ['Which glass is used for a neat measure drunk in one?', 'Shot glass', 'Highball', 'Coupe', 'Copa', 'It holds a single small serve.'],
+      ['What does direct sunlight do to a spirit over time?', 'It dulls the colour and flavour', 'It makes it stronger', 'It makes it sweeter', 'Nothing at all', 'Store bottles somewhere cool and out of the light.'],
+      ['Which part of a sour makes it "weak"?', 'The melted ice', 'The lemon juice', 'The sugar syrup', 'The spirit', 'Weak means the dilution and any mixer.']
      ]}
   ]
 }

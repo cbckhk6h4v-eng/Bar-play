@@ -43,7 +43,7 @@
 .cp-assess .tick{align-items:flex-start;padding:8px 0}
 .cp-assess .tick input{margin-top:2px}
 .cp-assess textarea{width:100%}
-.cp-pro{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--zest);color:#2b0a12;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.cp-pro{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--zest);color:#2b0a12;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 .cp-indep{font-size:13px;margin-top:20px}
 .cp-small{font-size:12px;max-width:520px;margin-inline:auto}
 @media print{

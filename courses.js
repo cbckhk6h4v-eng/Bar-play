@@ -17,7 +17,8 @@ if (X && A && CS && COURSES) {
 const $ = s => document.querySelector(s);
 const esc = A.esc;
 const pad2 = n => String(n).padStart(2, '0');
-const dayKey = (t = new Date()) => `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+const dayKey = (t = new Date(Date.now() - 5 * 36e5)) => // the day rolls over at 5am, as in coach.js
+  `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
 const addDays = (k, n) => { const [y, m, d] = k.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); };
 const dstr = t => new Date(t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -56,7 +57,11 @@ const practiceSet = (c, modId) => {
   return [...shuffle(due), ...fresh, ...rest].slice(0, 10);
 };
 // A mock in the real exam's shape: each module gives its weight in questions.
-const mockSet = c => shuffle(c.modules.flatMap(m => shuffle(bank(c).filter(q => q.mod.id === m.id)).slice(0, m.weight)));
+// Questions from the last mock go to the back, so two mocks in a row are different papers.
+const mockSet = c => {
+  const last = new Set(st().lastMock?.[c.id] || []), all = bank(c);
+  return shuffle(c.modules.flatMap(m => shuffle(all.filter(q => q.mod.id === m.id)).sort((a, b) => last.has(a.key) - last.has(b.key)).slice(0, m.weight)));
+};
 
 /* ---------- readiness ---------- */
 const MARGIN = .05;  // aim a little above the pass mark before booking
@@ -204,7 +209,7 @@ const finishQuiz = timeUp => {
   const secs = Math.round((Date.now() - Q.t0) / 1000);
   save(s => {
     Q.items.forEach((it, k) => { if (Q.picks[k] !== null) grade(s, it.key, it.o[Q.picks[k]] === it.a); });
-    if (Q.kind === 'mock') { (s.mocks[Q.c.id] = s.mocks[Q.c.id] || []).push({at: Date.now(), score: Q.score, of: Q.items.length, secs}); s.mocks[Q.c.id] = s.mocks[Q.c.id].slice(-30); }
+    if (Q.kind === 'mock') { (s.mocks[Q.c.id] = s.mocks[Q.c.id] || []).push({at: Date.now(), score: Q.score, of: Q.items.length, secs}); s.mocks[Q.c.id] = s.mocks[Q.c.id].slice(-30); s.lastMock = {...s.lastMock, [Q.c.id]: Q.items.map(x => x.key)}; }
   });
   V.screen = 'result'; render();
 };

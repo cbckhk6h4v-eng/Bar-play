@@ -208,3 +208,26 @@
 .tn-last li button{margin:0 0 0 auto;flex:none}
 .tn-last li>span{flex:1}
 .tn-last li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* ---------- Finding a drink in shift mode ---------- */
+.sm-find{width:100%;min-height:60px;border-radius:14px;border:2px solid #3a252b;background:#1e1215;color:#fff;font:600 19px Inter,system-ui,sans-serif;padding:0 14px}
+.sm-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -12px 14px;padding:0 12px}
+.sm-cats button{flex:none;min-height:52px;border-radius:14px;border:2px solid #3a252b;background:#1e1215;color:#fff;font:700 16px Inter,system-ui,sans-serif;padding:0 16px}
+.sm-cats button[aria-pressed=true]{background:var(--bp-cherry);border-color:var(--bp-cherry)}
+
+/* ---------- Sections that fold away ---------- */
+.skcat{border-bottom:1px solid var(--line)}
+.skcat summary{display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer;font-size:18px;list-style:none}
+.skcat summary::-webkit-details-marker{display:none}
+.skcat summary span{margin-left:auto;font-size:14px;color:var(--mute)}
+.skcat summary::after{content:"+";font-size:24px;color:var(--mute);width:20px;text-align:center}
+.skcat[open] summary::after{content:"−"}
+.sktotal{display:flex;justify-content:space-between;gap:12px;font-size:18px;margin:18px 0}
+.alg summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-size:16px}
+.alg summary::-webkit-details-marker{display:none}
+.alg summary .link{display:inline-flex;align-items:center}
+.alg .achips{gap:8px;padding:4px 0 8px}
+.pm-bar{position:sticky;bottom:calc(var(--bp-tabh) + env(safe-area-inset-bottom,0px));background:var(--bg);padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:2}
+.pm-bar p{margin:0}
+.pm-all{margin:0 0 8px}
+@media print{.skcat summary::after{content:none}}

@@ -55,6 +55,7 @@ const barHome = () => {
   return `<div class="wrap hm">${top('Search drinks, ingredients or pages')}
    ${outPanel()}
    ${news ? row('news', 'news', plural(news, 'new announcement'), 'From your manager', news) : ''}
+   ${window.BPMenuPick?.needed() ? row('pickmenu', 'menu', 'Pick the drinks on your menu', `You are learning all ${n} house drinks until you do`) : ''}
    ${isNew ? row('starter', 'path', 'New here? Start your first week', 'Five shifts, one step at a time') : ''}
    ${hero()}
    <div class="hm-tiles">
@@ -118,25 +119,25 @@ box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.
 box.innerHTML = `<div class="fs-top"><input type="search" id="fs-q" placeholder="Drink, ingredient or page" aria-label="Search drinks and pages" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="fs-x">Cancel</button></div><div class="fs-out"></div>`;
 document.body.appendChild(box);
 const q = box.querySelector('input'), out = box.querySelector('.fs-out');
-const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, '');
 let back = null;
 const MAX = 40;
 const drinkRow = d => `<a class="fs-d" href="#${esc(d.id)}">${A.SC.pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[/(,]/)[0].trim())} · ${esc(d.method)}</small></span></a>`;
 const find = () => {
-  const words = plain(q.value).split(/\s+/).filter(Boolean), pages = window.BPNav?.pages() || [];
+  const F = window.BPFind, m = F.make(q.value), words = m.words, pages = window.BPNav?.pages() || [];
   if (!words.length) {
     const r = recent();
     return `${r.length ? `<h3>Opened lately</h3>${r.slice(0, 5).map(drinkRow).join('')}` : ''}<h3>All pages</h3><div class="hb-list">${pages.map(p => row(p.k, p.icon, p.label, p.desc)).join('')}</div>`;
   }
-  const all = t => words.every(w => t.includes(w)), name = d => plain(d.name);
+  const name = d => F.text(d.name), whole = (t, w) => (' ' + t + ' ').includes(' ' + w + ' ');
   // Names that start with the search come first, then names that contain it, then ingredients.
-  const score = d => name(d).startsWith(words[0]) ? 0 : all(name(d)) ? 1 : 2;
-  const ds = A.SC.D.filter(d => all(name(d) + ' ' + plain(d.text))).map(d => [score(d), d]).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(x => x[1]);
-  const ps = pages.filter(p => all(plain(`${p.label} ${p.desc} ${p.words || ''}`)));
+  const score = d => whole(name(d), words[0]) || (name(d).startsWith(words[0]) && words[0].length > 3) ? 0 : m.hit(d.name) || m.close(d.name) ? 1 : words.every(w => whole(F.text(d.text), w)) ? 2 : 3;
+  const got = F.filter(A.SC.D, q.value, d => d.name + ' ' + d.text), ds = got.list.map(d => [score(d), d]).sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(x => x[1]);
+  const pageText = p => `${p.label} ${p.desc} ${p.words || ''}`, exact = pages.filter(p => m.hit(pageText(p)));
+  const ps = exact.length || (ds.length && !got.close) ? exact : pages.filter(p => m.close(pageText(p)));
   const P = ps.length ? `<h3>Pages</h3><div class="hb-list">${ps.slice(0, 6).map(p => row(p.k, p.icon, p.label, p.desc)).join('')}</div>` : '';
-  const D = ds.length ? `<h3>${plural(ds.length, 'drink')}</h3>${ds.slice(0, MAX).map(drinkRow).join('')}${ds.length > MAX ? `<p class="muted">Showing the first ${MAX}. Add a word to narrow it down.</p>` : ''}` : '';
-  if (!P && !D) return '<p class="fs-none">Nothing matches. Try one word, like “gin” or “allergens”.</p>';
-  return ps.some(p => plain(p.label).startsWith(words[0])) ? P + D : D + P;
+  const D = ds.length ? `<h3>${got.close ? 'Closest matches' : plural(ds.length, 'drink')}</h3>${ds.slice(0, MAX).map(drinkRow).join('')}${ds.length > MAX ? `<p class="muted">Showing the first ${MAX}. Add a word to narrow it down.</p>` : ''}` : '';
+  if (!P && !D) return `<div class="fs-none"><p>Nothing matches “${esc(q.value.trim())}”. Check the spelling, or try one word from the name or an ingredient, like “gin” or “lime”.</p><p><a href="#drinks">See all drinks</a></p></div>`;
+  return ps.some(p => F.text(p.label).startsWith(words[0])) ? P + D : D + P;
 };
 const draw = () => { out.innerHTML = find(); out.scrollTop = 0; };
 function open() { back = document.activeElement; box.hidden = false; document.documentElement.classList.add('fs-on'); q.value = ''; draw(); q.focus(); }
