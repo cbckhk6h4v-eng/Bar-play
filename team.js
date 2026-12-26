@@ -591,14 +591,23 @@ const LESSONS = [
   ['Practise with water', 'Fill an empty bottle with water and the same pourer you use on shift. Ten pours of each measure a day for a week builds muscle memory.']
 ];
 let met = null;
-const metStop = () => { if (met) { clearInterval(met.iv); try { met.ctx.close(); } catch (e) {} met = null; } };
+// iPhones mute web sounds in silent mode unless the page asks to play like a music app (iOS 17 and later).
+const audioAs = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} };
+const metStop = () => {
+  if (met) { clearInterval(met.iv); try { met.ctx.close(); } catch (e) {} met = null; audioAs('auto'); }
+  const b = $('#fpgo'); if (b) b.textContent = 'Start the click';
+};
 const metStart = bpm => {
   metStop();
   try {
+    audioAs('playback');
     const ctx = new (window.AudioContext || window.webkitAudioContext)(); let n = 0;
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
     const beep = () => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = n % 4 ? 880 : 1320; g.gain.setValueAtTime(.35, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .08); o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .09); const c = $('#fpcount'); if (c) c.textContent = (n % 4) + 1; n++; };
     met = {ctx, iv: setInterval(beep, 60000 / bpm)}; beep();
-  } catch (e) { flash('Sound is blocked here. Use a playlist instead.'); }
+    const b = $('#fpgo'); if (b) b.textContent = 'Stop';
+    if (!navigator.audioSession && /iPhone|iPad/.test(navigator.userAgent)) flash('No click? Turn off silent mode and turn the volume up.');
+  } catch (e) { audioAs('auto'); flash('Sound is blocked here. Use a playlist instead.'); }
 };
 R.freepour = () => {
   const cal = P.course.pour4 || 30, perCount = cal / 4, bpm = P.course.bpm || 90;
@@ -622,13 +631,15 @@ R.freepour = () => {
    <div class="techs"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent('bartender free pour count technique')}" target="_blank" rel="noopener">Watch free pour videos ›</a></div>
   </div>`;
 };
-document.addEventListener('click', e => { if (e.target.id === 'fpgo') { if (met) metStop(); else metStart(+$('#fp-bpm').value || 90); e.target.textContent = met ? 'Stop' : 'Start the click'; } });
+document.addEventListener('click', e => { if (e.target.id === 'fpgo') { if (met) metStop(); else metStart(+$('#fp-bpm').value || 90); } });
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'fp-pour4') { pset('course', {...P.course, pour4: Math.max(1, +t.value || 30)}); keepFocus(() => R.freepour(), '#fp-pour4'); }
   if (t.id === 'fp-bpm') { pset('course', {...P.course, bpm: Math.min(200, Math.max(40, +t.value || 90))}); if (met) metStart(P.course.bpm); }
 });
 addEventListener('hashchange', () => { if (location.hash !== '#freepour') metStop(); });
+// iOS can leave the sound stuck after the app is in the background, so stop and let the next tap start afresh.
+document.addEventListener('visibilitychange', () => { if (document.hidden) metStop(); });
 
 /* ---------- scores to the team ---------- */
 const pushScore = () => { if (!db || !me) return; queue('scores/' + me, 'score', {hist: SC.hist(), course: P.course, at: Date.now()}, 2500); };
