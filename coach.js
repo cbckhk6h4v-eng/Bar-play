@@ -498,13 +498,20 @@ document.addEventListener('input', e => { if (e.target.id !== 'cx-snotes') retur
 const CALLS = [
   {g: 'Number calls', items: [
     {c: '86', m: "We're out of it, or that person isn't being served any more.", w: 'Call it the moment a product, garnish or drink runs out ("86 the mint") so nobody sells it, and tell the floor. "86 him" means a guest has been cut off or asked to leave.', v: 'Used across the UK, US and beyond, and the most widely understood call on this page.'},
-    {c: '85', m: 'Running low: nearly out.', w: 'Call it when a bottle, garnish or batch is down to the last few serves, so someone fetches back-up before it becomes an 86.', v: 'Less common than 86. Plenty of bars never use it and just say "low on…" instead.'},
+    {c: '85', m: 'Running low: nearly out.', w: 'Call it when a bottle, garnish or batch is down to the last few serves, so someone fetches back-up before it becomes an 86.', v: 'Less common than 86. Plenty of bars never use it and just say "low on…" instead. Some use it to mean "restock this first".'},
+    {c: 'No fly', m: "Don't rush to restock it.", w: 'Said straight after an 86: "86 the mint, no fly." Finish what you\'re doing, then fetch more. The opposite of on the fly.', v: 'Not used everywhere.'},
     {c: '50', m: 'Heads up, bottle coming your way: catch.', w: 'Used where a colleague asks for a bottle from your station and it gets passed or flipped over to them.', v: 'Comes from flair bartending. Many bars ban throwing bottles, so here it may just mean "pass me that bottle". Check your house rules.'},
-    {c: '68', m: "Back on: the opposite of 86.", w: 'A new bottle or delivery has arrived and the item can be sold again.', v: 'Rare and not universal. Some bars use 68 for something else entirely, so check before you rely on it.'},
-    {c: 'Other numbers', m: 'House codes.', w: 'Some teams invent their own numbers, for example for a guest who has been waiting a while.', v: 'These vary from bar to bar. Your venue\'s own calls are listed below once your manager adds them.'}
+    {c: '68', m: "Back on: the opposite of 86.", w: 'A new bottle or delivery has arrived and the item can be sold again.', v: 'Rare and not universal. Some bars also use 68 to ask for a restock, so check before you rely on it.'},
+    {c: '81', m: 'Water refill.', w: 'A table or the whole room needs topping up with water: "81 on table 4", or "round of 81s" for everyone.', v: 'Not widely used, and some venues have their own word for it.'},
+    {c: '95', m: 'Walk-out: a guest is leaving without paying.', w: 'Called with the table, "95 on 12", so someone can catch it. It\'s often a guest who has had a few and forgotten the bill, so stay polite.', v: 'Varies from bar to bar. Follow your venue\'s policy on walk-outs.'},
+    {c: '100', m: 'Clean-up needed.', w: 'Usually when a guest has just left and their spot needs clearing and wiping: "100 on table 6".', v: 'Varies from bar to bar.'},
+    {c: '200', m: 'A guest is waiting to be served.', w: 'Often called with where they are: "200 on the door" or "200 on 9".', v: 'Varies from bar to bar.'},
+    {c: '600s', m: "I'm going on a break.", w: 'The last digit says why: 601 and 602 are toilet breaks, 603 a smoke break, 608 a meal break and 630 a half-hour meal break.', v: 'Varies from bar to bar. Check which ones your team uses, if any.'},
+    {c: '700', m: 'An attractive guest is at the bar.', w: "Know what it means, but don't use it. It's disrespectful to the guest and unfair on everyone else waiting.", v: 'Some bars treat using it as misconduct.'},
+    {c: 'Other numbers', m: 'House codes.', w: 'Some teams invent their own numbers for things that come up often on their shifts.', v: 'These vary from bar to bar. Your venue\'s own calls are listed below once your manager adds them.'}
   ]},
   {g: 'Moving behind the bar', items: [
-    {c: 'Behind', m: "I'm walking behind you.", w: 'Every time you pass behind someone, so they don\'t step back into you with a tray or a tin.'},
+    {c: 'Behind / backs', m: "I'm walking behind you.", w: 'Every time you pass behind someone, so they don\'t step back into you with a tray or a tin. Add what you\'re carrying if it matters: "Backs, hot!"'},
     {c: 'Corner', m: "I'm coming round a blind corner.", w: 'At the end of the bar, a hatch or a door where you can\'t see who\'s coming.'},
     {c: 'Hot', m: "I'm carrying something hot.", w: 'A fresh glasswasher rack, a kettle, a hot toddy or tea service. Glasses straight out of the washer count.'},
     {c: 'Sharp / knife', m: "I'm carrying a knife.", w: 'Moving with a knife or anything sharp. Hold it point down by your side.'},
@@ -515,7 +522,9 @@ const CALLS = [
   {g: 'Tickets and pace', items: [
     {c: 'Order in / ticket', m: 'A new order has printed.', w: 'When a ticket comes through from the floor or the till.'},
     {c: 'All day', m: 'The total across every open ticket.', w: '"Four mojitos all day" means four mojitos are needed in total, so you can make them in one batch.'},
-    {c: 'On the fly', m: 'Needed right now.', w: 'A drink was missed or remade and has to jump the queue.'},
+    {c: 'On the fly / OTF', m: 'Needed right now.', w: 'A drink was missed or remade and has to jump the queue.'},
+    {c: 'Hands', m: 'I need help finishing this round.', w: 'The drinks are built and need another person to help shake and stir them, so they all go out together.', v: 'Varies. In kitchens and some bars it means "someone carry this out".'},
+    {c: 'G&Gs', m: 'Glassware and garnishes.', w: 'Asks someone to set out the glasses and garnishes for a round while you make the drinks.', v: 'Used in some bars, not all.'},
     {c: 'In the weeds', m: "I'm swamped.", w: 'Say it early so someone can jump on your station, glass up or run drinks. Asking for help is part of the job.'},
     {c: 'Back-up', m: 'Restock this.', w: 'Ask for more of something before it runs out: ice, limes, glasses or a spirit.'},
     {c: 'Last orders', m: 'Final chance to order.', w: 'Called before the end of the licensed hours, often with a bell.', v: 'UK. The time is set by the venue\'s premises licence, so it differs from place to place.'},
@@ -545,7 +554,7 @@ VR.calls = () => {
    <p class="cx-jump">${CALLS.map((g, i) => `<a href="#calls" data-cjump="${i}">${esc(g.g)}</a>`).join('')}${house.length || mgr ? '<a href="#calls" data-cjump="house">Our calls</a>' : ''}</p>
    ${CALLS.map((g, i) => `<h3 id="cx-cg-${i}">${esc(g.g)}</h3><div class="cx-calls">${g.items.map(x => card(x)).join('')}</div>`).join('')}
    ${house.length || mgr ? `<h3 id="cx-cg-house">Our calls</h3>${house.length ? `<div class="cx-calls">${house.map(x => card(x, mgr)).join('')}</div>` : '<p class="muted">No house calls yet.</p>'}` : ''}
-   ${mgr ? `<form class="panel cx-callform" id="cx-calladd"><h3>Add a house call</h3><label>Call<input name="c" required placeholder="e.g. 200"></label><label>What it means<input name="m" required placeholder="e.g. A guest has been waiting more than 5 minutes"></label><label>When it's called<input name="w" placeholder="Optional"></label><div class="actions"><button class="btn" type="submit">Add</button></div></form>` : ''}
+   ${mgr ? `<form class="panel cx-callform" id="cx-calladd"><h3>Add a house call</h3><label>Call<input name="c" required placeholder="e.g. 300"></label><label>What it means<input name="m" required placeholder="e.g. The ice machine needs emptying"></label><label>When it's called<input name="w" placeholder="Optional"></label><div class="actions"><button class="btn" type="submit">Add</button></div></form>` : ''}
   </div>`;
 };
 document.addEventListener('click', e => {

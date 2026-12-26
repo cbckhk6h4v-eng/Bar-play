@@ -108,7 +108,7 @@ const PAGES = {
   checklists: ['Checklists', 'Opening and closing jobs', 'check', 'open close'],
   shift: ['Shift sheet', "Tonight's specials, 86 list and prep", 'clip', 'cheat sheet notes'],
   news: ['News', 'Changes from your manager', 'news', 'announcements'],
-  calls: ['Bar calls', 'What the shouts mean', 'chat', '86 behind service words'],
+  calls: ['Bar calls', 'What the shouts mean', 'chat', '86 behind service words codes 81 95 100 200 600 700'],
   profile: ['My profile', 'Your bar CV and badges', 'user', 'cv job'],
   events: ['Event planner', 'Batches, shopping list and a quote', 'cal', 'party private gig'],
   report: ['Report a problem', 'A wrong spec, a bug or an idea', 'flag', 'feedback'],
