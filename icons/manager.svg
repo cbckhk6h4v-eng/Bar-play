@@ -7,12 +7,12 @@
 <rect width="1024" height="1024" fill="url(#bg)"/>
 <circle cx="512" cy="560" r="330" fill="#ffffff" opacity=".08"/>
 <g transform="rotate(-12 512 560)" stroke="#1b0c10" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
- <!-- mixing glass, upside down on top -->
- <path d="M392 170 L632 170 L604 470 L420 470 Z" fill="url(#gl)"/>
- <path d="M398 232 L626 232" fill="none" stroke-width="14" opacity=".55"/>
- <path d="M452 210 L440 420" fill="none" stroke="#fff" stroke-width="18" opacity=".9"/>
- <!-- liquid inside glass -->
- <path d="M410 300 L614 300 L606 400 L418 400 Z" fill="#e0455c" stroke="none" opacity=".85"/>
+ <!-- small tin, mouth down in the big tin, narrow base sticking out -->
+ <path d="M420 170 L604 170 L632 470 L392 470 Z" fill="url(#gl)"/>
+ <path d="M414 232 L610 232" fill="none" stroke-width="14" opacity=".55"/>
+ <path d="M454 210 L434 420" fill="none" stroke="#fff" stroke-width="18" opacity=".9"/>
+ <!-- liquid inside small tin -->
+ <path d="M418 300 L606 300 L617 420 L407 420 Z" fill="#e0455c" stroke="none" opacity=".85"/>
  <!-- tin -->
  <path d="M362 420 L662 420 L624 880 Q512 910 400 880 Z" fill="url(#tin)"/>
  <path d="M362 420 Q512 450 662 420" fill="none"/>
