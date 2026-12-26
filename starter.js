@@ -78,7 +78,7 @@ const nChecks = r => ALLCHECKS.filter(k => r?.checks?.[k]).length;
 const progress = () => {
   const st = mine(), h = SC().hist(), ds = drinks();
   const days = DAYS.map((d, i) => {
-    const specs = forDay(ds, i), known = specs.filter(x => h[x.id]?.best >= PASS);
+    const specs = forDay(ds, i), known = specs.filter(x => h[x.id]?.full >= PASS);
     const tasks = d.tasks.map(t => ({...t, done: t.auto ? t.auto() : !!st.ticks?.[t.k]}));
     const of = specs.length + tasks.length, done = known.length + tasks.filter(t => t.done).length;
     return {...d, i, specs, known, tasks, of, done, full: done >= of};

@@ -80,58 +80,74 @@ const mlOf = i => {
   let m = /(\d+(?:\.\d+)?)\s*ml/.exec(a); if (m) return +m[1];
   m = /(\d+(?:\.\d+)?)\s*cl/.exec(a); if (m) return m[1] * 10;
   m = /(\d+(?:\.\d+)?)\s*oz/.exec(a); if (m) return m[1] * 29.6;
-  if (/top|fill/.test(a)) return /prosecco|champagne|wine/i.test(i.n) ? 100 : 120;
   m = /(\d+)\s*dash/.exec(a); if (m) return m[1] * 0.8;
-  if (/dash/.test(a)) return 0.8;
+  if (/dash|soak the cube/.test(a)) return /soak/.test(a) ? 1.6 : 0.8;
+  if (/top|fill/.test(a)) return /prosecco|champagne|wine/i.test(i.n) ? 100 : 120;
+  if (/^\s*50\s*%/.test(a)) return 75;                       // half of a 150ml flute (Mimosa)
+  if (/shot glass/.test(a)) return 50;                       // the fizz on the side
+  m = /(\d+)?\s*shot/.exec(a); if (m) return (+m[1] || 1) * 25; // espresso
+  if (/juice from 1\/2/.test(a)) return 12.5;
+  if (/egg white/i.test(i.n) && /whole/.test(a)) return 30;
+  if (/^egg$/i.test(i.n)) return 50;
+  if (/ice cream/i.test(i.n)) { m = /(\d+)\s*scoop/.exec(a); if (m) return m[1] * 50; }
   m = /(\d+)?\s*bar\s*spoon/.exec(a); if (m) return (+m[1] || 1) * 5;
   return 0;
 };
-const ABV = [
-  [/non.?alc|0\.0|alcohol.free/, 0], [/overproof|wray|151|tiki fire/, 63], [/absinthe/, 60], [/green chartreuse/, 55], [/baileys|cream liqueur|advocaat/, 17],
-  [/passo[aã]|chambord|cassis|p[eê]che|framboise|fraise|briottet|coquelicot|pamplemousse|mandarine|schnapps|pisang|midori|melon|malibu|sour apple|apple sour/, 18],
-  [/aperol/, 11], [/campari/, 25], [/vermouth|noilly|punt e mes|lillet|martini rosso|dubonnet|cocchi/, 17], [/port\b|sherry/, 19],
-  [/prosecco|champagne|cava|wine|cr[eé]mant/, 11.5], [/cider|beer|lager|ale\b|stout|guinness/, 5],
-  [/st.?germain|elderflower liqueur/, 20], [/amaretto|disaronno/, 28], [/kahl|coffee liqueur|tia maria/, 20], [/galliano/, 30], [/sloe/, 26], [/j.germeister/, 35], [/maraschino|luxardo/, 32],
-  [/cointreau|triple sec|grand marnier|curacao|cura[cç]ao|drambuie|b[eé]n[eé]dictine|yellow chartreuse|licor 43/, 37],
-  [/bitters/, 44], [/liqueur|cr[eè]me de/, 20],
-  [/vodka|gin\b|beefeater|tanqueray|rum\b|havana|goslings|cacha|tequila|mezcal|el jimador|olmeca|whisk|bourbon|\brye\b|scotch|wild turkey|jack daniel|rittenhouse|brandy|cognac|calvados|martell|pisco|r[eé]my|xant|kurant|absolut|jaloviina/, 40]
-];
-const abvOf = n => { n = n.toLowerCase(); if (/juice|syrup|cordial|soda|tonic|cola|lemonade|ginger ale|ginger beer|water|puree|purée|milk|cream\b|egg|sprite|tea|coffee\b|espresso|grenadine|honey|sugar|citric/.test(n) && !/liqueur|vodka|rum|gin\b/.test(n)) return 0; const r = ABV.find(([re]) => re.test(n)); return r ? r[1] : 0; };
+/* Strengths and allergens come from ingredients.js, one checked row for each ingredient. */
+const ING = window.BPIng, abvOf = ING.abv;
 const abv = d => {
   let vol = 0, alc = 0;
-  d.ings.forEach(i => { const v = mlOf(i); vol += v; alc += v * abvOf(i.n) / 100; });
+  d.ings.forEach(i => { if (/ only\b/i.test(i.a)) return; const v = mlOf(i); vol += v; alc += v * abvOf(i.n) / 100; });
   if (!vol) return null;
   const m = d.method.toLowerCase(), dil = /shake|blend/.test(m) ? .25 : /stir/.test(m) ? .2 : /build|pour/.test(m) && !/none/i.test(d.ice) ? .1 : 0;
-  return {abv: Math.round(alc / (vol * (1 + dil)) * 1000) / 10, units: Math.round(alc * .789 / 10 * 10) / 10};
+  // One UK unit is 10ml of pure alcohol.
+  return {abv: Math.round(alc / (vol * (1 + dil)) * 1000) / 10, units: Math.round(alc) / 10};
 };
-const ALL = [
-  ['Egg', /egg/], ['Milk', /milk|\bcream\b|half & half|baileys|butter|yog|condensed|ice cream|advocaat/],
-  ['Nuts', /amaretto|disaronno|frangelico|orgeat|almond|hazelnut|nocino|peanut|pistachio|walnut|pecan/],
-  ['Sulphites', /wine|prosecco|champagne|cava|vermouth|noilly|punt e mes|lillet|port\b|sherry|cider|lime cordial|rose's|dubonnet|cocchi/],
-  ['Cereals (gluten)', /beer|\bale\b|lager|stout|guinness|barley/], ['Celery', /celery|bloody|clamato/], ['Fish', /worcester|anchov|clamato/],
-  ['Soya', /\bsoy/], ['Mustard', /mustard/], ['Sesame', /sesame|tahini/]
-];
-const allergens = d => {
-  if (S.allergens?.[d.id]) return S.allergens[d.id];
-  const t = d.ings.map(i => i.n).join(' | ').toLowerCase() + ' | ' + d.garnish.toLowerCase() + ' | ' + (d.prep || []).join(' ').toLowerCase();
-  return ALL.filter(([, re]) => re.test(t.replace(/cr[eè]me de/g, ''))).map(([n]) => n);
+const ALL = ING.ALLERGENS.map(n => [n]);
+const allergenLabel = n => n === 'Nuts' ? 'Tree nuts' : n;
+/* What to tell a guest. A manager's own ticks win, but anything the recipe says that they left off is kept in view. */
+const allergenInfo = d => {
+  const auto = ING.allergens(d), set = S.allergens?.[d.id];
+  if (!set) return {...auto, off: []};
+  return {has: ALL.map(([n]) => n).filter(n => set.includes(n)), check: auto.check.filter(c => !set.includes(c.a)), unknown: [], off: auto.has.filter(a => !set.includes(a))};
 };
+const allergens = d => allergenInfo(d).has;
+const checkText = x => [...x.check.map(c => `${allergenLabel(c.a)} (${c.why.join(', ')})`), ...x.unknown.map(n => `${n} (not on our list)`)].join('; ');
 
 /* ---------- costing ---------- */
 // Prices are saved under these keys, so names whose spelling was corrected keep their old key.
 const OLD_KEY = [[/^(fruit|peach|raspberry|strawberry) purée$/, '$1 puree'], [/^kahlúa$/, 'kahlua'], [/^passoã$/, 'passoa'], [/^fraise des bois$/, 'fraise de bois']];
-const pkey = n => OLD_KEY.reduce((s, [a, b]) => s.replace(a, b), SC.norm(n).replace(/^fresh\s+/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
+const slug = n => OLD_KEY.reduce((s, [a, b]) => s.replace(a, b), SC.norm(n).replace(/^fresh\s+/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
+// One key for each bottle, whatever the spec calls it: "Light Rum" and "White rum" share a price.
+const pkey = n => slug(ING.nameOf(n));
+/* Prices saved under another name for the same bottle still count. */
+let aliasKeys = null;
+const oldKeys = () => {
+  if (aliasKeys) return aliasKeys;
+  aliasKeys = {};
+  ING.LIST.forEach(r => { const to = pkey(r.name); [r.name, ...r.also].forEach(a => { const k = slug(a); if (k !== to && !aliasKeys[k]) aliasKeys[k] = to; }); });
+  ING.LIST.forEach(r => { delete aliasKeys[pkey(r.name)]; });
+  return aliasKeys;
+};
+const mergePrices = t => { if (!SC) return t; Object.entries(oldKeys()).forEach(([from, to]) => { if (t[from] && !t[to]) t[to] = t[from]; }); return t; };
+const forgetPrice = (t, k, drop) => { Object.entries(oldKeys()).forEach(([from, to]) => { if (to === k && t[from]) { delete t[from]; drop?.(from); } }); delete t[k]; drop?.(k); };
+/* missing = no bottle price yet. loose = things not poured by the ml (fruit, mint, sugar cubes), which have no price here. */
 const costOf = (d, table) => {
-  let cost = 0; const missing = [];
-  d.ings.forEach(i => { const ml = mlOf(i), p = table[pkey(i.n)]; if (!ml) return; if (p && p.size > 0) cost += ml / p.size * p.cost; else missing.push(i.n); });
-  return {cost, missing};
+  let cost = 0; const missing = [], loose = [];
+  d.ings.forEach(i => {
+    if (/^(water|crushed ice)$/.test(ING.keyOf(i.n))) return;
+    const ml = mlOf(i), p = table[pkey(i.n)], n = ING.nameOf(i.n);
+    if (!ml) loose.push(n); else if (p && p.size > 0) cost += ml / p.size * p.cost; else missing.push(n);
+  });
+  if (d.garnish && !/^none/i.test(d.garnish)) loose.push('garnish');
+  return {cost, missing, loose: [...new Set(loose)]};
 };
 const suggested = c => c / (1 - S.gp / 100) * (1 + S.vat / 100);
 const gpAt = (c, sell) => sell > 0 ? (1 - c / (sell / (1 + S.vat / 100))) * 100 : null;
 
 /* ---------- canonical ingredients for the shelf ---------- */
 const CANON = [
-  [/\bgin\b|beefeater|tanqueray|bombay/, 'Gin'], [/sloe gin/, 'Sloe gin'], [/vanilla vodka/, 'Vanilla vodka'], [/vodka|absolut/, 'Vodka'],
+  [/sloe gin/, 'Sloe gin'], [/damson gin/, 'Damson gin'], [/\bgin\b|beefeater|tanqueray|bombay/, 'Gin'], [/vanilla vodka/, 'Vanilla vodka'], [/vodka|absolut/, 'Vodka'],
   [/spiced rum/, 'Spiced rum'], [/dark rum|goslings|black rum/, 'Dark rum'], [/overproof|wray/, 'Overproof rum'], [/white rum|light rum|havana 3|bacardi/, 'White rum'], [/\brum\b|havana/, 'Aged rum'],
   [/tequila|el jimador|olmeca/, 'Tequila'], [/bourbon|wild turkey|jack daniel/, 'Bourbon'], [/\brye\b|rittenhouse/, 'Rye whiskey'], [/scotch|whisky/, 'Scotch whisky'],
   [/cognac|brandy|r[eé]my|martell/, 'Cognac or brandy'], [/cacha/, 'Cachaça'], [/cointreau|triple sec/, 'Triple sec'], [/sweet vermouth|rosso|punt e mes/, 'Sweet vermouth'], [/dry vermouth|noilly/, 'Dry vermouth'],
@@ -142,7 +158,10 @@ const CANON = [
 ];
 // Capitals at the start of each word; \b would also break words at accents and apostrophes ("CrèMe", "Rose'S").
 const titled = s => s.replace(/(^|[\s/&(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Des) /g, m => m.toLowerCase()).replace(/ D'(\p{L})/gu, (m, a) => " d'" + a.toUpperCase()).replace(/\b(Dom|D\.o\.m)\b/, m => m.toUpperCase());
-const canon = n => { const s = n.toLowerCase(); const r = CANON.find(([re]) => re.test(s)); return r ? r[1] : titled(SC.norm(n)); };
+const canon = n => {
+  const k = ING.find(n); if (k) return k.base;
+  const s = n.toLowerCase(), r = CANON.find(([re]) => re.test(s)); return r ? r[1] : titled(SC.norm(n));
+};
 const BASICS = ['Sugar syrup', 'Lemon juice', 'Lime juice', 'Soda water', 'Angostura bitters', 'Egg white', 'Mint', 'Limes', 'Lemons', 'Citric', 'Water', 'Sugar', 'Ice'];
 
 /* ---------- views ---------- */
@@ -180,7 +199,7 @@ const startPR = k => {
   clearInterval(PR.iv);
   const pool = prPool();
   if (k === 'speed') PR = {kind: 'speed', t0: Date.now(), right: 0, done: 0, q: null};
-  else { const ds = SC.shuffle(pool).slice(0, 3); PR = {kind: 'rush', t0: Date.now(), tickets: ds.map(d => ({d, parts: {glass: SC.choices(d.glass, pool.map(x => x.glass)), ice: SC.choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', ...pool.map(x => x.ice)]), method: SC.choices(d.method, pool.map(x => x.method))}, ans: {}}))}; }
+  else { const ds = SC.shuffle(pool).slice(0, 3); PR = {kind: 'rush', t0: Date.now(), tickets: ds.map(d => ({d, parts: {glass: SC.choices(d.glass, pool.map(x => x.glass), 4, 'glass'), ice: SC.choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', ...pool.map(x => x.ice)], 4, 'ice'), method: SC.choices(d.method, pool.map(x => x.method), 4, 'method')}, ans: {}}))}; }
   PR.iv = setInterval(prTick, 250);
   if (k === 'speed') nextSpeed(); else drawPR();
   $('#prarea')?.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -230,7 +249,7 @@ const STEPS = [
   {k: 'sign', t: 'Manager sign-off', p: 'Your manager watches you make three drinks from the menu and signs you off in their app.'}
 ];
 const progress = () => {
-  const h = SC.hist(), md = menuDrinks(), mastered = md.filter(d => h[d.id]?.best >= .9).length;
+  const h = SC.hist(), md = menuDrinks(), mastered = md.filter(d => h[d.id]?.full >= .9).length;
   const c = P.course;
   return {
     glass: !!c.glass, tech: !!c.tech, menu: md.length && mastered / md.length >= .9, speed: (c.speed || 0) >= 15, rush: (c.rush?.acc || 0) >= 80, sign: !!(me && signoffs[me]),
@@ -350,7 +369,7 @@ R.events = () => {
   if (!P.event) P.event = E;
   const items = E.ids.map(id => SC.byId[id]).filter(Boolean);
   const sh = shopping(items, E.perHead, E.guests);
-  const myP = P.prices || {};
+  const myP = mergePrices({...P.prices});
   let stock = 0; const rows = Object.entries(sh.need).sort((a, b) => b[1] - a[1]).map(([k, ml]) => { const p = myP[pkey(k)], size = p?.size || BOTTLE(k), bottles = Math.ceil(ml / size), c = p ? bottles * p.cost : 0; stock += c; return {k, ml, size, bottles, c, p}; });
   const labour = E.staff * E.hours * E.rate, quote = (stock + labour) * (1 + E.markup / 100);
   host('events').innerHTML = head('Event planner', 'Batch specs, a shopping list and a quote for private gigs. Bottle prices here are your own and stay private.') + `<div class="wrap pad split">
@@ -377,7 +396,7 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id?.startsWith('ev-') && t.id !== 'ev-add') { const E = {...P.event}; const k = t.id.slice(3); E[k] = t.type === 'number' ? Math.max(0, +t.value || 0) : t.value; pset('event', E); keepFocus(() => R.events(), '#' + t.id); }
   if (t.id === 'ev-add' && t.value) { const E = {...P.event, ids: [...P.event.ids, t.value]}; pset('event', E); R.events(); }
-  if (t.dataset?.myprice) { const pr = {...P.prices}; if (t.value === '') delete pr[t.dataset.myprice]; else pr[t.dataset.myprice] = {cost: +t.value, size: +t.dataset.size}; pset('prices', pr); keepFocus(() => R.events(), `[data-myprice="${t.dataset.myprice}"]`); }
+  if (t.dataset?.myprice) { const pr = {...P.prices}; if (t.value === '') forgetPrice(pr, t.dataset.myprice); else pr[t.dataset.myprice] = {cost: +t.value, size: +t.dataset.size}; pset('prices', pr); keepFocus(() => R.events(), `[data-myprice="${t.dataset.myprice}"]`); }
 });
 document.addEventListener('click', e => {
   const d = e.target.closest('[data-evdel]'); if (d) { pset('event', {...P.event, ids: P.event.ids.filter(i => i !== d.dataset.evdel)}); R.events(); }
@@ -387,7 +406,7 @@ document.addEventListener('click', e => {
 /* ===== Profile / CV ===== */
 const badges = () => {
   const h = SC.hist(), pr = progress(), b = [];
-  const right = Object.values(h).filter(x => x.best >= .9).length;
+  const right = Object.values(h).filter(x => x.full >= .9).length;
   if (pr.sign) b.push('Signed off by manager');
   if (pr.menu) b.push('Knows the full menu');
   if (right >= 25) b.push(right + ' specs mastered');
@@ -430,7 +449,7 @@ R.team = () => {
   if (!isManager()) return host('team').innerHTML = gateMsg();
   const md = menuDrinks(), ids = Object.keys(scores);
   const rows = ids.map(id => {
-    const s = scores[id], h = s.hist || {}, tried = md.filter(d => h[d.id]), mast = md.filter(d => h[d.id]?.best >= .9).length;
+    const s = scores[id], h = s.hist || {}, tried = md.filter(d => h[d.id]), mast = md.filter(d => h[d.id]?.full >= .9).length;
     const avg = tried.length ? Math.round(tried.reduce((a, d) => a + h[d.id].last, 0) / tried.length * 100) : 0;
     const weak = tried.filter(d => h[d.id].last < .7).sort((a, b) => h[a.id].last - h[b.id].last).slice(0, 3);
     const c = s.course || {}, steps = [c.glass, c.tech, md.length && mast / md.length >= .9, (c.speed || 0) >= 15, (c.rush?.acc || 0) >= 80, !!signoffs[id]].filter(Boolean).length;
@@ -479,16 +498,16 @@ let costQ = '', costTab = 'bottles';
 R.costing = () => {
   if (!isManager()) return host('costing').innerHTML = gateMsg();
   const md = menuDrinks(), need = {};
-  md.forEach(d => d.ings.forEach(i => { if (mlOf(i)) { const k = pkey(i.n); need[k] = need[k] || i.n; } }));
+  md.forEach(d => d.ings.forEach(i => { if (mlOf(i)) { const k = pkey(i.n); need[k] = need[k] || ING.nameOf(i.n); } }));
   const keys = Object.keys(need).sort((a, b) => !!prices[a] - !!prices[b] || need[a].localeCompare(need[b]));
   const rows = md.map(d => { const c = costOf(d, prices), sell = +S.sell?.[d.id] || 0; return {d, ...c, sug: suggested(c.cost), sell, gp: c.cost ? gpAt(c.cost, sell) : null}; });
   const priced = keys.filter(k => prices[k]).length;
   host('costing').innerHTML = head('Costing', `Enter what you pay for each bottle to see what every drink on the ${esc(menuLabel()).toLowerCase()} costs you.`) + `<div class="wrap pad">
-   <div class="panel f3"><label>Target GP %<input id="st-gp" type="number" min="0" max="95" value="${S.gp}"></label><label>VAT %<input id="st-vat" type="number" min="0" value="${S.vat}"></label><p class="muted">Suggested price = cost ÷ (1 − GP) plus VAT. Top and fill count as 100 to 120ml.</p></div>
+   <div class="panel f3"><label>Target GP %<input id="st-gp" type="number" min="0" max="95" value="${S.gp}"></label><label>VAT %<input id="st-vat" type="number" min="0" value="${S.vat}"></label><p class="muted">Suggested price = cost ÷ (1 − GP) plus VAT. Top and fill count as 100 to 120ml. Fruit, mint, sugar cubes and garnishes aren't costed, so leave a little room for them.</p></div>
    <div class="bp-seg two" role="tablist" aria-label="Costing"><button type="button" role="tab" data-costtab="bottles" aria-selected="${costTab === 'bottles'}">Bottle prices<small>${priced} of ${keys.length} priced</small></button><button type="button" role="tab" data-costtab="drinks" aria-selected="${costTab === 'drinks'}">Drink prices<small>${rows.filter(r => r.sell).length} of ${rows.length} set</small></button></div>
    ${costTab === 'bottles' ? `${window.SCX.costingExtra?.() || ''}
    <div class="search"><input id="costq" type="search" placeholder="Find an ingredient" value="${esc(costQ)}" aria-label="Find an ingredient"></div>
-   <table class="stack cpt"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || SC.fold(need[k]).includes(SC.fold(costQ))).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : '–'}</td></tr>`; }).join('')}</tbody></table>` : `<table class="stack cpt"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}</td><td>${r.cost ? money(r.cost) : '–'}</td><td>${r.cost ? money(Math.ceil(r.sug * 4) / 4) : '–'}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '–' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>`}
+   <table class="stack cpt"><thead><tr><th>Ingredient</th><th>Bottle size (ml)</th><th>Cost ex VAT (£)</th><th>Per 25ml</th></tr></thead><tbody>${keys.filter(k => !costQ || SC.fold(need[k]).includes(SC.fold(costQ))).map(k => { const p = prices[k] || {}; return `<tr><td>${esc(need[k])}${window.SCX.priceNote?.(prices[k]) || ''}</td><td><input class="pin" type="number" min="1" data-psize="${esc(k)}" data-pname="${esc(need[k])}" value="${p.size || BOTTLE(need[k])}" aria-label="Size of ${esc(need[k])}"></td><td><input class="pin" type="number" min="0" step="0.01" data-pcost="${esc(k)}" data-pname="${esc(need[k])}" value="${p.cost ?? ''}" placeholder="£" aria-label="Cost of ${esc(need[k])}"></td><td>${p.cost ? money(25 / p.size * p.cost) : '–'}</td></tr>`; }).join('')}</tbody></table>` : `<table class="stack cpt"><thead><tr><th>Drink</th><th>Cost</th><th>Suggested</th><th>Your price</th><th>GP</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a>${r.missing.length ? `<br><small class="muted">No price yet: ${esc(r.missing.slice(0, 3).join(', '))}${r.missing.length > 3 ? '…' : ''}</small>` : ''}${r.loose.length ? `<br><small class="muted">Not in this cost: ${esc(r.loose.join(', ').toLowerCase())}</small>` : ''}</td><td>${r.cost ? money(r.cost) : '–'}</td><td>${r.cost ? money(Math.ceil(r.sug * 4) / 4) : '–'}</td><td><input class="pin" type="number" min="0" step="0.05" aria-label="Sale price of ${esc(r.d.name)}" data-sell="${esc(r.d.id)}" value="${r.sell || ''}" placeholder="£"></td><td>${r.gp == null ? '–' : `<b class="${r.gp >= S.gp ? 'okc' : 'noc'}">${Math.round(r.gp)}%</b>`}</td></tr>`).join('')}</tbody></table>`}
   </div>`;
 };
 document.addEventListener('change', e => {
@@ -497,7 +516,7 @@ document.addEventListener('change', e => {
   const k = t.dataset?.pcost || t.dataset?.psize;
   if (k) {
     const row = t.closest('tr'), cost = row.querySelector('[data-pcost]').value, size = +row.querySelector('[data-psize]').value || 700;
-    if (cost === '') { delete prices[k]; db?.doc('prices/' + k).delete().catch(() => {}); }
+    if (cost === '') forgetPrice(prices, k, x => db?.doc('prices/' + x).delete().catch(() => {}));
     else { prices[k] = {name: t.dataset.pname, cost: +cost, size}; queue('prices/' + k, 'pr-' + k, prices[k], 300); }
     keepFocus(() => R.costing(), `[data-${t.dataset.pcost ? 'pcost' : 'psize'}="${k}"]`);
   }
@@ -540,10 +559,10 @@ let algF = '';
 R.allergens = () => {
   if (!isManager()) return host('allergens').innerHTML = gateMsg();
   const md = menuDrinks();
-  const rows = md.map(d => ({d, a: allergens(d), x: abv(d)})).filter(r => !algF || r.a.includes(algF));
-  host('allergens').innerHTML = head('Allergens and ABV', `Worked out from each spec's ingredients. Check bottle labels, and tap a chip to correct it.`) + `<div class="wrap pad">
-   <div class="chips" role="group" aria-label="Filter by allergen"><button type="button" class="chip" data-algf="" aria-pressed="${!algF}">All</button>${ALL.map(([n]) => `<button type="button" class="chip" data-algf="${esc(n)}" aria-pressed="${algF === n}">${esc(n)}</button>`).join('')}</div>
-   <table class="stack cpt al"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : ''}</td><td>${r.x ? r.x.units : ''}</td><td><div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(n)}</button>`).join('')}</div>${S.allergens?.[r.d.id] ? ' <button type="button" class="link" data-areset="' + esc(r.d.id) + '">Reset to auto</button>' : ''}</td></tr>`).join('')}</tbody></table>
+  const rows = md.map(d => ({d, i: allergenInfo(d), x: abv(d)})).map(r => ({...r, a: r.i.has})).filter(r => !algF || r.a.includes(algF) || r.i.check.some(c => c.a === algF) || r.i.off.includes(algF));
+  host('allergens').innerHTML = head('Allergens and ABV', `All 14 UK allergens, worked out from each spec's ingredients. Brands and recipes change, so check your labels and tap a chip to correct it.`) + `<div class="wrap pad">
+   <div class="chips" role="group" aria-label="Filter by allergen"><button type="button" class="chip" data-algf="" aria-pressed="${!algF}">All</button>${ALL.map(([n]) => `<button type="button" class="chip" data-algf="${esc(n)}" aria-pressed="${algF === n}">${esc(allergenLabel(n))}</button>`).join('')}</div>
+   <table class="stack cpt al"><thead><tr><th>Drink</th><th>ABV approx.</th><th>UK units</th><th>Allergens</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="#${esc(r.d.id)}">${esc(r.d.name)}</a></td><td>${r.x ? r.x.abv + '%' : ''}</td><td>${r.x ? r.x.units : ''}</td><td><div class="achips">${ALL.map(([n]) => `<button type="button" class="ach" aria-pressed="${r.a.includes(n)}" data-aset="${esc(r.d.id)}" data-an="${esc(n)}">${esc(allergenLabel(n))}</button>`).join('')}</div>${checkText(r.i) ? `<p class="muted">Check the label: ${esc(checkText(r.i))}</p>` : ''}${r.i.off.length ? `<p class="muted"><b>The recipe suggests ${esc(r.i.off.map(allergenLabel).join(', '))}, which is ticked off here.</b></p>` : ''}${S.allergens?.[r.d.id] ? ' <button type="button" class="link" data-areset="' + esc(r.d.id) + '">Reset to auto</button>' : ''}</td></tr>`).join('')}</tbody></table>
    <p class="muted">ABV allows for dilution from shaking or stirring and assumes typical bottle strengths. UK units = ml × ABV ÷ 1000.</p>
   </div>`;
 };
@@ -629,7 +648,7 @@ const connect = async () => {
   db.doc('settings/main').onSnapshot(s => { if (!s.metadata.fromCache) { clearTimeout(to); status.shared = 'Live: changes reach every device.'; } if (s.exists && !pending.settings && !busy.settings) Object.assign(S, moveSettings(s.data())); refresh(); }, () => { clearTimeout(to); });
   db.collection('signoffs').onSnapshot(s => { signoffs = {}; s.docs.forEach(x => { signoffs[x.id] = x.data(); }); rerender(); }, () => {});
   if (owner !== false) {
-    db.collection('prices').onSnapshot(s => { prices = {}; s.docs.forEach(x => { prices[x.id] = x.data(); }); if (cur !== 'costing' || !document.activeElement?.closest('#v-costing')) rerender(); }, () => {});
+    db.collection('prices').onSnapshot(s => { prices = {}; s.docs.forEach(x => { prices[x.id] = x.data(); }); mergePrices(prices); if (cur !== 'costing' || !document.activeElement?.closest('#v-costing')) rerender(); }, () => {});
     db.collection('scores').onSnapshot(async s => {
       scores = {}; s.docs.forEach(x => { scores[x.id] = x.data(); });
       try { const ps = await user.profiles(Object.keys(scores)); Object.keys(scores).forEach(id => { names[id] = ps?.[id]?.name || ''; }); } catch (e) {}
@@ -649,7 +668,7 @@ const api = {
   S, P, get db() { return db; }, get me() { return me; }, get owner() { return owner; }, get scores() { return scores; }, get signoffs() { return signoffs; },
   get names() { return names; }, get prices() { return prices; }, get status() { return status.shared; }, get cur() { return cur; }, get SC() { return SC; },
   $, esc, money, uid, today, head, gateMsg, isManager, host, flash, copy, keepFocus, pset, saveSettings, rerender, drinkOpts, menuDrinks, menuLabel,
-  mlOf, abvOf, pkey, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
+  mlOf, abvOf, abv, allergenInfo, pkey, ingName: ING.nameOf, costOf, suggested, gpAt, canon, BOTTLE, PREPRE, progress
 };
 /* Add a view to one app's nav, or to both (m = 'both'). key needs no <section> in the HTML: one is made. */
 const addView = (m, key, label, render, after) => {
@@ -698,9 +717,9 @@ window.SCX = {
     return d.src === 'mine' ? `<a class="btn alt" href="#mybook-${esc(d.id)}">Edit my spec</a>` : `<a class="btn alt" href="#tweak-${esc(d.id)}">Save my version</a>`;
   },
   drinkInfo(d) {
-    const x = abv(d), a = allergens(d);
-    let s = `<p class="info">${x ? `<span><b>${x.abv}%</b> ABV approx.</span><span><b>${x.units}</b> UK units</span>` : ''}<span>Allergens: <b>${a.length ? esc(a.join(', ')) : 'none flagged'}</b></span></p>`;
-    if (mode === 'manager' && isManager()) { const c = costOf(d, prices), sell = +S.sell?.[d.id] || 0, gp = gpAt(c.cost, sell); s += `<p class="info"><span>Cost <b>${money(c.cost)}</b>${c.missing.length ? ' (some prices missing)' : ''}</span><span>Suggested <b>${money(Math.ceil(suggested(c.cost) * 4) / 4)}</b></span>${gp != null ? `<span>GP <b>${Math.round(gp)}%</b> at ${money(sell)}</span>` : ''}</p>`; }
+    const x = abv(d), inf = allergenInfo(d), a = inf.has.map(allergenLabel), ck = checkText(inf);
+    let s = `<p class="info">${x ? `<span><b>${x.abv}%</b> ABV approx.</span><span><b>${x.units}</b> UK units</span>` : ''}<span>Allergens: <b>${a.length ? esc(a.join(', ')) : 'none flagged'}</b></span></p>${ck ? `<p class="info"><span>Check the label: <b>${esc(ck)}</b></span></p>` : ''}${inf.off.length ? `<p class="info"><span>The recipe suggests <b>${esc(inf.off.map(allergenLabel).join(', '))}</b>, but your manager has taken it off. Ask before you serve.</span></p>` : ''}`;
+    if (mode === 'manager' && isManager()) { const c = costOf(d, prices), sell = +S.sell?.[d.id] || 0, gp = gpAt(c.cost, sell); s += `<p class="info"><span>Cost <b>${money(c.cost)}</b>${c.missing.length ? ' (some prices missing)' : c.loose.length ? ` (without ${esc(c.loose.join(', ').toLowerCase())})` : ''}</span><span>Suggested <b>${money(Math.ceil(suggested(c.cost) * 4) / 4)}</b></span>${gp != null ? `<span>GP <b>${Math.round(gp)}%</b> at ${money(sell)}</span>` : ''}</p>`; }
     return s;
   }
 };

@@ -201,3 +201,10 @@
 .su-switch input{width:24px;height:24px;accent-color:var(--redbg)}
 .su-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(var(--bp-tabh) + 14px + env(safe-area-inset-bottom,0px));z-index:45;min-height:48px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:var(--bp-zest);color:#2b0a12;font-weight:800;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .su-fab[hidden]{display:none}
+
+/* 86'd last shift: what to carry over */
+.tn-last{margin-top:14px;color:var(--ink);background:var(--card,#fff)}
+.tn-last ul{list-style:none;margin:8px 0;padding:0}
+.tn-last li button{margin:0 0 0 auto;flex:none}
+.tn-last li>span{flex:1}
+.tn-last li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}

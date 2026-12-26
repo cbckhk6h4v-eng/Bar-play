@@ -391,7 +391,7 @@ $('#qmode').value = store.get('mode', 'full');
 let hist = store.get('hist', {});
 Object.entries(MOVED).forEach(([from, to]) => {
   const a = hist[from], b = hist[to]; if (!a) return;
-  hist[to] = b ? {n: a.n + b.n, best: Math.max(a.best, b.best), last: b.last} : a;
+  hist[to] = b ? {n: a.n + b.n, best: Math.max(a.best, b.best), last: b.last, full: Math.max(a.full || 0, b.full || 0)} : a;
   delete hist[from];
 });
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -404,26 +404,30 @@ const pick = () => {
   return ds[0];
 };
 const norm = s => s.toLowerCase().replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
-const choices = (right, pool, n = 4) => {
+// Leaves out any wrong answer that could fairly be called right ("Coupe" and "Chilled Martini / Coupe").
+const SAME = window.BPIng.same;
+const choices = (right, pool, n = 4, kind = '') => {
+  const same = SAME[kind] || (() => false);
   const seen = new Set([norm(right)]), out = [right];
-  for (const p of shuffle(pool)) { if (out.length >= n) break; const k = norm(p); if (!seen.has(k) && p) { seen.add(k); out.push(p); } }
+  for (const p of shuffle(pool)) { if (out.length >= n) break; const k = norm(p); if (!seen.has(k) && p && !out.some(o => same(o, p))) { seen.add(k); out.push(p); } }
   return shuffle(out);
 };
 const AMTS = ['5ml', '7.5ml', '10ml', '12.5ml', '15ml', '20ml', '25ml', '30ml', '37.5ml', '40ml', '50ml', '60ml', '62.5ml', '75ml', '100ml', '150ml', '200ml', 'Top', 'Fill', '1 Dash', '2 Dashes', '3 dashes', '1 Barspoon'];
 const amtChoices = a => {
   const m = /^(\d+(?:\.\d+)?)ml/.exec(a);
   if (m) { const v = parseFloat(m[1]); const near = AMTS.filter(x => /ml$/.test(x) && x !== a).sort((p, q) => Math.abs(parseFloat(p) - v) - Math.abs(parseFloat(q) - v)).slice(0, 3); return shuffle([a, ...near]); }
-  return choices(a, AMTS.filter(x => !/ml$/.test(x)).concat(['Soak the cube', 'Handful', '8-12 leaves', '4 pcs', '1 cube']));
+  return choices(a, AMTS.filter(x => !/ml$/.test(x)).concat(['Soak the cube', 'Handful', '8-12 leaves', '4 pcs', '1 cube']), 4, 'amount');
 };
 const qamt = i => i.ml && /^\d/.test(i.ml) ? i.ml + 'ml' : (i.ml || i.a);
 let Q = null;
 const MYSTERY = '<svg viewBox="0 0 120 128" role="img" aria-label="Hidden glass"><circle cx="60" cy="62" r="46" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="3" stroke-dasharray="6 6"/><text x="60" y="80" text-anchor="middle" font-size="52" font-weight="800" fill="currentColor" opacity=".45">?</text></svg>';
 const statLine = () => {
   const ids = deck().map(d => d.id), seen = ids.filter(id => hist[id]), avg = seen.length ? Math.round(seen.reduce((a, id) => a + hist[id].last, 0) / seen.length * 100) : 0;
-  const mastered = ids.filter(id => hist[id]?.best >= .9).length;
-  $('#qstats').innerHTML = `<div><b>${seen.length}/${ids.length}</b><span>drinks tried</span></div><div><b>${mastered}</b><span>scored 90% or more</span></div><div><b>${avg}%</b><span>average last score</span></div>`;
+  const mastered = ids.filter(id => hist[id]?.full >= .9).length;
+  $('#qstats').innerHTML = `<div><b>${seen.length}/${ids.length}</b><span>drinks tried</span></div><div><b>${mastered}</b><span>mastered (90% on a full test)</span></div><div><b>${avg}%</b><span>average last score</span></div>`;
 };
-const save = (d, sc) => { const h = hist[d.id] || {n: 0, best: 0, last: 0}; h.n++; h.last = sc; h.best = Math.max(h.best, sc); hist[d.id] = h; store.set('hist', hist); statLine(); window.SCX?.onScore(d, sc, hist); };
+// full = a whole spec test. Only those count as mastered: one lucky quick question does not.
+const save = (d, sc, full = false) => { const h = hist[d.id] || {n: 0, best: 0, last: 0}; h.n++; h.last = sc; h.best = Math.max(h.best, sc); if (full) h.full = Math.max(h.full || 0, sc); hist[d.id] = h; store.set('hist', hist); statLine(); window.SCX?.onScore(d, sc, hist); };
 
 const newQ = forced => {
   store.set('deck', $('#qdeck').value); store.set('mode', $('#qmode').value);
@@ -434,8 +438,8 @@ const newQ = forced => {
   const others = pool.filter(x => x !== d);
   const ingNames = d.ings.map(i => i.n);
   const lowerSet = new Set(ingNames.map(norm));
-  const distract = shuffle([...new Set(others.flatMap(x => x.ings.map(i => i.n)))].filter(n => !lowerSet.has(norm(n)))).slice(0, Math.max(4, Math.ceil(ingNames.length * .8)));
-  Q = {d, done: false, glass: choices(d.glass, others.map(x => x.glass)), ice: choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', 'Ice ball', 'Cubed, crushed on top', ...others.map(x => x.ice)]), method: choices(d.method, others.map(x => x.method)), pool: shuffle([...ingNames, ...distract]), sel: {}, picked: new Set(), amts: {}};
+  const distract = shuffle([...new Set(others.flatMap(x => x.ings.map(i => i.n)))].filter(n => !lowerSet.has(norm(n)) && !ingNames.some(x => SAME.ing(x, n)))).slice(0, Math.max(4, Math.ceil(ingNames.length * .8)));
+  Q = {d, done: false, glass: choices(d.glass, others.map(x => x.glass), 4, 'glass'), ice: choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', 'Ice ball', 'Cubed, crushed on top', ...others.map(x => x.ice)], 4, 'ice'), method: choices(d.method, others.map(x => x.method), 4, 'method'), pool: shuffle([...ingNames, ...distract]), sel: {}, picked: new Set(), amts: {}};
   drawQ();
 };
 const drawQ = () => {
@@ -471,7 +475,7 @@ const check = () => {
   res.amts = amtOk === d.ings.length; res.amtsTxt = `${amtOk} of ${d.ings.length} right`;
   Q.got = (res.glass ? 1 : 0) + (res.ice ? 1 : 0) + (res.method ? 1 : 0) + ingScore + amtOk;
   Q.of = 3 + right.size * 2; Q.score = Math.round(Q.got / Q.of * 100); Q.res = res; Q.done = true;
-  save(d, Q.got / Q.of); drawQ();
+  save(d, Q.got / Q.of, true); drawQ();
 };
 $('#qarea').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -494,12 +498,12 @@ const flash = (d, keep) => {
   <div class="actions" style="margin-top:16px">${Q.flip ? `<button class="btn" type="button" id="qknow">I knew it</button><button class="btn alt" type="button" id="qnot">Not yet</button>` : ''}</div>`;
 };
 const QUICK = [
-  (d, pool) => ({q: `Which glass is the ${d.name} served in?`, a: d.glass, o: choices(d.glass, pool.map(x => x.glass))}),
-  (d, pool) => ({q: `What ice goes in the ${d.name}?`, a: d.ice || 'None', o: choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', 'Ice ball', ...pool.map(x => x.ice)])}),
-  (d, pool) => ({q: `What is the method for the ${d.name}?`, a: d.method, o: choices(d.method, pool.map(x => x.method))}),
+  (d, pool) => ({q: `Which glass is the ${d.name} served in?`, a: d.glass, o: choices(d.glass, pool.map(x => x.glass), 4, 'glass')}),
+  (d, pool) => ({q: `What ice goes in the ${d.name}?`, a: d.ice || 'None', o: choices(d.ice || 'None', ['Cubed', 'Crushed', 'None', 'Ice ball', ...pool.map(x => x.ice)], 4, 'ice')}),
+  (d, pool) => ({q: `What is the method for the ${d.name}?`, a: d.method, o: choices(d.method, pool.map(x => x.method), 4, 'method')}),
   (d, pool) => { const i = d.ings.find(x => /^\d/.test(qamt(x))) || d.ings[0]; return {q: `How much ${i.n} goes in the ${d.name}?`, a: qamt(i), o: amtChoices(qamt(i))}; },
-  (d, pool) => ({q: `Which drink is this? ${d.ings.map(i => i.n).join(', ')}`, a: d.name, o: choices(d.name, pool.map(x => x.name))}),
-  (d, pool) => { const odd = shuffle(pool.flatMap(x => x.ings.map(i => i.n))).find(n => !d.ings.some(i => norm(i.n) === norm(n))); const opts = shuffle([odd, ...shuffle(d.ings.map(i => i.n)).slice(0, 3)]); return {q: `Which of these is NOT in the ${d.name}?`, a: odd, o: opts}; }
+  (d, pool) => ({q: `Which drink is this? ${d.ings.map(i => i.n).join(', ')}`, a: d.name, o: choices(d.name, pool.map(x => x.name), 4, 'drink')}),
+  (d, pool) => { const odd = shuffle(pool.flatMap(x => x.ings.map(i => i.n))).find(n => !d.ings.some(i => norm(i.n) === norm(n) || SAME.ing(i.n, n))); const opts = shuffle([odd, ...shuffle(d.ings.map(i => i.n)).slice(0, 3)]); return {q: `Which of these is NOT in the ${d.name}?`, a: odd, o: opts}; }
 ];
 const quick = pool => {
   const d = pick(); const f = QUICK[Math.floor(Math.random() * QUICK.length)];
