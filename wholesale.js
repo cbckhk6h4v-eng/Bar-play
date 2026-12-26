@@ -70,7 +70,7 @@ const quote = (row, sup) => {
   if (sup === 'costco' && costco) return {product: costco[2], size: costco[1], cost: r2(costco[0] / 1.2), est: false, at: '2026-12-21', url: costco[3]};
   return {product, size, cost: r2(inn * SUPPLIERS[sup].factor), est: true, at, url: SUPPLIERS[sup].url};
 };
-const match = name => { const n = name.toLowerCase().trim(); if (/fudge|tiki|infused|damson|sloe|syrup \(|cherry juice|orange bitters|pear vodka/.test(n)) return null; return LIST.find(([re]) => re.test(n)) || null; };
+const match = name => { const n = name.toLowerCase().trim(); if (/fudge|tiki|toffee|infused|damson|sloe|syrup \(|cherry juice|orange bitters|pear vodka/.test(n)) return null; return LIST.find(([re]) => re.test(n)) || null; };
 
 /* Ingredients the Costing tab is asking about, keyed the same way it keys prices. */
 const needed = () => { const need = {}; A.menuDrinks().forEach(d => d.ings.forEach(i => { if (A.mlOf(i)) { const k = A.pkey(i.n); need[k] = need[k] || A.ingName(i.n); } })); return need; };

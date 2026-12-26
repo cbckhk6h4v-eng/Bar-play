@@ -18,13 +18,13 @@ const ROWS = [
   ['Gin', 40], ['Beefeater', 40, '', '', '', 'Gin'], ['Tanqueray', 43.1, '', '', '', 'Gin'], ['Basil-infused gin', 40, '', '', '', 'Gin'],
   ['Sloe gin', 26], ['Damson gin', 26],
   ['Vodka', 40], ['Absolut', 40, '', '', 'Absolut Blue', 'Vodka'], ['Vanilla vodka', 38, '', '', 'Absolut Vanilla', '', 'Flavoured vodka'], ['Citron vodka', 38, '', '', 'Absolut Citron', '', 'Flavoured vodka'],
-  ['Pear vodka', 38, '', '', 'Absolut Pears', '', 'Flavoured vodka'], ['Absolut Kurant', 38, '', '', '', '', 'Flavoured vodka'],
+  ['Pear vodka', 38, '', '', 'Absolut Pears', '', 'Flavoured vodka'], ['Toffee vodka', 29.9, '', MILK, '', '', 'Flavoured vodka'], ['Absolut Kurant', 38, '', '', '', '', 'Flavoured vodka'],
   ['Gin or vodka', 40, '', '', '', 'Gin', 'Gin;Vodka'],
   ['White rum', 40, '', '', 'Light rum;Bacardi', '', 'Rum'], ['Havana 3yr', 40, '', '', 'Havana Club 3 Year Old;Havana 3', 'White rum', 'Rum'],
   ['Dark rum', 40, '', '', '', '', 'Rum'], ['Goslings', 40, '', '', 'Goslings Black;Goslings Black Seal;Dark Rum (Goslings Black)', 'Dark rum', 'Rum'], ['Aged rum', 40, '', '', 'Dark / Aged Rum', '', 'Rum'],
-  ['Old J spiced rum', 35, '', '', 'Old J;Spiced rum', 'Spiced rum', 'Rum'], ['Tiki Fire', 75.5, '', '', 'Tiki Fire rum;Old J Tiki Fire', '', 'Rum'],
+  ['Old J spiced rum', 35, '', '', 'Old J;Spiced rum', 'Spiced rum', 'Rum'], ['Bacardi Oakheart', 35, '', '', 'Spiced rum (Bacardi Oakheart);Oakheart', 'Spiced rum', 'Rum'], ['Tiki Fire', 75.5, '', '', 'Tiki Fire rum;Old J Tiki Fire', '', 'Rum'],
   ['Wray & Nephew', 63, '', '', 'Overproof rum', 'Overproof rum', 'Rum'], ['Fudge rum', 37, MILK, SOYA, '', '', 'Rum'],
-  ['Malibu', 21, '', '', 'Malibu / Coconut Liqueur;Coconut liqueur'], ['Cachaça', 40], ['Pisco', 40],
+  ['Malibu', 21, '', '', 'Malibu / Coconut Liqueur;Coconut liqueur'], ['Coconut schnapps', 17], ['Cachaça', 40], ['Pisco', 40],
   ['Tequila', 38], ['Olmeca Altos Tequila', 38, '', '', 'Olmeca', 'Tequila'], ['Thyme-infused tequila', 38, '', '', '', 'Tequila'], ['Mezcal', 40],
   ['Bourbon', 40, '', '', 'Bourbon or Rye;Bourbon (Vodka UK)'], ['Wild Turkey', 40.5, '', '', 'Wild Turkey Bourbon', 'Bourbon'], ["Jack Daniel's", 40, '', '', '', '', 'Whisky'],
   ['Wild Turkey Rye', 40.5, '', '', '', 'Rye whiskey'], ['Rittenhouse Rye', 50, '', '', '', 'Rye whiskey'], ['Rye whiskey', 40, '', '', 'Rye'],
@@ -37,10 +37,11 @@ const ROWS = [
   ['Kahlúa', 16, '', '', 'Coffee liqueur', 'Coffee liqueur'], ['Baileys', 17, MILK, '', 'Irish cream'], ['Galliano', 42.3], ['Drambuie', 40], ['Licor 43', 31],
   ['Bénédictine', 40, '', '', 'Bénédictine DOM;Bénédictine D.O.M'], ['Green Chartreuse', 55], ['Maraschino', 32, '', '', 'Luxardo Maraschino'], ['Jägermeister', 35],
   ['Campari', 25], ['Aperol', 11], ['Fernet Branca', 39], ['Amaro Montenegro', 23], ['Velvet Falernum', 11, NUTS, '', 'Falernum'],
-  ['Apple liqueur', 16], ['Sour apple liqueur', 16], ['Banana liqueur', 20], ['Blueberry liqueur', 18], ['Raspberry liqueur', 18], ['Strawberry liqueur', 18], ['Rhubarb liqueur', 20], ['Hibiscus liqueur', 20],
+  ['Apple liqueur', 16], ['Sour apple liqueur', 16], ['Apple Sourz', 15, '', '', 'Apple sours;Sourz Apple'], ['Banana liqueur', 20, '', '', 'Crème de Banane;Crème de Bananes'], ['Blueberry liqueur', 18], ['Raspberry liqueur', 18], ['Strawberry liqueur', 18], ['Rhubarb liqueur', 20], ['Hibiscus liqueur', 20],
   ['Chosen fruit liqueur', 18], ['Lychee liqueur', 20, '', '', 'Kwai Feh Lychee;Kwai Feh'], ['Mandarine liqueur', 25], ['Pear liqueur', 18, '', '', 'Pear liqueur (Briottet)'], ['Xanté', 35, '', '', 'Xanté / Poire au Cognac'],
   ['Pamplemousse Rose', 16, '', '', 'Pink grapefruit liqueur'], ['Coquelicot', 18, '', '', 'Poppy liqueur'], ['Elderflower liqueur', 20, '', '', 'St Germain Elderflower;St Germain;St-Germain'],
-  ['Midori', 20, '', '', 'Midori / Melon Liqueur;Melon liqueur'], ['Pisang Ambon', 20], ['Passoã', 17], ['Peach schnapps', 20, '', '', 'Peachtree'], ['Chambord', 16.5],
+  ['Midori', 20, '', '', 'Midori / Melon Liqueur;Melon liqueur'], ['Blue curaçao', 20], ['Butterscotch schnapps', 15, '', MILK, 'Butterscotch'], ['Hazelnut liqueur', 20, NUTS, '', 'Frangelico'],
+  ['Tequila Rose', 15, MILK + ';' + NUTS + ';' + GLU], ['Pisang Ambon', 20], ['Passoã', 17], ['Peach schnapps', 20, '', '', 'Peachtree;Archers'], ['Chambord', 16.5],
   ['Cherry brandy', 24, '', '', 'Cherry Heering;Cherry liqueur'], ['Apricot brandy', 24, '', '', "Crème d'Abricot;Apricot liqueur"],
   ['Dark cacao liqueur', 24, '', MILK, 'Crème de Cacao;Dark Crème de Cacao'], ['White cacao liqueur', 24, '', MILK, 'Crème de Cacao Blanc'], ['Mozart Dark Chocolate liqueur', 17, '', MILK + ';' + SOYA],
   ['Green Crème de Menthe', 24], ['Crème de Cassis', 16], ['Crème de Cerise', 18], ['Crème de Figue', 18], ['Crème de Mûre', 16], ['Crème de Pêche', 16], ['Crème de Violette', 16], ['Fraise des Bois', 18], ['Framboise', 18],
@@ -53,12 +54,12 @@ const ROWS = [
   ['Lemon juice', 0, '', '', '', '', 'Lemons'], ['Lime juice', 0, '', '', '', '', 'Limes'], ['Citric', 0], ['Orange juice', 0], ['Pineapple juice', 0], ['Cranberry juice', 0], ['Apple juice', 0], ['Cloudy apple juice', 0, '', '', '', '', 'Apple juice'],
   ['Pear juice', 0], ['Tomato juice', 0], ['Grapefruit juice', 0], ['Pink grapefruit juice', 0, '', '', '', '', 'Grapefruit juice'], ["Rose's Lime Cordial", 0, SO2, '', 'Lime cordial'], ['Elderflower cordial', 0],
   ['Sugar syrup', 0, '', '', 'Simple syrup;Gomme'], ['Vanilla syrup', 0], ['Sugar / vanilla syrup', 0, '', '', '', 'Sugar syrup', 'Vanilla syrup;Sugar syrup'], ['Agave syrup', 0, '', '', 'Agave nectar;Agave'], ['Honey syrup', 0], ['Demerara syrup', 0],
-  ['Cinnamon syrup', 0], ['Raspberry syrup', 0], ['Blackberry syrup', 0], ['Banana syrup', 0], ['Lingonberry syrup', 0], ['Caramel syrup', 0, '', MILK], ['Chocolate syrup', 0, '', MILK + ';' + SOYA],
+  ['Cinnamon syrup', 0], ['Passion fruit syrup', 0], ['Mango syrup', 0], ['Peach syrup', 0], ['Coconut syrup', 0], ['Kiwi syrup', 0], ['Raspberry syrup', 0], ['Blackberry syrup', 0], ['Banana syrup', 0], ['Lingonberry syrup', 0], ['Caramel syrup', 0, '', MILK], ['Chocolate syrup', 0, '', MILK + ';' + SOYA],
   ['Maraschino syrup', 0, '', SO2, 'Cherry juice'], ['Molasses & Maraschino syrup', 0, '', SO2], ['Earl Grey tea syrup', 0], ['Orgeat syrup', 0, NUTS, '', 'Orgeat'], ['Grenadine', 0, '', '', "Grenadine (Rose's)"],
   ['Coconut purée', 0, '', MILK], ['Coconut cream', 0, '', MILK, 'Coconut Cream / Milk;Coconut milk'], ['Fruit purée', 0], ['Passion fruit purée', 0, '', '', 'Passion fruit / purée'], ['Peach purée', 0], ['Raspberry purée', 0], ['Strawberry purée', 0], ['Orange flower water', 0],
   // mixers, coffee and tea
   ['Soda water', 0, '', '', 'Soda'], ['Soda & Sprite', 0, '', '', '', 'Sprite', 'Soda water;Sprite'], ['Tonic', 0, '', '', 'Tonic water'], ['Cola', 0, '', '', 'Coca-Cola;Coke'], ['Sprite', 0, '', '', 'Sprite / Lemonade;Lemonade'],
-  ['Ginger ale', 0], ['Ginger beer', 0], ['Ting', 0], ['Sparkling white grape juice', 0, '', SO2], ['Coffee', 0, '', '', '', 'Espresso'], ['Cold brew coffee', 0, '', '', '', 'Espresso', 'Coffee'], ['Espresso', 0, '', '', '', '', 'Coffee'],
+  ['Ginger ale', 0], ['Ginger beer', 0], ['Energy drink', 0], ['Ting', 0], ['Sparkling white grape juice', 0, '', SO2], ['Coffee', 0, '', '', '', 'Espresso'], ['Cold brew coffee', 0, '', '', '', 'Espresso', 'Coffee'], ['Espresso', 0, '', '', '', '', 'Coffee'],
   ['English breakfast tea', 0, '', '', 'English Breakfast Tea (Cold)'], ['Hibiscus tea', 0], ['Lapsang souchong tea', 0],
   // egg and dairy
   ['Egg', 0, EGG, '', 'Eggs'], ['Egg white', 0, EGG, '', 'Egg whites;Pasteurised egg white', '', 'Egg'], ['Milk', 0, MILK, '', 'Whole milk'], ['Cream', 0, MILK, '', 'Heavy Cream;Double cream;Whipped Fresh Cream', 'Cream'],
@@ -102,7 +103,7 @@ const GUESS = [
 ];
 const guess = t => { t = fold(t).replace(/creme de \w+/g, '').replace(/ginger (beer|ale)/g, ''); return GUESS.filter(([, re]) => re.test(t)).map(([a]) => a); };
 // Garnishes and house prep are free text. These need a look at the packet or jar.
-const GCHECK = [[/popping candy|milkshake sauce|chocolate sauce/, MILK], [/cherr(y|ies)/, SO2]];
+const GCHECK = [[/popping candy|milkshake sauce|chocolate sauce/, MILK], [/chocolate sprinkles/, SOYA], [/cherr(y|ies)/, SO2]];
 
 /* What a drink contains. has = in the recipe; check = depends on the brand; unknown = not in our list. */
 const allergens = d => {
