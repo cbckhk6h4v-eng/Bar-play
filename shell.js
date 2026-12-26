@@ -63,7 +63,12 @@ const I = {
 };
 const icon = (k, size = 24) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
 // The Bar Play mark: a Boston shaker, as on the Home Screen icons.
-const MARK = `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--bp-mark-bg)"/><g transform="rotate(-12 16 17)" stroke="#1b0c10" stroke-width="1.6" stroke-linejoin="round"><path d="M11.5 5h9l-1 9.5h-7z" fill="#dff2f8"/><path d="M12.3 9.6h7.4l-.4 3.6h-6.6z" fill="#e0455c" stroke="none"/><path d="M10.3 14h11.4l-1.5 13.2q-4.2 1-8.4 0z" fill="#d9dfe4"/><path d="M13 15.6l.9 10.4" stroke="#fff" stroke-width="1.6"/></g><path d="M26 5.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#ffcf3a" stroke="#1b0c10" stroke-width=".8"/></svg>`;
+// Bar Play's small tin sits mouth down in the big one; the Manager icon still has it mouth up.
+const SMALL_TIN = {
+  bar: '<path d="M12.5 5h7l1 9.5h-9z" fill="#dff2f8"/><path d="M12.7 9.6h6.6l.5 4.4h-7.6z" fill="#e0455c" stroke="none"/>',
+  manager: '<path d="M11.5 5h9l-1 9.5h-7z" fill="#dff2f8"/><path d="M12.3 9.6h7.4l-.4 3.6h-6.6z" fill="#e0455c" stroke="none"/>'
+};
+const mark = m => `<svg class="bp-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--bp-mark-bg)"/><g transform="rotate(-12 16 17)" stroke="#1b0c10" stroke-width="1.6" stroke-linejoin="round">${SMALL_TIN[m]}<path d="M10.3 14h11.4l-1.5 13.2q-4.2 1-8.4 0z" fill="#d9dfe4"/><path d="M13 15.6l.9 10.4" stroke="#fff" stroke-width="1.6"/></g><path d="M26 5.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#ffcf3a" stroke="#1b0c10" stroke-width=".8"/></svg>`;
 
 /* ---------- sections ---------- */
 // groups: [heading, [tabs]]. The first group shows as big tiles, the rest as rows.
@@ -162,7 +167,7 @@ const dots = () => {
 /* ---------- header: logo, back link, search; sub-tabs on wide screens ---------- */
 const brand = () => {
   const b = $('#brand'); if (!b) return;
-  b.innerHTML = `${MARK}<span class="bp-word">Bar Play</span>${mode() === 'manager' ? '<small class="bp-tag">Manager</small>' : ''}`;
+  b.innerHTML = `${mark(mode())}<span class="bp-word">Bar Play</span>${mode() === 'manager' ? '<small class="bp-tag">Manager</small>' : ''}`;
   b.setAttribute('aria-label', mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play');
 };
 // Back link: shown on every page except Home and the section pages.
