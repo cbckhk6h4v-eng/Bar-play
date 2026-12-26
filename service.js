@@ -47,10 +47,18 @@ const ask = (ts, right, wrong) => {
     o: [[right.name, 2, `It is ${ts.map(t => t.why(right)).join(' and ')}.`, right.id], ...wrong.map(d => [d.name, 0, `Does not fit: ${missing(d).join(', and ')}.`, d.id])]};
 };
 
+/* six situations, taking a different technique each time while there are enough to go round */
+const pick = m => {
+  const seen = new Set(), all = SC().shuffle(m.s), first = [], rest = [];
+  all.forEach(q => { if (q.k && seen.has(q.k)) rest.push(q); else { seen.add(q.k); first.push(q); } });
+  return m.tech ? [...first, ...rest].slice(0, 6) : all.slice(0, 6);
+};
+const techHTML = m => m.tech ? `<h4>${m.tech.length} techniques to try</h4><ol class="fl-tech">${m.tech.map(t => `<li><b>${esc(t.t)}</b><p>${esc(t.how)}</p><p class="fl-say">"${esc(t.say)}"</p></li>`).join('')}</ol><h4>Every time</h4>` : '';
+
 const start = id => {
   const m = MODS.find(x => x.id === id), s = SC(), used = new Set();
   const match = m.menu ? [1, 2, 3].map(() => matchQ(used)).filter(Boolean) : [];
-  R = {m, i: 0, ans: null, marks: 0, qs: [...s.shuffle(m.s).slice(0, 6), ...match].map(q => ({...q, o: s.shuffle(q.o)})), say: s.shuffle(m.say)[0], shown: false, end: false};
+  R = {m, i: 0, ans: null, marks: 0, qs: [...pick(m), ...match].map(q => ({...q, o: s.shuffle(q.o)})), say: s.shuffle(m.say)[0], shown: false, end: false};
 };
 const finish = () => {
   R.end = true; R.pct = Math.round(R.marks / (R.qs.length * 2) * 100);
@@ -67,10 +75,11 @@ const roundHTML = () => {
   const q = R.qs[R.i], done = R.ans !== null;
   const best = q.o.find(o => o[1] === 2);
   const got = done ? q.o[R.ans] : null;
+  const tech = q.k && R.m.tech?.find(t => t.k === q.k);
   return `<div class="panel"><div class="prtop"><span>${esc(R.m.t)}: ${R.i + 1} of ${n}</span></div><div class="pbar"><i style="width:${R.i / n * 100}%"></i></div>
    <h3 class="q fl-q">${esc(q.g)}</h3>${q.menu ? '' : '<p class="muted">What do you do?</p>'}
    <div class="opts col">${q.o.map((o, k) => `<button type="button" class="opt ${done ? (o[1] === 2 ? 'ok' : k === R.ans ? (o[1] ? 'mid' : 'no') : '') : ''}" data-svo="${k}" ${done ? 'disabled' : ''}>${esc(o[0])}</button>`).join('')}</div>
-   ${done ? `<div role="status"><p><b class="mark ${got[1] === 2 ? 'ok' : got[1] ? '' : 'no'}">${got[1] === 2 ? (q.menu ? 'Good match.' : 'Best answer.') : got[1] ? 'Not bad.' : 'Not this one.'}</b> ${esc(got[2])}</p>${got[1] === 2 ? '' : `<p><b>Better:</b> ${esc(best[0])} <span class="muted">${esc(best[2])}</span></p>`}${best[3] ? `<p><a href="#${esc(best[3])}">See the ${esc(best[0])} spec</a></p>` : ''}</div><button type="button" class="btn" data-sv="next">Next</button>` : ''}
+   ${done ? `<div role="status"><p><b class="mark ${got[1] === 2 ? 'ok' : got[1] ? '' : 'no'}">${got[1] === 2 ? (q.menu ? 'Good match.' : 'Best answer.') : got[1] ? 'Not bad.' : 'Not this one.'}</b> ${esc(got[2])}</p>${got[1] === 2 ? '' : `<p><b>Better:</b> ${esc(best[0])} <span class="muted">${esc(best[2])}</span></p>`}${best[3] ? `<p><a href="#${esc(best[3])}">See the ${esc(best[0])} spec</a></p>` : ''}${tech ? `<p class="fl-tip"><b>Technique: ${esc(tech.t)}.</b> ${esc(tech.how)}</p>` : ''}</div><button type="button" class="btn" data-sv="next">Next</button>` : ''}
    <p><button type="button" class="link" data-sv="home">Stop this round</button></p></div>`;
 };
 const render = () => {
@@ -79,7 +88,7 @@ const render = () => {
   h.innerHTML = A.head('Service skills', 'Real guest situations, a few minutes at a time. Pick the best reply, see why it works, then say one out loud.') + `<div class="wrap pad"><div class="fl-mods">${MODS.map(m => { const b = st[m.id]?.best || 0; return `<article class="panel"><h3>${esc(m.t)}</h3><p>${esc(m.blurb)}</p>
     <p class="muted">${st[m.id] ? `Best: <b>${b}%</b>${b >= PASS ? ' <span class="okc">✓ Passed</span>' : ` (pass is ${PASS}%)`}` : 'Not tried yet'}</p>
     <div class="actions"><button type="button" class="btn" data-sv="start:${m.id}">Practise</button><button type="button" class="btn alt" data-sv="read:${m.id}" aria-expanded="${open === m.id}">Key points</button></div>
-    ${open === m.id ? `<ul class="fl-points">${m.points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>
+    ${open === m.id ? `${techHTML(m)}<ul class="fl-points">${m.points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>
    <p class="muted">Your venue's own rules on refunds, allergies and refusing service come first. Ask your manager if you are not sure.</p></div>`;
 };
 X.addView('bar', 'service', 'Service skills', render, 'practice');
