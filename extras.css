@@ -98,10 +98,8 @@
 .gd-svg{display:block;width:100%;height:auto;aspect-ratio:5/4}
 .gd-player{max-width:560px}
 .gd-swipe{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.gd-stage{position:relative;overflow:hidden;height:clamp(170px,calc(100svh - 440px),300px);background:linear-gradient(var(--soft),color-mix(in srgb,var(--bp-ice) 30%,var(--soft)));border-radius:20px;border:1px solid var(--line)}
-.gd-stage.art{background:#1d0f13;border:0}
-.gd-pic{position:absolute;inset:0;padding:6px}
-.gd-stage.art .gd-pic{padding:0}
+.gd-stage{position:relative;overflow:hidden;height:clamp(170px,calc(100svh - 440px),300px);background:#1d0f13;border-radius:20px}
+.gd-pic{position:absolute;inset:0}
 .gd-pic .gd-svg{height:100%;aspect-ratio:auto}
 .gd-pic.in{animation:gd-in .24s ease-out}
 .gd-pic:has(+.gd-pic.in){opacity:0;transition:opacity .24s}
@@ -121,58 +119,12 @@
 .gd-dots button::before{content:"";width:10px;height:10px;border-radius:6px;background:var(--line);transition:width .2s}
 .gd-dots button[aria-current=true]::before{background:var(--red);width:22px}
 @media(max-width:699px){#v-guides:has(.gd-player) .hero p{display:none}}
-.gd-tag{font:700 13px Inter,system-ui,sans-serif;fill:var(--red);text-transform:uppercase;letter-spacing:1px}
 .gd-for{margin-top:18px}
 .gd-links{display:flex;gap:10px;flex-wrap:wrap}
 .gd-links a{display:flex;flex-direction:column;align-items:center;gap:4px;width:130px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--soft);text-decoration:none;color:inherit;font-weight:700;font-size:14px;text-align:center}
 .gd-links .gd-svg{border-radius:9px}
-.gd-links .gd-svg *{animation:none!important}
 .gd-tlink{margin-top:10px}
 
-/* the drawings move */
-.gd-svg [class^="g-"]{transform-box:fill-box}
-.g-shake{transform-origin:50% 50%;animation:g-shake .32s ease-in-out infinite alternate}
-@keyframes g-shake{from{transform:translate(-14px,10px) rotate(-6deg)}to{transform:translate(14px,-10px) rotate(6deg)}}
-.g-stir{transform-origin:50% 0;animation:g-stir 1s linear infinite}
-@keyframes g-stir{0%{transform:translateX(-16px)}25%{transform:translateX(0) scaleX(.6)}50%{transform:translateX(16px)}75%{transform:translateX(0) scaleX(1.3)}100%{transform:translateX(-16px)}}
-.g-churn{transform-origin:50% 50%;animation:g-churn 1.4s ease-in-out infinite}
-@keyframes g-churn{0%{transform:translateY(14px) scaleX(1)}25%{transform:translateY(7px) scaleX(-1)}50%{transform:translateY(0) scaleX(1)}75%{transform:translateY(-7px) scaleX(-1)}100%{transform:translateY(14px) scaleX(1)}}
-/* Resting styles below are the pose shown in thumbnails and with reduced motion. */
-.g-jig{transform-origin:50% 50%;transform:rotate(75deg);animation:g-jig 3s ease-in-out infinite}
-@keyframes g-jig{0%,8%{transform:translate(-14px,4px)}25%,78%{transform:rotate(75deg)}95%,100%{transform:translate(-14px,4px)}}
-.g-pour{--to:translate(58px,-22px) rotate(100deg);transform-origin:50% 0;transform:var(--to);animation:g-pour 3s ease-in-out infinite}
-.g-pour-shot{--to:translate(50px,-12px) rotate(100deg)}
-@keyframes g-pour{0%,6%{transform:none}25%,78%{transform:var(--to)}97%,100%{transform:none}}
-.g-stream{stroke-dasharray:120;animation:g-stream 3s ease-in-out infinite}
-@keyframes g-stream{0%,22%{stroke-dashoffset:120;opacity:1}38%,74%{stroke-dashoffset:0;opacity:1}86%,100%{stroke-dashoffset:-120;opacity:0}}
-.g-fill{transform-origin:50% 100%;animation:g-fill 3s ease-out infinite}
-@keyframes g-fill{0%,25%{transform:scaleY(.05)}80%,100%{transform:scaleY(1)}}
-.g-drop{animation:g-drop 2.4s cubic-bezier(.5,0,.8,1) infinite}
-@keyframes g-drop{0%{transform:translateY(-60px);opacity:0}15%{opacity:1}55%,100%{transform:translateY(0);opacity:1}}
-.g-seal{animation:g-seal 2s ease-in-out infinite}
-@keyframes g-seal{0%{transform:translateY(-24px) rotate(-8deg)}50%,100%{transform:translateY(12px) rotate(-4deg)}}
-.g-tap{animation:g-tap 2s ease-in-out infinite}
-@keyframes g-tap{0%,45%{opacity:0}55%,75%{opacity:1}100%{opacity:0}}
-.g-press{animation:g-press .9s ease-in-out infinite}
-@keyframes g-press{0%,100%{transform:translateY(-14px) rotate(-6deg)}50%{transform:translateY(8px) rotate(6deg)}}
-.g-squeeze{transform-origin:50% 50%;animation:g-squeeze 2s ease-in-out infinite}
-@keyframes g-squeeze{0%,30%{transform:scaleY(1)}50%,60%{transform:scaleY(.45)}80%,100%{transform:scaleY(1)}}
-.g-mist{animation:g-mist 2s ease-out infinite}
-@keyframes g-mist{0%,45%{opacity:0;transform:translateY(-6px)}60%{opacity:1}100%{opacity:0;transform:translateY(18px)}}
-.g-slide{animation:g-slide 2.6s ease-in-out infinite}
-@keyframes g-slide{0%{transform:translate(40px,-30px);opacity:0}20%{opacity:1}60%,100%{transform:translate(0,0)}}
-.g-dip{animation:g-dip 3s ease-in-out infinite}
-@keyframes g-dip{0%,10%{transform:translateY(-60px)}40%,55%{transform:translateY(8px)}90%,100%{transform:translateY(-60px)}}
-.g-bubbles{animation:g-bub 1.6s linear infinite}
-@keyframes g-bub{from{transform:translateY(8px);opacity:1}to{transform:translateY(-30px);opacity:0}}
-.g-frost,.g-twinkle{animation:g-twinkle 1.6s ease-in-out infinite alternate}
-@keyframes g-twinkle{from{opacity:.2}to{opacity:1}}
-.g-l2{animation:g-layer 3s ease-out infinite}
-.g-l3{animation:g-layer 3s ease-out 1.2s infinite both}
-@keyframes g-layer{0%,30%{opacity:0}55%,100%{opacity:1}}
-.gd-player.paused .gd-pic *{animation-play-state:paused}
-.gd-thumb .gd-svg *{animation:none!important}
-@media (prefers-reduced-motion:reduce){.gd-svg *{animation:none!important}}
 
 /* ---------- Settings: install, team sync; feedback ---------- */
 .su-ok{color:light-dark(#1d6b3a,#7fd69c);font-weight:600}

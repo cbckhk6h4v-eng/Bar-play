@@ -100,9 +100,8 @@ count as Pro.
   double strain, dry shake, stir, build, muddle and churn, layering and garnishes. Linked from each
   technique card, each drink page ("How to make it") and shift mode. Animations stop when the phone
   asks for reduced motion.
-  Steps change only after a whole movement. **Shake and strain** has its own artwork (`guide-shake.js`):
-  one drink followed from first measure to garnish. To give another guide artwork, add it to
-  `window.BPArt` under the guide's id.
+  Steps change only after a whole movement. The words are in `guides.js`. The drawing parts and
+  **Shake and strain** are in `guide-shake.js`, the other seven guides in `guide-art.js`.
 - **Spaced repetition from every quiz**: a drink scored under 80% in any quiz goes back into
   tomorrow's daily drill, and the drill page lists each person's trouble drinks.
 - **Install**: Settings › Install shows the Install button (Android, desktop) or the Safari steps
