@@ -326,7 +326,7 @@ const renderDrink = d => {
   const units = d.page ? ['ml', 'cl', 'oz'] : ['ml', 'oz'];
   if (!units.includes(unit)) unit = 'ml';
   const v = $('#v-drink');
-  v.innerHTML = `<div class="dhead"><div class="wrap"><div>${pic(d, {eager: true})}${credit(d)}</div><div>
+  v.innerHTML = `<div class="dhead"><div class="wrap"><div>${pic(d, {eager: true})}</div><div>
    <div class="tag">${esc(secLabel(d))}</div>
    <h2>${esc(d.name)}</h2>
    <div class="facts"><div><span>Glass</span><b>${esc(d.glass)}</b></div><div><span>Ice</span><b>${esc(d.ice || 'None')}</b></div><div><span>Method</span><b>${esc(d.method)}</b></div><div><span>Garnish</span><b>${esc(d.garnish || 'None')}</b></div></div>
@@ -347,6 +347,7 @@ const renderDrink = d => {
    ${notesFor(d).map(p => `<div class="note"><b>${INTERNAL.test(p) ? 'Spec history, managers only.' : 'Spec note.'}</b> ${esc(p)}</div>`).join('')}
    ${twin.length ? `<div class="note"><b>Also in the ${d.src === 'book' ? 'house menu' : 'spec book'}:</b> ${twin.map(t => `<a href="#${t.id}">${esc(t.name)}${t.page ? ' (p.' + t.page + ')' : ''}</a>`).join(', ')}. ${d.src === 'book' ? 'Behind the bar, serve the house spec.' : 'Compare the two so you know the difference.'}</div>` : ''}
    <p class="src">${d.src === 'venue' ? 'Venue spec added in the manager app.' : d.src === 'mine' ? 'Your own spec. Only you can see it.' : d.page ? `From the spec book, page ${d.page}.` : d.from === 'cheat' ? 'From the house cheat sheet (1 shot = 25ml).' : 'From the house spec sheets.'}</p>
+   ${credit(d)}
    ${window.SCX?.drinkMore?.(d) || ''}
   </div></div>`;
   if (d.src === 'zero') v.querySelector('p.src:last-of-type').textContent = 'A suggested alcohol-free spec, written for Bar Play.';
@@ -362,7 +363,7 @@ const BEHIND = () => [...document.body.children].filter(e => e.id !== 'coach' &&
 const openCoach = d => {
   cs = {d, steps: stepsOf(d), i: 0}; $('#coach').classList.add('on'); $('#cname').textContent = d.name;
   BEHIND().forEach(e => { if (!e.inert) { e.inert = true; e.dataset.coachInert = ''; } });
-  history.pushState({coach: true}, ''); drawCoach(); $('#cnext').focus();
+  history.pushState({...history.state, coach: true}, ''); drawCoach(); $('#cnext').focus();
 };
 const shutCoach = () => {
   if (!cs) return;
@@ -541,7 +542,7 @@ $('#qarea').addEventListener('change', e => { const s = e.target.closest('select
 const specTable = d => `<table><tbody>${d.ings.map(i => `<tr><td class="num">${esc(amt(i, 'ml'))}</td><td>${esc(i.n)}</td></tr>`).join('')}</tbody></table><p><b>Glass</b> ${esc(d.glass)} · <b>Ice</b> ${esc(d.ice || 'None')} · <b>Method</b> ${esc(d.method)} · <b>Garnish</b> ${esc(d.garnish || 'None')}</p>`;
 const flash = (d, keep) => {
   if (!keep) Q = {d, flip: false, flashMode: true};
-  $('#qarea').innerHTML = `<button type="button" class="flash" id="qflip" aria-label="Flip card">${Q.flip ? `<div class="spec"><h2 style="font-size:36px;margin-bottom:10px">${esc(d.name)}</h2>${specTable(d)}</div>` : `<div><h2>${esc(d.name)}</h2><p>Say the glass, ice, method and spec out loud, then tap to flip.</p></div>`}</button>
+  $('#qarea').innerHTML = `<button type="button" class="flash" id="qflip" aria-label="Flip card">${Q.flip ? `<div class="spec"><h2 style="font-size:2.25rem;margin-bottom:10px">${esc(d.name)}</h2>${specTable(d)}</div>` : `<div><h2>${esc(d.name)}</h2><p>Say the glass, ice, method and spec out loud, then tap to flip.</p></div>`}</button>
   <div class="actions" style="margin-top:16px">${Q.flip ? `<button class="btn" type="button" id="qknow">I knew it</button><button class="btn alt" type="button" id="qnot">Not yet</button>` : ''}</div>`;
 };
 const QUICK = [
@@ -559,7 +560,7 @@ const quick = pool => {
 };
 const drawQuick = () => {
   const {qq} = Q, done = Q.ans !== null;
-  $('#qarea').innerHTML = `<div class="qcard"><div>${done ? glassSVG(Q.d) : MYSTERY}</div><div><h2 style="font-size:clamp(26px,4vw,38px)">${esc(qq.q)}</h2><div class="opts" style="margin-top:16px;flex-direction:column">${qq.o.map((o, k) => `<button type="button" class="opt ${done ? (o === qq.a ? 'ok' : (k === Q.ans ? 'no' : '')) : ''}" data-qq="${k}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
+  $('#qarea').innerHTML = `<div class="qcard"><div>${done ? glassSVG(Q.d) : MYSTERY}</div><div><h2 style="font-size:clamp(1.625rem,4vw,2.375rem)">${esc(qq.q)}</h2><div class="opts" style="margin-top:16px;flex-direction:column">${qq.o.map((o, k) => `<button type="button" class="opt ${done ? (o === qq.a ? 'ok' : (k === Q.ans ? 'no' : '')) : ''}" data-qq="${k}" ${done ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>
   ${done ? `<p>${qq.o[Q.ans] === qq.a ? '<b class="mark ok">Correct.</b>' : `<b class="mark no">Not quite.</b> It's ${esc(qq.a)}.`} <a href="#${Q.d.id}">See the ${esc(Q.d.name)} spec</a></p><div class="actions"><button class="btn" type="button" id="qnext">Next question</button></div>` : ''}</div></div>`;
 };
 const answerQuick = k => { if (Q.ans !== null) return; Q.ans = k; save(Q.d, Q.qq.o[k] === Q.qq.a ? 1 : 0); drawQuick(); };

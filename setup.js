@@ -57,7 +57,7 @@ const syncPanel = () => {
   const on = !!(CFG.url && CFG.key);
   const mgr = mode() === 'manager';
   const statusLine = on ? `<p class="su-ok">Team sync is ${st.mode === 'local' ? 'ready: this phone has not joined a team yet' : esc(st.label?.toLowerCase() || 'on')}${st.venue ? ` for <b>${esc(st.venue)}</b>` : ''}.</p><div class="actions"><button class="btn" type="button" data-su="team">${st.mode === 'local' ? (mgr ? 'Set up your bar or sign in' : 'Join with an invite code') : 'Team and invite codes'}</button></div>` : '';
-  if (on && CFG.source === 'file') return `<div class="panel" id="su-sync"><h3>Team sync</h3>${statusLine}<p class="muted">Switched on for every phone in config.js.</p></div>`;
+  if (on && CFG.source === 'file') return `<div class="panel" id="su-sync"><h3>Team sync</h3>${statusLine}${mgr ? '<p class="muted">Switched on for every phone in config.js.</p>' : ''}</div>`;
   if (on) return `<div class="panel" id="su-sync"><h3>Team sync</h3>${statusLine}
     <p class="muted">Switched on from this phone. Staff phones switch on from the invite link you share from the team panel, so nobody types these details.</p>
     ${mgr ? `<details><summary>Make it permanent for every phone</summary><p>Paste these two lines into <b>config.js</b> on GitHub (pencil icon, then Commit changes). Then any phone that opens the app is ready to join, even without the link.</p><pre class="su-pre">url: '${esc(CFG.url)}',\nkey: '${esc(CFG.key)}'</pre><button class="btn alt" type="button" data-su="copycfg">Copy the two lines</button></details>` : ''}

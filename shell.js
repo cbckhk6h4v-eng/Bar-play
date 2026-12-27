@@ -13,7 +13,8 @@ const THEMES = ['auto', 'light', 'dark'];
 const getTheme = () => { try { const t = localStorage.getItem('bp-theme'); return THEMES.includes(t) ? t : 'auto'; } catch (e) { return 'auto'; } };
 const dark = () => root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
 const paintMeta = () => {
-  const bg = getComputedStyle(document.body).backgroundColor;
+  // The strip behind the phone's clock matches whatever is at the top of the page.
+  const bg = root.classList.contains('bp-shiftmode') ? '#0d0708' : root.dataset.mode === 'manager' ? (dark() ? '#0d0507' : '#2b0a12') : getComputedStyle(document.body).backgroundColor;
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', bg));
 };
 const setTheme = t => {
@@ -168,6 +169,10 @@ const brand = () => {
   b.innerHTML = `${MARK}<span class="bp-word">Bar Play</span>${mode() === 'manager' ? '<small class="bp-tag">Manager</small>' : ''}`;
   b.setAttribute('aria-label', mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play');
 };
+const BACK = {
+  ios: '<svg viewBox="0 0 12 20" width="12" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>',
+  android: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11.5 5L4.500 12l7 7"/></svg>'
+};
 // Back link: shown on every page except Home and the section pages.
 const backLink = document.createElement('a');
 backLink.className = 'bp-back'; backLink.hidden = true;
@@ -188,7 +193,7 @@ function settings() {
   <div class="wrap pad"><div class="panel" id="bp-look"><h3>Appearance</h3><p class="muted">Dark is easier on the eyes in a dim bar and saves battery on most iPhones. Auto follows your phone's setting.</p>
   <div class="bp-seg" role="radiogroup" aria-label="Theme">${THEMES.map(k => `<button type="button" role="radio" aria-checked="${k === t}" data-bptheme="${k}">${icon(k === 'auto' ? 'auto' : k === 'dark' ? 'moon' : 'sun', 20)}<span>${{auto: 'Auto', light: 'Light', dark: 'Dark'}[k]}</span></button>`).join('')}</div></div>
   ${(window.BP_SETTINGS || []).map(f => { try { return f(mode()); } catch (e) { console.warn(e); return ''; } }).join('')}
-  <div class="panel"><h3>About</h3><p>${mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play'}. Specs, practice and shift tools for the bar team.</p><p><a href="brand.html">See the Bar Play brand kit</a></p></div></div>`;
+  <div class="panel"><h3>About</h3><p>${mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play'}. Specs, practice and shift tools for the bar team.</p><p><a class="bp-solo" href="brand.html">See the Bar Play brand kit</a></p></div></div>`;
 }
 sec.addEventListener('click', e => { const b = e.target.closest('[data-bptheme]'); if (b) setTheme(b.dataset.bptheme); });
 
@@ -201,7 +206,7 @@ const drawHub = s => {
   const has = new Set([...document.querySelectorAll(`header nav a[data-sec="${s.id}"]`)].map(a => a.dataset.v));
   const listed = new Set(s.tabs), stray = [...has].filter(k => !listed.has(k));
   const badge = k => { const b = badgeOf(k); return b ? `<span class="hb-badge">${b}</span>` : ''; };
-  const tile = (k, i) => { const [l, d, ic] = page(k); return `<a class="hb-tile${i ? '' : ' first'}" href="#${k}"><span class="hb-ic">${icon(ic, 26)}</span>${badge(k)}<b>${l}</b><small>${d}</small></a>`; };
+  const tile = (k, i) => { const [l, d, ic] = page(k); return `<a class="hb-tile${i || s.id === 'more' ? '' : ' first'}" href="#${k}"><span class="hb-ic">${icon(ic, 26)}</span>${badge(k)}<b>${l}</b><small>${d}</small></a>`; };
   const row = k => { const [l, d, ic] = page(k); return `<a class="hb-row" href="#${k}"><span class="hb-ic">${icon(ic, 22)}</span><span class="hb-tx"><b>${l}</b><small>${d}</small></span>${badge(k)}<span class="hb-go" aria-hidden="true">›</span></a>`; };
   hubSec.innerHTML = `<div class="wrap hb"><h2>${s.label}</h2>${s.groups.map(([h, ks], i) => {
     const l = ks.flatMap(k => k === '*' ? stray : has.has(k) ? [k] : []);
@@ -212,10 +217,15 @@ const drawHub = s => {
 
 /* ---------- wrap routing and nav ---------- */
 let cur = null, hubOpen = null, here = null, hash = null;
-const pos = {}; // how far down each page was, so Back returns to the same place
-const trail = []; // the pages behind this one
+/* The Back link and the phone's own Back (button or swipe) are the same step. Each entry in the phone's history
+   carries its number and the page it was opened from: {bp, from}. */
+let at = 0;       // where we are in that history
+const pos = [];   // how far down each entry was, so Back returns to the same place
+const came = [];  // the page each entry was opened from
+let swap = false; // the next page takes this one's place in the history
 const tops = h => h === 'home' || h.startsWith('s-');
-addEventListener('scroll', () => { if (location.hash.slice(1) === hash) pos[hash] = scrollY; }, {passive: true});
+try { history.scrollRestoration = 'manual'; } catch (e) {}
+addEventListener('scroll', () => { if (location.hash.slice(1) === hash) pos[at] = scrollY; }, {passive: true});
 
 const oRoute = X.route, oNav = X.nav;
 X.route = h => {
@@ -231,24 +241,59 @@ const nameOf = h => {
 };
 // Works out where Back goes and whether this visit is a step back.
 const follow = v => {
-  const h = location.hash.slice(1) || 'drinks';
-  let up = null;
-  if (h !== hash) {
-    if (trail.length && trail[trail.length - 1] === h) { trail.pop(); up = pos[h] || 0; }
-    else if (hash !== null) { trail.push(hash); if (trail.length > 40) trail.shift(); }
-    if (tops(h)) trail.length = 0;
+  const h = location.hash.slice(1) || 'drinks', first = hash === null, moved = h !== hash;
+  let up = 0;
+  if (moved) {
+    const st = history.state, was = hash;
     hash = h;
+    if (Number.isInteger(st?.bp)) { at = st.bp; came[at] = st.from; up = pos[at] || 0; } // the phone's Back or Forward, or a reload
+    else if (!first && !swap && at > 0 && came[at] === h) { at--; up = pos[at] || 0; history.go(-2); } // a link to the page just behind: step back to it
+    else { if (!first && !swap) { at++; came[at] = was; } pos[at] = 0; history.replaceState({bp: at, from: came[at]}, ''); }
+    swap = false;
   }
-  const own = ALIAS[v] || v, to = trail[trail.length - 1] || (own !== h ? own : hub(secOf(mode(), own)));
+  const own = ALIAS[v] || v, to = came[at] || (own !== h ? own : hub(secOf(mode(), own)));
   backLink.hidden = tops(h);
   backLink.href = '#' + to;
-  backLink.innerHTML = `<span aria-hidden="true">‹</span><span class="bp-bt"></span>`;
-  backLink.lastChild.textContent = nameOf(to);
+  backLink.innerHTML = `${BACK[root.dataset.os === 'android' ? 'android' : 'ios']}<span class="bp-bt"></span><span class="bp-ttl" aria-hidden="true"></span>`;
+  backLink.querySelector('.bp-bt').textContent = nameOf(to);
   backLink.setAttribute('aria-label', 'Back to ' + nameOf(to));
   root.classList.toggle('bp-sub', !tops(h));
+  watchTitle(); paintMeta();
+  if (!moved) return;
+  const name = heading()?.textContent.trim() || nameOf(h), app = mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play';
+  document.title = h === 'home' ? app : `${name} · ${app}`;
   // app.js scrolls every page to the top once this returns, so go back down after it.
   if (up) setTimeout(() => scrollTo(0, up), 0);
+  // Screen readers start each page at its heading. A page that has put the cursor in a field keeps it there.
+  if (!first) setTimeout(() => {
+    const t = heading(), on = document.activeElement;
+    if (!t || document.querySelector('.bp-tour:not([hidden]),dialog[open]') || on?.closest('main') && on.matches('input,textarea,select')) return;
+    t.tabIndex = -1; t.focus({preventScroll: true});
+  }, 0);
 };
+backLink.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  if (at > 0 && came[at]) history.back();
+  else { swap = true; location.replace(backLink.getAttribute('href')); }
+});
+
+// The page's name moves into the header once its heading has scrolled away.
+const heading = () => document.querySelector('main>section:not([hidden]) h2');
+const titleWatch = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  const e = es[es.length - 1], gone = !e.isIntersecting && e.boundingClientRect.top < 80;
+  const t = backLink.querySelector('.bp-ttl'); if (t) t.textContent = e.target.textContent;
+  root.classList.toggle('bp-scrolled', gone && !backLink.hidden);
+}, {rootMargin: '-56px 0px 0px'}) : null;
+let watching = null;
+const watchTitle = () => {
+  const t = heading();
+  if (t === watching && t?.isConnected) return;
+  titleWatch?.disconnect(); root.classList.remove('bp-scrolled'); watching = t;
+  if (t) titleWatch?.observe(t);
+};
+// Pages redraw themselves as they are used, which replaces the heading.
+new MutationObserver(() => { if (watching && !watching.isConnected) watchTitle(); }).observe($('main'), {childList: true, subtree: true});
 X.nav = v => {
   oNav(v);
   const m = mode(), nav = $('header nav');

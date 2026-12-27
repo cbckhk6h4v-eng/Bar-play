@@ -1,0 +1,189 @@
+/* iPhone and Android differences, and the finish both apps share. Loaded last, so these win.
+   boot.js sets data-os on <html>: ios, android or web. Add ?os=ios or ?os=android to a link to preview one.
+   Same on both: colours, icons, words, features and the order of everything.
+   Different: system font, touch size, corner shapes, bottom bar, back button, dialogs, sheets and messages. */
+@font-face{font-family:"Big Shoulders Display";font-weight:700 800;font-display:swap;src:url(fonts/big-shoulders-800-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C4,U+2113}
+@font-face{font-family:"Big Shoulders Display";font-weight:700 800;font-display:swap;src:url(fonts/big-shoulders-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- tokens ---------- */
+:root{
+ --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ --display:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif;
+ --tap:44px;          /* smallest touch target */
+ --r:16px;            /* cards and panels */
+ --r-btn:12px;        /* buttons */
+ --r-chip:999px;      /* filter chips */
+ --press:color-mix(in srgb,var(--ink) 9%,transparent);
+ --gut-l:max(16px,4vw,env(safe-area-inset-left,0px));
+ --gut-r:max(16px,4vw,env(safe-area-inset-right,0px));
+}
+:root[data-os=ios]{--font:-apple-system,system-ui,sans-serif;--bp-tabh:52px}
+:root[data-os=android]{--font:Roboto,system-ui,sans-serif;--tap:48px;--r:12px;--r-btn:999px;--r-chip:8px}
+/* Dynamic Type: the page's base size follows Settings > Display > Text Size. Every size is in rem. */
+:root[data-os=ios]{font:-apple-system-body}
+/* iPhones zoom in on a field whose text is under 16px */
+:root[data-os=ios] :is(input,select,textarea){font-size:max(16px,1em)}
+
+/* ---------- both: layout ---------- */
+.wrap,.fs-top,.fs-out{padding-left:var(--gut-l);padding-right:var(--gut-r)}
+body{overflow-wrap:break-word}
+label,td,summary>*{overflow-wrap:anywhere}
+h2[tabindex="-1"]{outline:0}
+/* rows of chips run to the edge of the screen, so a cut-off chip reads as "there is more" */
+.chips:not(.wrapchips){margin-left:calc(-1*var(--gut-l));margin-right:calc(-1*var(--gut-r));padding-left:var(--gut-l);padding-right:var(--gut-r);scroll-padding-left:var(--gut-l)}
+.chip,.cx-jump a,.mini a,.techs a,.su-kinds span{border-radius:var(--r-chip);min-height:var(--tap)}
+.wrapchips .chip{flex:0 1 auto;text-align:left}
+.btn{border-radius:var(--r-btn)}
+.btn:disabled{opacity:.45;cursor:default}
+.grid>.muted{grid-column:1/-1}
+/* big text settings: headings grow with the text until they would no longer fit */
+.hero h2,.hb h2,.hm-top h2,.dhead h2{font-size:min(2.375rem,13vw)}
+@media(min-width:700px){.hero h2,.hb h2,.hm-top h2,.dhead h2{font-size:min(3rem,8vw)}}
+
+/* tiles and grids drop to one column when the text is too big for two */
+@media(max-width:480px){.hb-tiles,.hm-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr))}}
+.sm-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr))}
+.sm-top b{white-space:nowrap;font-size:min(1.75rem,9vw)}
+.sm-exit{white-space:nowrap;font-size:min(1em,24px)}
+.sm-tabs button{font-size:min(1rem,4.2vw);overflow-wrap:normal}
+
+/* ---------- both: menus ---------- */
+select{appearance:none;-webkit-appearance:none;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238a757b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:12px 8px!important;padding-right:32px!important}
+
+/* ---------- both: header ---------- */
+header .wrap{flex-wrap:nowrap;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px;min-height:52px}
+header h1 a#brand{min-height:var(--tap);min-width:0}
+.bp-find,.bp-help{width:var(--tap);height:var(--tap);background:none;color:var(--ink)}
+:root[data-mode=manager] :is(.bp-find,.bp-help){background:none}
+.bp-back{flex:1;min-height:var(--tap);min-width:var(--tap)}
+.bp-back svg{flex:none}
+.bp-ttl{display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-scrolled .bp-ttl{display:block}
+.bp-scrolled .bp-bt{display:none}
+.bp-word,.bp-tag{white-space:nowrap}
+.bp-word{font-size:min(1.625rem,26px)}
+.bp-tag{font-size:min(.75rem,12px)}
+@media(max-width:350px){header h1 a#brand{gap:6px}.bp-word{font-size:19px}.bp-tag{font-size:10px;letter-spacing:0;padding:4px 5px}}
+@media(min-width:900px){header .wrap{flex-wrap:wrap}.bp-back{flex:0 1 auto}}
+.hm-date{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;min-height:var(--tap)}
+.hm-date p{min-width:0}
+.sync-chip{flex:none;max-width:100%;text-align:left;margin:0;min-height:var(--tap);border:0;background:none;padding:0;font:600 .875rem/1.2 var(--font);color:var(--mute)}
+.sync-chip[data-mode=local]{color:var(--red)}
+
+/* ---------- both: bottom bar ---------- */
+/* Like the phones' own bars, the labels grow a little with the text size and then stop. */
+.bp-tabs{padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.bp-tabs a{font-size:clamp(11px,.75rem,14px)}
+.bp-tabs a>span:last-child{white-space:nowrap}
+
+/* ---------- both: pressed states ---------- */
+.hb-tile,.hm-tile,.hb-row,.btn,.chip,.opt,.bp-find,.bp-help,.bp-back,.card,.tn-main,.fs-d,.bp-tabs a{-webkit-tap-highlight-color:transparent}
+:is(.bp-find,.bp-help,.bp-back,.fs-x,.link,.cx-link,.sync-chip):active{opacity:.55}
+.opt:not(:disabled):active,.fs-d:active,.tn-main:active,.cp-card:active,.cp-gbtn:active{background-color:var(--press)}
+.card:active .ph{filter:brightness(.92)}
+@media(hover:none){.hb-row:hover:not(:active){background:none}.btn:hover{filter:none}}
+
+/* ---------- both: touch targets that were too small ---------- */
+.cp-back,.fl-how summary,.su-mini,.ach,.cx-jump a,.cx-prep label,.cx-x,.alg summary,#sync-dlg details summary,#sync-dlg .sbtn,#sync-dlg input{min-height:var(--tap)}
+.cp-back,.bp-solo{display:inline-flex;align-items:center;min-height:var(--tap)}
+.fl-how summary,#sync-dlg details summary,.panel>details>summary,details.panel>summary{display:block;position:relative;padding:calc((var(--tap) - 1.5em)/2) 32px calc((var(--tap) - 1.5em)/2) 0;line-height:1.5;min-height:var(--tap);cursor:pointer;list-style:none}
+:is(.fl-how,#sync-dlg details,.panel>details,details.panel)>summary::-webkit-details-marker{display:none}
+:is(.fl-how,#sync-dlg details,.panel>details,details.panel)>summary::after{content:"+";position:absolute;right:4px;top:0;font-size:1.5rem;line-height:var(--tap);font-weight:400;color:var(--mute)}
+:is(.fl-how,#sync-dlg details,.panel>details,details.panel)[open]>summary::after{content:"−"}
+.gd-stage{max-height:calc((100vw - 32px)/1.5)} /* the drawing's own shape, so tall phones do not crop its sides */
+@media(min-width:600px){.gd-stage{max-height:none}}
+.gd-dots{flex:1;margin-right:12px}
+.gd-dots button{flex:0 1 var(--tap);width:auto;height:var(--tap)}
+.stack.cpt td:first-child>a:only-child{display:flex;align-items:center;min-height:var(--tap)}
+:root[data-os=android] :is(input:not([type=checkbox],[type=radio],[type=file]),select,.opt,.mrow select,.units button,.btn.sm,.techs a,.mini a,.tick,.credits summary,.tcard .watch){min-height:48px}
+
+/* two fields and a button: the first field gets its own line on a phone */
+@media(max-width:600px){.cx-add>:is(select,input):has(+input){flex-basis:100%}}
+
+/* ---------- both: switches ---------- */
+.su-switch input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:52px;height:32px;margin:0;border-radius:99px;background:light-dark(#8a757b,#6e5a60);transition:background .2s;cursor:pointer}
+.su-switch input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}
+.su-switch input:checked{background:var(--redbg)}
+.su-switch input:checked::before{transform:translateX(20px)}
+:root[data-os=android] .su-switch input:not(:checked)::before{transform:scale(.62)}
+
+/* ---------- both: drink page on a phone. The measures come on to the first screen ---------- */
+@media(max-width:760px){
+ .dhead .wrap{padding-block:8px 16px;gap:10px}
+ .dhead .ph{max-height:19vh;max-height:19svh;border-radius:var(--r)}
+ .dhead h2{margin:0 0 8px}
+ .dhead .tag{margin:0;line-height:1.3}
+ .dhead .facts{gap:0;margin:0 0 12px;background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px var(--bp-lift);overflow:hidden}
+ .dhead .facts div{padding:7px 14px;border-radius:0;box-shadow:none;background:none}
+ .dhead .facts div:nth-child(n+3){border-top:1px solid var(--line)}
+ .dhead .facts div:nth-child(even){border-left:1px solid var(--line)}
+ .dhead .facts b{display:block;font-size:.9375rem;line-height:1.3}
+ .dhead h3{font-size:1.625rem;margin-bottom:2px}
+ .dhead td{padding-block:9px}
+}
+@media(max-width:950px) and (max-height:480px){.dhead .wrap{align-items:start}.dhead .ph{max-height:60vh}}
+
+/* ---------- both: step-by-step coach ---------- */
+#coach .top{padding:max(10px,env(safe-area-inset-top,0px)) var(--gut-r) 10px var(--gut-l)}
+#coach .nav{padding-left:var(--gut-l);padding-right:var(--gut-r)}
+#coach .btn.alt{background:transparent;color:#fff}
+
+/* ---------- questions (BPAsk in platform.js) ---------- */
+.ask{border:0;padding:0;color:var(--ink);background:var(--card);box-shadow:0 12px 40px rgba(0,0,0,.3);width:min(400px,calc(100vw - 48px))}
+.ask::backdrop,#sync-dlg::backdrop{background:rgba(10,4,6,.5)}
+.ask p{margin:0;font-size:1rem;line-height:1.4}
+.ask button{border:0;background:none;color:var(--red);font:600 1rem/1.2 var(--font);min-height:var(--tap);padding:8px 16px}
+.ask button.bad{color:var(--bad)}
+.ask button:active{background:var(--press)}
+:root:not([data-os=ios]) .ask{border-radius:28px;padding:24px}
+:root:not([data-os=ios]) .ask div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:20px}
+:root:not([data-os=ios]) .ask button{border-radius:999px}
+:root[data-os=ios] .ask{width:min(290px,calc(100vw - 48px));border-radius:14px;overflow:hidden;text-align:center}
+:root[data-os=ios] .ask p{padding:20px 16px;font-weight:600}
+:root[data-os=ios] .ask div{display:flex;flex-wrap:wrap}
+:root[data-os=ios] .ask button{flex:1 1 45%;border-top:.5px solid var(--line)}
+:root[data-os=ios] .ask button+button{border-left:.5px solid var(--line)}
+:root[data-os=ios] .ask button.no{font-weight:400}
+
+/* ---------- team panel: a sheet from the bottom on phones ---------- */
+#sync-dlg .sbtn{border-radius:var(--r-btn)}
+#sync-dlg .box{border-radius:var(--r)}
+@media(max-width:600px){
+ #sync-dlg:not(.lock){width:100%;max-width:none;margin:auto 0 0;max-height:92dvh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+ :root[data-os=android] #sync-dlg:not(.lock){border-radius:28px 28px 0 0}
+ #sync-dlg:not(.lock)::before{content:"";display:block;position:sticky;top:8px;width:36px;height:5px;margin:8px auto -5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 25%,var(--bg));z-index:1}
+ #sync-dlg[open]:not(.lock){animation:sheet-in .28s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes sheet-in{from{transform:translateY(100%)}}
+
+/* ---------- iPhone ---------- */
+:root[data-os=ios] header{border-bottom-width:.5px}
+:root[data-os=ios] .bp-back{color:var(--red);font-weight:400;gap:4px;margin-left:-8px}
+:root[data-os=ios][data-mode=manager] .bp-back{color:#fff}
+:root[data-os=ios] .bp-ttl{position:absolute;left:50%;transform:translateX(-50%);max-width:52vw;color:var(--ink);font-weight:600}
+:root[data-os=ios][data-mode=manager] .bp-ttl{color:#fff}
+:root[data-os=ios] header .wrap{position:relative}
+:root[data-os=ios] .bp-tabs{border-top-width:.5px}
+:root[data-os=ios] .bp-ic{height:28px}
+:root[data-os=ios] .bp-tabs a{gap:1px;font-weight:500;font-size:clamp(10px,.6875rem,13px)}
+:root[data-os=ios] .bp-tabs a[aria-current=page] .bp-ic{background:none}
+:root[data-os=ios] .bp-tabs a.bp-dot .bp-ic::after{top:5px;margin-left:26px}
+:root[data-os=ios] #toast{border-radius:14px}
+
+/* ---------- Android ---------- */
+:root[data-os=android] header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg);border-bottom-color:transparent}
+:root[data-os=android][data-mode=manager] header{background:var(--deep)}
+:root[data-os=android].bp-scrolled:not([data-mode=manager]) header{background:var(--soft)}
+:root[data-os=android] .bp-bt{display:none}
+:root[data-os=android] .bp-back{margin-left:-12px;gap:8px;font-weight:500}
+:root[data-os=android] .bp-back svg{box-sizing:content-box;padding:12px}
+:root[data-os=android] .bp-ttl{font-size:1.25rem}
+:root[data-os=android] .bp-tabs{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--card);border-top:0;box-shadow:0 -1px 0 var(--line)}
+:root[data-os=android] .bp-tabs a:active .bp-ic{transform:none;background:var(--press)}
+:root[data-os=android] :is(.hb-tile,.hm-tile,.hm-hero,.btn,.chip,.tn-86):active{transform:none}
+:root[data-os=android] :is(.hb-tile,.hm-tile,.btn,.chip,.tn-86):active{box-shadow:inset 0 0 0 100vmax var(--press)}
+:root[data-os=android] #toast{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));transform:none;width:auto;max-width:560px;border-radius:4px;text-align:left;font-weight:500;padding:14px 16px}
+:root[data-os=android] .su-fab{border-radius:16px;min-height:56px}
+
+@media(prefers-reduced-motion:reduce){#sync-dlg[open]:not(.lock){animation:none}.su-switch input,.su-switch input::before{transition:none}}
+@media print{.bp-ttl{display:none!important}}

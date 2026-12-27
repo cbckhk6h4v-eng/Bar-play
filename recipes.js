@@ -83,7 +83,7 @@
     const t = e.target;
     if (!t.matches?.('[data-rcfile]') || !t.files[0]) return;
     const say = m => (locked ? Sync.waiting(m, true) : window.SCX?.api?.flash?.(m));
-    if (!locked && !confirm('Replace the recipes for the whole team with this file?')) { t.value = ''; return; }
+    if (!locked && !await window.BPAsk('Replace the recipes for the whole team with this file?', {ok: 'Replace', bad: true})) { t.value = ''; return; }
     try { const n = await load(t.files[0]); told = true; say(`${n} recipes loaded. Close and reopen the app to see them.`); } catch (err) { say(err.message); }
     t.value = '';
   });

@@ -35,7 +35,7 @@ const outs = () => window.BPIng.liveOut(CS.get('shift', {}));
 const outPanel = () => { const o = outs(); return o.length ? `<a class="hm-out" href="#tonight"><b>86'd tonight</b><span>${o.map(x => esc(x.item)).join(', ')}</span></a>` : ''; };
 const checkTile = () => { const c = window.BPChecks?.(); return c && c.total ? tile('checklists', 'check', `${c.name} list`, c.done === c.total ? 'All done' : `${c.done} of ${c.total} done`, '', c.done / c.total) : ''; };
 const searchBox = ph => `<button type="button" class="hm-search" data-bpsearch>${icon('search', 20)}<span>${ph}</span></button>`;
-const top = ph => `<div class="hm-top"><p>${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</p><h2>${greeting()}${firstName() ? ', ' + esc(firstName()) : ''}</h2>${searchBox(ph)}</div>`;
+const top = ph => `<div class="hm-top"><div class="hm-date"><p>${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}</p><span id="hm-sync" style="display:contents"></span></div><h2>${greeting()}${firstName() ? ', ' + esc(firstName()) : ''}</h2>${searchBox(ph)}</div>`;
 
 // The same drink all day for everyone: picked by date from the menu drinks that have a photo.
 const drinkOfDay = () => {
@@ -104,7 +104,7 @@ const mgrHome = () => {
    ${strip('Opened lately', recent())}
   </div>`;
 };
-const render = () => { if (A.SC) A.host('home').innerHTML = mode() === 'manager' ? mgrHome() : barHome(); };
+const render = () => { if (A.SC) A.host('home').innerHTML = mode() === 'manager' ? mgrHome() : barHome(); window.SpecSync?.placeChip?.(); };
 X.addView('both', 'home', 'Home', render);
 CS.onChange(() => { if (A.cur === 'home') render(); });
 document.addEventListener('click', e => {
@@ -119,7 +119,7 @@ box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.
 box.innerHTML = `<div class="fs-top"><input type="search" id="fs-q" placeholder="Drink, ingredient or page" aria-label="Search drinks and pages" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button type="button" class="fs-x">Cancel</button></div><div class="fs-out"></div>`;
 document.body.appendChild(box);
 const q = box.querySelector('input'), out = box.querySelector('.fs-out');
-let back = null;
+let back = null, unwatch = null;
 const MAX = 40;
 const drinkRow = d => `<a class="fs-d" href="#${esc(d.id)}">${A.SC.pic(d)}<span><b>${esc(d.name)}</b><small>${esc(d.glass.split(/[/(,]/)[0].trim())} · ${esc(d.method)}</small></span></a>`;
 const find = () => {
@@ -140,8 +140,8 @@ const find = () => {
   return ps.some(p => F.text(p.label).startsWith(words[0])) ? P + D : D + P;
 };
 const draw = () => { out.innerHTML = find(); out.scrollTop = 0; };
-function open() { back = document.activeElement; box.hidden = false; document.documentElement.classList.add('fs-on'); q.value = ''; draw(); q.focus(); }
-const close = refocus => { if (box.hidden) return; box.hidden = true; document.documentElement.classList.remove('fs-on'); if (refocus) back?.focus?.({preventScroll: true}); };
+function open() { back = document.activeElement; box.hidden = false; document.documentElement.classList.add('fs-on'); q.value = ''; draw(); q.focus(); unwatch = window.BPOver(() => close(true)); }
+const close = refocus => { if (box.hidden) return; box.hidden = true; unwatch?.(); unwatch = null; document.documentElement.classList.remove('fs-on'); if (refocus) back?.focus?.({preventScroll: true}); };
 q.addEventListener('input', draw);
 box.addEventListener('click', e => { const a = e.target.closest('a'); if (a) close(false); else if (e.target.closest('.fs-x')) close(true); });
 box.addEventListener('keydown', e => {

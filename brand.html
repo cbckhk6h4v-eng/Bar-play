@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bar Play brand kit</title>
 <link rel="icon" type="image/png" href="icons/bar-180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="platform.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#140a0c);--ink:light-dark(#1b0c10,#f6ecee);--mute:light-dark(#6d5a5f,#bba8ad);--line:light-dark(#efe5e7,#36242a);--soft:light-dark(#faf4f5,#251619);--red:light-dark(#b3122b,#f0778a)}
 *{box-sizing:border-box}
@@ -29,6 +29,7 @@ p{max-width:62ch}.mute{color:var(--mute)}
 code{font-size:14px}
 .type{display:grid;gap:12px}.type div{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .big{font:800 56px/1 "Big Shoulders Display",sans-serif;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;min-width:560px}td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);font-size:15px}
 ul{padding-left:20px}li{margin:4px 0}
 </style>
 </head>
@@ -66,8 +67,36 @@ ul{padding-left:20px}li{margin:4px 0}
 <h2>Type</h2>
 <div class="type">
  <div><div class="big">Big Shoulders Display</div><p class="mute">Headings, the wordmark, scores and numbers. ExtraBold 800, often in capitals.</p></div>
- <div><p style="font-size:22px;font-weight:600;margin:0">Inter for everything else</p><p class="mute">Body text, buttons and labels. Regular 400 to Bold 700. At least 16px on phones.</p></div>
+ <div><p style="font-size:22px;font-weight:600;margin:0">The phone's own font for everything else</p><p class="mute">San Francisco on iPhone, Roboto on Android. Body text, buttons and labels. Regular 400 to Bold 700. Sizes are in rem, so they follow the phone's text size setting.</p></div>
 </div>
+
+<h2>iPhone and Android</h2>
+<p>Colours, icons, words, features and the order of everything are the same on both. These parts follow each phone.</p>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Part</th><th>iPhone</th><th>Android</th></tr></thead>
+<tbody>
+<tr><th>Body font</th><td>San Francisco, 17 at the standard setting</td><td>Roboto, 16 at the standard setting</td></tr>
+<tr><th>Touch target</th><td>44 or more</td><td>48 or more</td></tr>
+<tr><th>Cards</th><td>16 corner</td><td>12 corner</td></tr>
+<tr><th>Buttons</th><td>12 corner</td><td>Fully rounded</td></tr>
+<tr><th>Filter chips</th><td>Fully rounded</td><td>8 corner</td></tr>
+<tr><th>Bottom bar</th><td>52 high, see-through, the current tab in cherry</td><td>64 high, solid, a cherry pill behind the current icon</td></tr>
+<tr><th>Back</th><td>‹ and the name of the page before; the page's name sits in the centre once you scroll</td><td>← on its own; the page's name sits beside it once you scroll</td></tr>
+<tr><th>Questions</th><td>Centred alert, buttons side by side</td><td>Dialog with a 28 corner, text buttons at the right</td></tr>
+<tr><th>Team panel</th><td>Bottom sheet, 14 corner</td><td>Bottom sheet, 28 corner</td></tr>
+<tr><th>Messages</th><td>Rounded, centred above the bar</td><td>Snackbar, full width, text at the left</td></tr>
+<tr><th>Pressed</th><td>Shrinks or fades slightly</td><td>A tint over the button</td></tr>
+</tbody></table></div>
+<p class="mute">These live in <code>platform.css</code>. Add <code>?os=ios</code> or <code>?os=android</code> to an app link to preview either one.</p>
+
+<h2>Shared rules</h2>
+<ul>
+ <li>One red button per page: the main thing to do. Everything else is outlined.</li>
+ <li>Space between things: 4, 8, 12, 16 or 24. The page edge is 16.</li>
+ <li>Text sizes: 38 page title, 26 section, 17 card title, 16 body, 14 supporting, 12 smallest (bottom bar labels are 11).</li>
+ <li>Every page has an empty message that says what to do next. Buttons that can't be used yet are faded.</li>
+ <li>Movement stops when the phone asks for reduced motion.</li>
+</ul>
 
 <h2>In the apps</h2>
 <ul>
