@@ -51,7 +51,8 @@ it once. After that anyone can replay it from the **?** button at the top, from
   Team › New starters; on a phone with no team, the manager signs on the starter's phone.
 - **Service skills** (`service.js`, `service-data.js`; `#service`): upselling, recommending and
   complaints. Six guest situations a round, plus "match the drink" questions made from the current
-  menu, then one to say out loud. The pass mark is 80%.
+  menu, then one to say out loud. The pass mark is 80%. Upselling teaches eight named techniques (`tech` in
+  the data); each situation practises one of them, and a round mixes six different ones.
 - **Alcohol-free** (`zero.js`, `zero-data.js`; `#zero`, both apps): 12 suggested specs written for this
   app, how to serve them and a ten-question quiz. They show as **Suggested** until a manager marks
   them as checked. A drink is only ever listed as alcohol-free by hand (`zero-data.js`, or the tick box

@@ -27,6 +27,11 @@
 .mini a.fl-known{border-color:var(--ok);color:var(--ok)}
 /* service skills */
 .fl-mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fl-mods h4{margin:18px 0 0}
+.fl-tech{padding-left:22px;display:grid;gap:14px;margin:10px 0 0}
+.fl-tech p{margin:4px 0 0}
+.fl-say{color:var(--mute);font-style:italic}
+.fl-tip{border-left:3px solid var(--zest);padding-left:12px}
 .fl-points{padding-left:20px;display:grid;gap:8px;margin:14px 0 0}
 h3.fl-q{font-family:Inter,system-ui,sans-serif;font-size:20px;line-height:1.35;font-weight:700}
 .opt.mid{border-color:var(--zest)}
