@@ -76,6 +76,20 @@ const liquid = (f, col, slope = 0) => {
   return g({}, path('M' + f.ps.map(p => p.map(r1).join(' ')).join('L') + 'Z', {fill: col, opacity: .93}),
     !slope && top.length > 1 && n('ellipse', {cx: r1((Math.min(...top) + Math.max(...top)) / 2), cy: r1(f.y), rx: r1((Math.max(...top) - Math.min(...top)) / 2), ry: 3, fill: '#fff', opacity: .32}));
 };
+/* The drink inside the two sealed tins. pull is how hard the stroke throws it along the tins:
+   above 0 towards the base of the big tin, below 0 up into the small one. Both tins share one surface.
+   shine: how much of the usual highlight to show on the surface, for when the drink is still. */
+const thrown = (big, cap, part, pull, col, shine = 0) => {
+  if (part <= .004) return g({});
+  const ax = turn([0, 1], big.r), d = [ax[0] * pull, 1 + ax[1] * pull], len = Math.hypot(...d), a = Math.atan2(-d[0] / len, d[1] / len) * 180 / Math.PI;
+  // Turn the picture so that the pull points straight down, level the drink, then turn it back.
+  const boxes = [inner(BIG, big), inner(SMALL, cap)].map(ps => ps.map(q => turn(q, -a))), want = area(boxes[0]) * part, ys = boxes.flat().map(q => q[1]);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; boxes.reduce((sum, ps) => sum + area(below(ps, m, 0, 0)), 0) > want ? lo = m : hi = m; }
+  const wet = boxes.map(ps => below(ps, lo, 0, 0)).filter(ps => ps.length > 2), top = (wet[0] || []).filter(q => Math.abs(q[1] - lo) < 1.5).map(q => q[0]), x0 = Math.min(...top), x1 = Math.max(...top), mid = turn([(x0 + x1) / 2, lo], a);
+  return g({}, wet.map(ps => path('M' + ps.map(q => turn(q, a).map(r1).join(' ')).join('L') + 'Z', {fill: col, opacity: .93})),
+    shine > 0 && top.length > 1 && n('ellipse', {cx: r1(mid[0]), cy: r1(mid[1]), rx: r1((x1 - x0) / 2), ry: 3, fill: '#fff', opacity: r1(.32 * shine)}));
+};
 const cube = (x, y, r = 0, s = 17, o = 1) => g({transform: `translate(${r1(x)} ${r1(y)}) rotate(${r1(r)})`, opacity: r1(o)},
   n('rect', {x: -s / 2, y: -s / 2, width: s, height: s, rx: 3.5, fill: 'url(#U-ice)', stroke: '#fff', 'stroke-opacity': .75, 'stroke-width': .9}),
   path(`M${-s / 2 + 3} ${s / 2 - 5}V${-s / 2 + 3}H${s / 2 - 6}`, {fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .8}));
@@ -257,18 +271,22 @@ const shakenMoves = ({set = emptyGlass, pours, mixed = MIXED, shaken = SHAKEN, b
       knockMarks(c.x, on.y - 48, mark)];
   }},
   // foam: [from, to] how much of the drink is foam.
-  shake: {dur: 7.5, cam: [180, 112, 1.06], still: 4.03, draw: (t, {iced = true, from = mixed, to = shaken, secs = 12, foam = [0, 0], foamCol = '#fff', label = x => `${x} sec`} = {}) => {
-    const up = bump(t, .5, 1.3, 6.1, 7), go = bump(t, 1.2, 1.5, 5.8, 6.1), sh = Math.sin((t - 1.2) * 19) * go, frost = iced ? ease(t, 2, 5.6) : 0;
-    const axis = turn([0, 1], 62), c = {x: mix(X.big, 172, up) + axis[0] * -sh * 15, y: mix(F - BIG.h / 2, 122, up) + axis[1] * -sh * 15, r: 62 * up + sh * 5};
-    const cap = capOn(c);
-    const base = at(BIG, c, [0, -10]), top = turn([0, -18], c.r), slope = sh * .5;
-    const near = ease(t, .1, .55) - ease(t, 6.95, 7.4);
-    const L = hand(mix(-60, base[0] - 2, near), mix(150, base[1], near), -50, 190, {s: .95, reach: 19, tilt: -28 * up}), R = hand(mix(430, cap.x + top[0] + 2, near), mix(60, cap.y + top[1], near), 420, 20, {s: .95, reach: 18, tilt: -28 * up});
-    const jig = (i, a) => sh * a * (i % 2 ? 1 : .6);
-    const swish = (dx, o) => path(`M${124 + dx} ${66 + dx * .6}l34 -18`, {stroke: '#fff', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none', opacity: r1(o)});
-    return [set(), shade(X.big, 34, .5 - .3 * up), L.back, R.back, tinBack(BIG, c),
-      foamy(BIG, c, IN_BIG + mix(...foam, ease(t, 1.4, 5)), mix(...foam, ease(t, 1.4, 5)), mixCol(from, to, ease(t, 1.4, 5)), foamCol, slope), iced && tinIce(c, 1, i => jig(i, 2.5), i => -Math.abs(jig(i, 9))), tinBack(SMALL, cap), tinFront(SMALL, cap, frost * FROST), tinFront(BIG, c, frost * FROST),
-      L.front, R.front, go > 0 && [swish(0, go * Math.abs(sh) * .6), swish(-11, go * Math.abs(sh) * .35)],
+  shake: {dur: 7.5, cam: [180, 112, 1.06], still: 4.24, draw: (t, {iced = true, from = mixed, to = shaken, secs = 12, foam = [0, 0], foamCol = '#fff', label = x => `${x} sec`} = {}) => {
+    const up = bump(t, .5, 1.3, 6.1, 7), go = bump(t, 1.2, 1.6, 5.7, 6.1), w = (t - 1.2) * 11, sh = Math.sin(w) * go, frost = iced ? ease(t, 2, 5.6) : 0;
+    const axis = turn([0, 1], 62), c = {x: mix(X.big, 172, up) - axis[0] * sh * 20, y: mix(F - BIG.h / 2, 122, up) - axis[1] * sh * 20, r: 62 * up + sh * 4};
+    // At the end of each stroke the tins stop and the drink carries on, a moment behind the hands.
+    const late = Math.sin(w - .45) * go, pull = -late * 3, cap = capOn(c), head = mix(...foam, ease(t, 1.4, 5)), col = mixCol(from, to, ease(t, 1.4, 5));
+    const base = at(BIG, c, [0, -4]), top = turn([0, -25], c.r), near = ease(t, .1, .55) - ease(t, 6.95, 7.4);
+    const L = hand(mix(-60, base[0] - 6, near), mix(150, base[1], near), -50, 190, {s: .9, reach: 13, tilt: -28 * up}), R = hand(mix(430, cap.x + top[0] + 6, near), mix(60, cap.y + top[1], near), 420, 20, {s: .9, reach: 12, tilt: -28 * up});
+    const ice = iced && TIN_ICE.map(([x, y, a], i) => {
+      const [sx, sy, sa] = SMALL_ICE[6 - i], k = ease(Math.sin(w - .35 - i * .12), -.5, .7) * go, p = mixPt(at(BIG, c, [x, y]), at(SMALL, cap, [sx, sy]), k), jolt = Math.sin(w * 2 + i * 2) * go * 1.6;
+      return cube(p[0] + jolt, p[1] - jolt, mix(a + c.r, sa + c.r + 60, k), 17);
+    });
+    const spray = go > 0 && Array.from({length: 7}, (_, i) => { const u = Math.sin(w - .1 - i * .05), p = at(BIG, c, [(i * 11 % 34) - 17, mix(-18, -118, (u + 1) / 2) - (i * 7 % 13)]); return n('circle', {cx: r1(p[0]), cy: r1(p[1]), r: 1.3 + i % 3 * .5, fill: col, opacity: r1(go * (1 - u * u))}); });
+    const swish = (dx, o) => path(`M${124 + dx} ${62 + dx * .6}l34 -18`, {stroke: '#fff', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none', opacity: r1(o)}), fast = go * Math.abs(Math.cos(w));
+    return [set(), shade(X.big, 34, .5 - .3 * up), L.back, R.back, tinBack(BIG, c), tinBack(SMALL, cap),
+      head > .004 && thrown(c, cap, IN_BIG + head, pull, foamCol, 1 - go), thrown(c, cap, IN_BIG, pull, col, head > .004 ? 0 : 1 - go), spray, ice, tinFront(SMALL, cap, frost * FROST, mix(.44, .3, go)), tinFront(BIG, c, frost * FROST, mix(.44, .34, go)),
+      L.front, R.front, go > 0 && [swish(0, fast * .6), swish(-11, fast * .35)],
       {over: [chip(label(Math.round(1 + (secs - 1) * lin(t, 1.3, 5.9))), bump(t, 1.1, 1.4, 6.3, 6.7))]}];
   }},
 });
