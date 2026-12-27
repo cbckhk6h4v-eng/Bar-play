@@ -33,6 +33,7 @@ const CORE = [
   'courses.js',
   'tonight.js',
   'guide-shake.js',
+  'guide-art.js',
   'guides.js',
   'setup.js',
   'start.js',
