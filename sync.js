@@ -176,8 +176,10 @@
       });
   };
 
+  // Off the team: the team's recipes, menu and prices go from this phone. Unsent changes stay in the outbox.
+  const forget = () => { LS.del(TEAM_KEY); LS.del(CK); LS.del(MK); };
   const lost = msg => {
-    LS.del(TEAM_KEY);
+    forget();
     LS.set('spec-sync-msg', msg);
     location.reload();
   };
@@ -320,7 +322,7 @@
     // Staff accounts have no password, so keep the sign-in: joining again restores their scores.
     const {data} = c ? await c.auth.getSession() : {data: {}};
     if (c && data?.session && !data.session.user.is_anonymous) await c.auth.signOut().catch(() => {});
-    LS.del(TEAM_KEY);
+    forget();
     LS.set('spec-sync-dismissed', 1);
     location.reload();
   };
@@ -368,6 +370,8 @@
 .sync-chip[data-mode=offline] i{background:var(--bad,#c0182f)}.sync-chip[data-mode=local]{color:var(--red,#b3122b);border-color:currentColor}
 #sync-dlg{overflow:auto;border:0;border-radius:18px;padding:0;width:min(480px,94vw);max-height:90vh;background:var(--bg,#fff);color:var(--ink,#111);box-shadow:0 20px 60px #0006}
 #sync-dlg::backdrop{background:#0008}
+#sync-dlg.lock{box-shadow:none;border:1px solid var(--line,#ddd)}#sync-dlg.lock::backdrop{background:var(--soft,#f6f6f6)}
+.bp-locked body>:not(dialog){visibility:hidden}
 #sync-dlg .sd{padding:20px 20px 16px;display:grid;gap:14px}
 #sync-dlg h2{font-size:30px}#sync-dlg h3{font-size:20px;margin-top:4px}
 #sync-dlg p{margin:0;color:var(--mute,#666)}
@@ -384,6 +388,8 @@
 #sync-dlg details summary{cursor:pointer;font-weight:600;color:var(--red,#b3122b);min-height:32px}
 `;
   let dlg = null, chip = null, view = '', prefill = '';
+  let wait = {msg: '', file: false};
+  const locked = () => !!window.BPRecipes?.locked;  // no recipes on this phone (recipes.js)
   const base = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const ui = () => {
     if (dlg || !document.body) return;
@@ -392,7 +398,9 @@
     document.body.appendChild(dlg);
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('submit', onSubmit);
-    dlg.addEventListener('close', () => { if (ON && !synced) LS.set('spec-sync-dismissed', 1); });
+    // With the recipes locked there is no app behind this panel, so it stays open.
+    dlg.addEventListener('cancel', e => { if (locked()) e.preventDefault(); });
+    dlg.addEventListener('close', () => { if (locked()) return open(); if (ON && !synced) LS.set('spec-sync-dismissed', 1); });
     if (ON) {
       chip = document.createElement('button');
       chip.type = 'button'; chip.className = 'sync-chip'; chip.setAttribute('aria-label', 'Team sync status');
@@ -405,7 +413,7 @@
     const s = status();
     subs.forEach(f => { try { f(s); } catch (e) {} });
     if (chip) { chip.dataset.mode = s.mode; chip.innerHTML = `<i></i>${esc(s.label)}`; chip.title = s.venue ? `${s.venue}: ${s.label}` : s.label; }
-    if (dlg?.open && synced && view === 'team') render('team', true);
+    if (dlg?.open && synced && (view === 'team' || view === 'wait')) render(view, true);
   }
   const msgBox = id => `<p class="err" id="${id}" role="alert" hidden></p>`;
   const showErr = (id, e) => { const el = dlg.querySelector('#' + id); if (el) { el.textContent = e.message || String(e); el.hidden = false; } };
@@ -450,9 +458,13 @@
       h = `<h2>Team sync</h2><p>Team sync is not switched on for this copy of the app yet, so everything saves on this phone only. The owner turns it on by adding the database details to config.js.</p>`;
     } else if (v === 'join') {
       const msg = LS.get('spec-sync-msg', ''); LS.del('spec-sync-msg');
-      h = `<h2>Join your team</h2>${msg ? `<p class="err">${esc(msg)}</p>` : ''}<p>Joining shares your training scores with your manager and keeps the house menu up to date on this phone. It all still works with no signal.</p>`
+      h = `<h2>Join your team</h2>${msg ? `<p class="err">${esc(msg)}</p>` : ''}<p>${locked() ? (MGR_APP ? 'Bar Play Manager is private to your bar. Sign in to open it.' : 'Bar Play is private to your bar. Enter the code from your manager to open it.') + ' You only do this once on each phone, and it then works with no signal.' : 'Joining shares your training scores with your manager and keeps the house menu up to date on this phone. It all still works with no signal.'}</p>`
         + (MGR_APP ? mgrForms() + `<details><summary>Got a manager invite code?</summary>${joinForm(true)}</details>` : joinForm(false) + `<details><summary>I'm a manager</summary>${mgrForms()}</details>`)
-        + `<div class="row"><button class="sbtn alt" type="button" data-a="close">Not now, use this phone only</button></div>`;
+        + (locked() ? '' : `<div class="row"><button class="sbtn alt" type="button" data-a="close">Not now, use this phone only</button></div>`);
+    } else if (v === 'wait') {
+      const off = s.mode === 'offline';
+      h = `<h2>${esc(team.venueName || 'Your team')}</h2><p role="status">${esc(wait.msg || (wait.file ? 'There are no recipes on your team yet. Load your recipes file to add them.' : off ? 'No signal. The recipes load when you are back online.' : 'Getting your recipes…'))}</p>
+<div class="row">${wait.file ? window.BPRecipes.picker('Load a recipes file') : ''}<button class="sbtn alt" type="button" data-a="leave">Leave on this phone</button></div>`;
     } else if (v === 'team') {
       const mgr = team.role === 'manager';
       const people = memberList.map(m => `<li><span>${esc(m.name || 'No name')}${m.user_id === team.uid ? ' <small>(you)</small>' : ''}</span><small>${m.role === 'manager' ? 'Manager' : 'Staff'}</small>${mgr && m.user_id !== team.uid ? `<button class="sbtn alt" type="button" data-rm="${esc(m.user_id)}" data-n="${esc(m.name)}">Remove</button>` : ''}</li>`).join('');
@@ -513,7 +525,8 @@ ${msgBox('e-team')}
   function open(v) {
     ui();
     if (!dlg) return;
-    render(v || (!ON ? 'off' : synced ? 'team' : 'join'));
+    dlg.classList.toggle('lock', locked());
+    render(v || (!ON ? 'off' : !synced ? 'join' : locked() ? 'wait' : 'team'));
     if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
     if (synced && navigator.onLine) checkMember().catch(() => {});
   }
@@ -526,6 +539,10 @@ ${msgBox('e-team')}
     team: () => (synced ? {venue: team.venue, venueName: team.venueName, role: team.role, name: team.name, id: team.uid} : null),
     members: () => clone(memberList),
     flush: () => flush(),
+    // A saved document, straight away. With onPhone, only what is really in this phone's storage.
+    peek: (path, onPhone) => { const s = onPhone ? LS.get(CK, {}) || {} : store; return synced && s[path] ? clone(s[path]) : null; },
+    // What the panel says while a locked phone waits for its recipes.
+    waiting: (msg, file) => { wait = {msg: msg || '', file: !!file}; if (dlg?.open && view === 'wait') render('wait'); },
     open
   };
 
@@ -564,7 +581,8 @@ ${msgBox('e-team')}
       q.delete('join');
       history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
     }
-    if (ON && !synced && (prefill || LS.get('spec-sync-msg', '') || !LS.get('spec-sync-dismissed', 0))) open('join');
+    if (locked()) open();
+    else if (ON && !synced && (prefill || LS.get('spec-sync-msg', '') || !LS.get('spec-sync-dismissed', 0))) open('join');
     if (synced) start();
     plugCoach();
   };
