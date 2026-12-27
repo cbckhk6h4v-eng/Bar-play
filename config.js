@@ -7,8 +7,8 @@
    custom domain for Supabase, add it to connect-src there too.
    Never put the secret (service_role) key here. */
 window.SPEC_SYNC = {
-  url: '',
-  key: ''
+  url: 'https://tglkyjmvicmsvwvrmhsd.supabase.co',
+  key: 'sb_publishable_4nXMHwEUhpVkILnhennkhw_oR0APEIi'
 };
 
 /* Team sync switched on from inside the app (Bar Play Manager › Settings › Team sync)

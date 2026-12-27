@@ -156,6 +156,18 @@ Then the manager opens the manager app, taps **Set up your bar**, and shares the
 staff invite code (or link) from the team panel. Staff open the bartender app,
 add it to the Home Screen, and join with the code.
 
+### Private recipes (`recipes.js`)
+
+While `data.js` is in the site, anyone with the link can read the recipes. A manager's phone on the team copies
+them to the private database (`recipes/pack`), which only phones on the team can read. To lock the app:
+
+1. Check **Settings > Recipes** on a manager's phone says the team has a private copy, and tap **Save a copy**.
+2. Delete `data.js`, its `<script>` tag in both pages and its line in `sw.js`, and bump `VERSION` there.
+
+Phones that have not joined then see only the join screen. After that, change recipes by loading an edited
+recipes file in **Settings > Recipes**. Older versions of `data.js` stay in this repository's history, so they
+are only private if the repository is.
+
 ### Keeping it secure
 
 - Only the **publishable (anon)** key goes in `config.js`. Never paste the
