@@ -271,8 +271,8 @@ const shakenMoves = ({set = emptyGlass, pours, mixed = MIXED, shaken = SHAKEN, b
       knockMarks(c.x, on.y - 48, mark)];
   }},
   // foam: [from, to] how much of the drink is foam.
-  shake: {dur: 7.5, cam: [180, 112, 1.06], still: 4.22, draw: (t, {iced = true, from = mixed, to = shaken, secs = 12, foam = [0, 0], foamCol = '#fff', label = x => `${x} sec`} = {}) => {
-    const up = bump(t, .5, 1.3, 6.1, 7), go = bump(t, 1.2, 1.6, 5.7, 6.1), w = (t - 1.2) * 9, sh = Math.sin(w) * go, frost = iced ? ease(t, 2, 5.6) : 0;
+  shake: {dur: 7.5, cam: [180, 112, 1.06], still: 4.24, draw: (t, {iced = true, from = mixed, to = shaken, secs = 12, foam = [0, 0], foamCol = '#fff', label = x => `${x} sec`} = {}) => {
+    const up = bump(t, .5, 1.3, 6.1, 7), go = bump(t, 1.2, 1.6, 5.7, 6.1), w = (t - 1.2) * 11, sh = Math.sin(w) * go, frost = iced ? ease(t, 2, 5.6) : 0;
     const axis = turn([0, 1], 62), c = {x: mix(X.big, 172, up) - axis[0] * sh * 20, y: mix(F - BIG.h / 2, 122, up) - axis[1] * sh * 20, r: 62 * up + sh * 4};
     // At the end of each stroke the tins stop and the drink carries on, a moment behind the hands.
     const late = Math.sin(w - .45) * go, pull = -late * 3, cap = capOn(c), head = mix(...foam, ease(t, 1.4, 5)), col = mixCol(from, to, ease(t, 1.4, 5));
