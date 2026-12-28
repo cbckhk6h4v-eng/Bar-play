@@ -35,6 +35,19 @@ names used for prices. Add a new ingredient there first.
 - **Back** at the top left names where it goes and returns to the same place in the list.
 - Light, dark or auto is in **More › Settings**.
 
+## iPhone and Android (`platform.css`, `platform.js`, `boot.js`)
+
+One set of pages, finished two ways. `boot.js` marks the page as `data-os="ios"`, `"android"` or `"web"`, and
+`platform.css` (loaded last) holds the differences: font, touch size, corners, bottom bar, back button, dialogs,
+sheets and messages. The table is in `brand.html`. Add `?os=ios` or `?os=android` to a link to preview either one.
+
+- **Text sizes are in rem**, so they follow the phone's text size setting. Write new sizes the same way, never in px.
+- **Touch targets** use `min-height:var(--tap)`: 44px on iPhone, 48px on Android.
+- **Back**: the link at the top and the phone's own Back are the same step (`follow` in `shell.js`).
+- **Questions** use `await BPAsk('…', {ok: 'Remove', bad: true})`, never `confirm()`. Anything that opens over the page
+  calls `BPOver(close)`, so Android's Back closes it first.
+- The headline font is in `fonts/`, so nothing loads from Google.
+
 ## Feature tour
 
 `tour.js` walks a new user through every feature with a spotlight on each one:
@@ -124,7 +137,7 @@ The apps already install from the browser with no store. To list them in the sto
 
 - **Google Play**: wrap the site with PWABuilder (pwabuilder.com, free) as a Trusted Web Activity.
   Needs a Google Play developer account ($25 one-off) and a Digital Asset Links file in this repo.
-- **App Store**: wrap it with Capacitor or PWABuilder's iOS package and build it on a Mac with Xcode.
+- **App Store**: wrap it with Capacitor (recommended for both stores) or PWABuilder's iOS package and build it on a Mac with Xcode.
   Needs the Apple Developer Program ($99 a year). Apple expects app-like features beyond a website;
   offline mode, Home Screen shortcuts and notifications help.
 - Payments inside store apps go through Apple or Google billing, so decide the price plan first

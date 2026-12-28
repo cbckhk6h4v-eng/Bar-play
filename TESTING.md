@@ -31,3 +31,36 @@ Hand the app to 2 or 3 bartenders for one real shift, then fix what they trip ov
 5. Would you open it on your own before your next shift? Why or why not?
 
 Then read Team › Feedback, tick off what is sorted, and switch Trial mode off.
+
+# Phone checklist
+
+Run this on real phones before a store release. A small and a large one of each is enough: iPhone SE and
+iPhone Pro Max, a 360-wide Android (such as a Galaxy A series) and a large Pixel or Galaxy.
+
+## Every phone
+
+- [ ] Home, Specs, Practice, Shift and More: the header is one line and nothing runs off the side.
+- [ ] Open a drink: the first measures show without scrolling.
+- [ ] Coach me through it: Back and Next are both readable, in light and dark.
+- [ ] Specs › All drinks, scroll down, open a drink, go back: you land at the same place in the list.
+- [ ] Search, then clear it, then search for nonsense: the empty message reads properly.
+- [ ] Turn on aeroplane mode, close and reopen the app: it still opens, with photos and the headline font.
+- [ ] Switch light, dark and auto in Settings: the strip behind the clock matches the header.
+- [ ] Turn on reduced motion: guides and panels stop moving.
+- [ ] Turn the phone on its side: nothing hides under the camera cut-out.
+- [ ] Type in a form near the bottom of a page: the keyboard does not cover the field.
+
+## iPhone
+
+- [ ] Swipe from the left edge: goes back one page, the same as the link at the top.
+- [ ] Settings › Display › Text Size at the largest: text grows, and nothing is cut off.
+- [ ] VoiceOver: each new page reads its heading first; every icon button has a name.
+- [ ] The bottom bar clears the home indicator, and the header clears the Dynamic Island.
+- [ ] Join your team opens as a sheet and drags down to close.
+
+## Android
+
+- [ ] Back button or gesture: closes search, the tour, the coach and dialogs first, then goes back one page.
+- [ ] Display size and text at the largest: text grows, and nothing is cut off.
+- [ ] TalkBack: each new page reads its heading first; every icon button has a name.
+- [ ] Gesture bar and three-button navigation: the bottom bar clears both.

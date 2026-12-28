@@ -364,22 +364,22 @@
 
   /* ---------- the team panel ---------- */
   const css = `
-.sync-chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-left:10px;border:1px solid var(--line,#ddd);background:var(--soft,#f6f6f6);color:var(--mute,#666);border-radius:999px;padding:4px 10px;min-height:30px;font:600 12px/1 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.sync-chip{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-left:10px;border:1px solid var(--line,#ddd);background:var(--soft,#f6f6f6);color:var(--mute,#666);border-radius:999px;padding:4px 10px;min-height:30px;font:600 .75rem/1 var(--font);letter-spacing:0;text-transform:none}
 .sync-chip i{width:8px;height:8px;border-radius:50%;background:var(--mute,#999)}
 .sync-chip[data-mode=live] i{background:var(--ok,#0f7a43)}.sync-chip[data-mode=syncing] i,.sync-chip[data-mode=connecting] i{background:var(--zest,#ffcf3a)}
 .sync-chip[data-mode=offline] i{background:var(--bad,#c0182f)}.sync-chip[data-mode=local]{color:var(--red,#b3122b);border-color:currentColor}
-#sync-dlg{overflow:auto;border:0;border-radius:18px;padding:0;width:min(480px,94vw);max-height:90vh;background:var(--bg,#fff);color:var(--ink,#111);box-shadow:0 20px 60px #0006}
+#sync-dlg{overflow:auto;border:0;border-radius:var(--r);padding:0;width:min(480px,94vw);max-height:90vh;background:var(--bg,#fff);color:var(--ink,#111);box-shadow:0 20px 60px #0006}
 #sync-dlg::backdrop{background:#0008}
 #sync-dlg.lock{box-shadow:none;border:1px solid var(--line,#ddd)}#sync-dlg.lock::backdrop{background:var(--soft,#f6f6f6)}
 .bp-locked body>:not(dialog){visibility:hidden}
 #sync-dlg .sd{padding:20px 20px 16px;display:grid;gap:14px}
-#sync-dlg h2{font-size:30px}#sync-dlg h3{font-size:20px;margin-top:4px}
+#sync-dlg h2{font-size:1.875rem}#sync-dlg h3{font-size:1.25rem;margin-top:4px}
 #sync-dlg p{margin:0;color:var(--mute,#666)}
-#sync-dlg label{display:grid;gap:4px;font-weight:600;font-size:14px}
-#sync-dlg input{min-height:46px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--soft,#f6f6f6);padding:0 12px;font-size:17px}
-#sync-dlg .code{font:800 30px/1 "Big Shoulders Display",Impact,sans-serif;letter-spacing:4px;color:var(--red,#b3122b)}
+#sync-dlg label{display:grid;gap:4px;font-weight:600;font-size:.875rem}
+#sync-dlg input{min-height:var(--tap);border-radius:12px;border:1px solid var(--line,#ddd);background:var(--soft,#f6f6f6);padding:0 12px;font-size:1.0625rem}
+#sync-dlg .code{font:800 1.875rem/1 var(--display);letter-spacing:4px;color:var(--red,#b3122b)}
 #sync-dlg .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#sync-dlg .sbtn{min-height:44px;border-radius:999px;border:0;background:var(--redbg,#b3122b);color:#fff;font-weight:700;padding:0 18px}
+#sync-dlg .sbtn{min-height:var(--tap);border-radius:999px;border:0;background:var(--redbg,#b3122b);color:#fff;font-weight:700;padding:0 18px}
 #sync-dlg .sbtn.alt{background:transparent;color:var(--ink,#111);border:1px solid var(--line,#ddd)}
 #sync-dlg .err{color:var(--bad,#c0182f);font-weight:600}
 #sync-dlg .box{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;display:grid;gap:8px}
@@ -387,6 +387,8 @@
 #sync-dlg li span{margin-right:auto}#sync-dlg small{color:var(--mute,#666)}
 #sync-dlg details summary{cursor:pointer;font-weight:600;color:var(--red,#b3122b);min-height:32px}
 `;
+  // The status sits beside the date on Home, which redraws, so home.js asks for it again each time.
+  const placeChip = () => { const at = document.getElementById('hm-sync'); if (at && chip) at.appendChild(chip); };
   let dlg = null, chip = null, view = '', prefill = '';
   let wait = {msg: '', file: false};
   const locked = () => !!window.BPRecipes?.locked;  // no recipes on this phone (recipes.js)
@@ -396,6 +398,7 @@
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     dlg = document.createElement('dialog'); dlg.id = 'sync-dlg'; dlg.setAttribute('aria-label', 'Team sync');
     document.body.appendChild(dlg);
+    window.BPSheet?.(dlg);
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('submit', onSubmit);
     // With the recipes locked there is no app behind this panel, so it stays open.
@@ -405,7 +408,7 @@
       chip = document.createElement('button');
       chip.type = 'button'; chip.className = 'sync-chip'; chip.setAttribute('aria-label', 'Team sync status');
       chip.addEventListener('click', () => open());
-      (document.querySelector('header h1') || document.body).appendChild(chip);
+      placeChip();
     }
     paint();
   };
@@ -511,14 +514,14 @@ ${msgBox('e-team')}
     const t = e.target.closest('button'); if (!t) return;
     try {
       if (t.dataset.a === 'close') dlg.close();
-      if (t.dataset.a === 'leave' && confirm(team.role === 'manager' ? 'Sign out of team sync on this phone?' : 'Leave the team on this phone? Join again with the invite code to get your scores back.')) await leave();
-      if (t.dataset.a === 'newcodes' && confirm('Make new invite codes? The old ones stop working.')) showCodes(await newCodes());
+      if (t.dataset.a === 'leave' && await window.BPAsk(team.role === 'manager' ? 'Sign out of team sync on this phone?' : 'Leave the team on this phone? Join again with the invite code to get your scores back.', {ok: team.role === 'manager' ? 'Sign out' : 'Leave', bad: true})) await leave();
+      if (t.dataset.a === 'newcodes' && await window.BPAsk('Make new invite codes? The old ones stop working.', {ok: 'Make new codes'})) showCodes(await newCodes());
       if (t.dataset.copy) {
         const url = t.dataset.copy;
         if (navigator.share) await navigator.share({title: 'Join ' + (team.venueName || 'the team'), text: 'Join our bar team in Bar Play', url}).catch(() => {});
         else { await navigator.clipboard.writeText(url); t.textContent = 'Copied'; }
       }
-      if (t.dataset.rm && confirm(`Remove ${t.dataset.n || 'this person'} from the team?`)) { await removeMember(t.dataset.rm); render('team'); }
+      if (t.dataset.rm && await window.BPAsk(`Remove ${t.dataset.n || 'this person'} from the team?`, {ok: 'Remove', bad: true})) { await removeMember(t.dataset.rm); render('team'); }
     } catch (err) { showErr('e-team', err); }
   }
 
@@ -527,7 +530,11 @@ ${msgBox('e-team')}
     if (!dlg) return;
     dlg.classList.toggle('lock', locked());
     render(v || (!ON ? 'off' : !synced ? 'join' : locked() ? 'wait' : 'team'));
-    if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); } }
+    if (!dlg.open) {
+      try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
+      // Start on the heading, so the keyboard does not cover the panel before it is read.
+      const h = dlg.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus(); }
+    }
     if (synced && navigator.onLine) checkMember().catch(() => {});
   }
 
@@ -537,6 +544,7 @@ ${msgBox('e-team')}
     status,
     onStatus: fn => { subs.add(fn); fn(status()); return () => subs.delete(fn); },
     team: () => (synced ? {venue: team.venue, venueName: team.venueName, role: team.role, name: team.name, id: team.uid} : null),
+    placeChip,
     members: () => clone(memberList),
     flush: () => flush(),
     // A saved document, straight away. With onPhone, only what is really in this phone's storage.

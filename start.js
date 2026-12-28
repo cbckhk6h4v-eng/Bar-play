@@ -24,7 +24,7 @@ const listHTML = () => {
   if (q.trim()) { const l = window.BPFind.filter(pool(), q, d => d.text).list; return l.length ? `<div class="ticks wide">${l.slice(0, 60).map(tick).join('')}</div>` : '<p class="muted">Nothing matches. If your venue has its own drinks, add them in <a href="#mybook">My specs</a>.</p>'; }
   return groups().map(g => { const n = g.ds.filter(d => A.S.menuIds.includes(d.id)).length, all = n === g.ds.length; return `<details class="skcat" data-pmg="${g.k}" ${open.has(g.k) ? 'open' : ''}><summary><b>${esc(g.l)}</b><span>${n} of ${g.ds.length}</span></summary><button type="button" class="btn alt sm pm-all" data-pmall="${g.k}">${all ? 'Untick all' : 'Tick all'}</button><div class="ticks wide">${g.ds.map(tick).join('')}</div></details>`; }).join('');
 };
-const barHTML = () => { const n = A.S.menuIds.length; return `<p>${n ? `<b>${n}</b> drink${n === 1 ? '' : 's'} picked` : 'None picked yet'}</p><a class="btn" href="#${n ? 'drill' : 'home'}">${n ? 'Done, start learning' : 'Not now'}</a>`; };
+const barHTML = () => { const n = A.S.menuIds.length; return `<p>${n ? `<b>${n}</b> drink${n === 1 ? '' : 's'} picked` : 'None picked yet'}</p><a class="btn${n ? '' : ' alt'}" href="#${n ? 'drill' : 'home'}">${n ? 'Done, start learning' : 'Not now'}</a>`; };
 const render = () => {
   if (window.SpecSync?.joined) { A.host('pickmenu').innerHTML = A.head('Your menu', 'Your manager picks the menu for your team, so there is nothing to do here.') + '<div class="wrap pad"><a class="btn" href="#tonight">See tonight\'s menu</a></div>'; return; }
   A.host('pickmenu').innerHTML = A.head('Pick your menu', 'Tick the drinks your venue serves. The daily drill, quizzes and your first week will cover these. You can change it at any time.') + `<div class="wrap pad">
@@ -59,7 +59,7 @@ const panel = () => {
   return `<div class="panel" id="bk"><h3>Backup</h3>
    <p>${window.SpecSync?.joined ? 'Your team\'s data is kept safe by team sync. This saves the rest of what is on this phone.' : 'Everything you add stays on this phone. Save a copy now and then, so a lost phone or cleared browser doesn\'t take it with it.'}</p>
    ${ready ? `<div class="fl-note"><p><b>Restore the backup from ${esc(day(ready.at))}?</b> It replaces what is on this phone now: ${esc(ready.what)}.</p><div class="actions"><button type="button" class="btn" data-bk="yes">Restore it</button><button type="button" class="btn alt" data-bk="no">Cancel</button></div></div>`
-   : `<div class="actions"><button type="button" class="btn" data-bk="save">Save a backup</button><label class="btn alt">Restore a backup<input type="file" accept="application/json,.json" id="bk-file" class="hm-vh"></label></div>`}
+   : `<div class="actions"><button type="button" class="btn alt" data-bk="save">Save a backup</button><label class="btn alt">Restore a backup<input type="file" accept="application/json,.json" id="bk-file" class="hm-vh"></label></div>`}
    <p class="muted">${at ? `Last saved ${esc(day(at))}. ` : 'No backup saved from this phone yet. '}Keep the file in Files, iCloud Drive or an email to yourself. Videos filmed in the app are not included.</p></div>`;
 };
 const redraw = () => { const el = $('#bk'); if (el) el.outerHTML = panel(); };

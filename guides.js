@@ -129,7 +129,7 @@ const drawGuide = () => {
    <div class="gd-txt">${g.steps.map(s => `<div><h3>${esc(s.t)}</h3><p class="gd-d">${esc(s.d)}</p></div>`).join('')}</div></div>
    <p class="gd-say" aria-live="polite"></p>
    <div class="gd-ctl"><button type="button" class="btn alt" data-gd="prev">‹ Back</button>${reduced() ? '' : '<button type="button" class="btn alt" data-gd="play"></button>'}<button type="button" class="btn" data-gd="next"></button></div></div>
-   <p class="muted"><a href="#techniques">All techniques</a>${g.tech[0] ? ` · <a href="#tech-${g.tech[0]}">Notes and common mistakes</a>` : ''}</p></div>`;
+   <p class="muted"><a class="bp-solo" href="#techniques">All techniques</a>${g.tech[0] ? ` · <a class="bp-solo" href="#tech-${g.tech[0]}">Notes and common mistakes</a>` : ''}</p></div>`;
   drawStep(true);
 };
 const byHand = i => { P.auto = false; P.frozen = false; go(i); };

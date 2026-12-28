@@ -97,7 +97,7 @@ box.innerHTML = `<div class="bp-tour-shade"></div><div class="bp-tour-ring" aria
 document.body.appendChild(box);
 const ring = box.querySelector('.bp-tour-ring'), card = box.querySelector('.bp-tour-card');
 
-let steps = [], i = 0, from = null, target = null, token = 0;
+let unwatch = null, steps = [], i = 0, from = null, target = null, token = 0;
 const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
 const place = () => {
@@ -146,13 +146,14 @@ const start = () => {
   steps = STEPS[mode()];
   from = location.hash.slice(1) || null;
   box.hidden = false; root.classList.add('bp-touring');
+  unwatch?.(); unwatch = window.BPOver(end);
   hideOffer();
   show(0);
 };
 const end = () => {
   if (box.hidden) return;
   token++;
-  box.hidden = true; root.classList.remove('bp-touring');
+  box.hidden = true; root.classList.remove('bp-touring'); unwatch?.(); unwatch = null;
   markSeen(mode());
   if (from && location.hash.slice(1) !== from) location.hash = from;
   help.focus({preventScroll: true});
@@ -203,7 +204,7 @@ const addPanel = () => {
   if (!settingsSec || settingsSec.querySelector('.bp-tour-panel')) return;
   const p = document.createElement('div');
   p.className = 'panel bp-tour-panel';
-  p.innerHTML = `<h3>Tour</h3><p class="muted">A two-minute walk through every feature of ${mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play'}.</p><button type="button" class="btn" data-bptour>Take the tour</button>`;
+  p.innerHTML = `<h3>Tour</h3><p class="muted">A two-minute walk through every feature of ${mode() === 'manager' ? 'Bar Play Manager' : 'Bar Play'}.</p><button type="button" class="btn alt" data-bptour>Take the tour</button>`;
   const pad = settingsSec.querySelector('.pad');
   if (pad) pad.insertBefore(p, pad.children[1] || null);
 };

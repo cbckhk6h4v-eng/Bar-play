@@ -110,6 +110,6 @@ document.addEventListener('click', e => {
 });
 
 const css = document.createElement('style');
-css.textContent = '.ws details{margin-top:6px}.ws summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}.estt{color:var(--red);font-weight:700}';
+css.textContent = '.ws details{margin-top:6px}.ws summary{cursor:pointer;font-weight:600;min-height:var(--tap);display:flex;align-items:center}.estt{color:var(--red);font-weight:700}';
 document.head.appendChild(css);
 }

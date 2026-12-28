@@ -4,7 +4,7 @@
    signal (falling back to the saved copy after a short wait); photos and fonts come
    from the saved copy first. Bump VERSION when files are removed or renamed,
    or when a photo changes under the same name. */
-const VERSION = 'spec-v13';
+const VERSION = 'spec-v14';
 const CORE = [
   './',
   'index.html',
@@ -40,6 +40,10 @@ const CORE = [
   'extras.css',
   'floor.css',
   'home.css',
+  'platform.css',
+  'platform.js',
+  'fonts/big-shoulders-800.woff2',
+  'fonts/big-shoulders-800-ext.woff2',
   'home.js',
   'zero-data.js',
   'zero.js',
@@ -133,7 +137,6 @@ const EXTRA = [
   'img/white-russian.jpg',
   'img/zombie.jpg'
 ];
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -192,8 +195,6 @@ self.addEventListener('fetch', e => {
     } else {
       e.respondWith(savedFirst(e, req));
     }
-  } else if (FONT_HOSTS.includes(url.hostname)) {
-    e.respondWith(savedFirst(e, req));
   }
   // Everything else (the team database, YouTube, Spotify) goes straight to the network.
 });

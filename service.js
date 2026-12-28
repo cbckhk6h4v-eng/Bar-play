@@ -84,10 +84,11 @@ const roundHTML = () => {
 };
 const render = () => {
   const h = A.host('service'), st = CS.get('service', {});
+  const next = (MODS.find(m => (st[m.id]?.best || 0) < PASS) || MODS[0]).id; // the one red button: what to do next
   if (R) { h.innerHTML = A.head('Service skills', esc(R.m.blurb)) + `<div class="wrap pad">${roundHTML()}</div>`; return; }
   h.innerHTML = A.head('Service skills', 'Real guest situations, a few minutes at a time. Pick the best reply, see why it works, then say one out loud.') + `<div class="wrap pad"><div class="fl-mods">${MODS.map(m => { const b = st[m.id]?.best || 0; return `<article class="panel"><h3>${esc(m.t)}</h3><p>${esc(m.blurb)}</p>
     <p class="muted">${st[m.id] ? `Best: <b>${b}%</b>${b >= PASS ? ' <span class="okc">✓ Passed</span>' : ` (pass is ${PASS}%)`}` : 'Not tried yet'}</p>
-    <div class="actions"><button type="button" class="btn" data-sv="start:${m.id}">Practise</button><button type="button" class="btn alt" data-sv="read:${m.id}" aria-expanded="${open === m.id}">Key points</button></div>
+    <div class="actions"><button type="button" class="btn${m.id === next ? '' : ' alt'}" data-sv="start:${m.id}">Practise</button><button type="button" class="btn alt" data-sv="read:${m.id}" aria-expanded="${open === m.id}">Key points</button></div>
     ${open === m.id ? `${techHTML(m)}<ul class="fl-points">${m.points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}</article>`; }).join('')}</div>
    <p class="muted">Your venue's own rules on refunds, allergies and refusing service come first. Ask your manager if you are not sure.</p></div>`;
 };

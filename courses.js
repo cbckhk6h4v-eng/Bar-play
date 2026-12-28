@@ -300,7 +300,8 @@ document.addEventListener('click', e => {
   if (q === 'back' && Q) { Q.i = Math.max(0, Q.i - 1); return render(); }
   if (q === 'finish') {
     const left = Q.picks.filter(p => p === null).length;
-    if (Q.kind === 'mock' && left && !confirm(`${left} question${left > 1 ? 's are' : ' is'} not answered. Hand in anyway?`)) return;
+    const mock = Q;
+    if (mock.kind === 'mock' && left) { window.BPAsk(`${left} question${left > 1 ? 's are' : ' is'} not answered. Hand in anyway?`, {ok: 'Hand in'}).then(yes => { if (yes && Q === mock && !Q.done) finishQuiz(false); }); return; }
     return finishQuiz(false);
   }
   if (q === 'quit') {
